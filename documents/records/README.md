@@ -66,6 +66,10 @@ selection among attempts; these small samples do not establish a general ranking
   with no rebuild, the fixed rebuild and the symptom-triggered rebuild on the
   first 19 tasks, first-attempt twins and rebuild-or-not choice rules.
   Exploratory and not reviewed by the team.
+- [RTX A6000 corrected protected-prompt control](qwen9b/a6000-dev57-prompt-budget.md):
+  the declared analysis of a prompt pinned outside the 50% budget, with and
+  without a rebuild, against the same entry count with nothing pinned, over
+  57 tasks. Exploratory and not reviewed by the team.
 - [Controls for the recovery result](qwen9b/a6000-controls-design.md): the
   decisions on a protected prompt, a text reminder, a symptom-triggered
   rebuild and a held-out run, and the two dev studies declared for the first

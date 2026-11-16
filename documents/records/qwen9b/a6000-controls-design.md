@@ -431,3 +431,12 @@ through 11,322 tokens. The other matched through 6,855 tokens and then
 differed in a tool observation that printed the same values in another
 order, as in the controls smoke. Smoke outcomes are not results. The first
 study started once the check passed.
+
+The two prompt-budget studies ran on November 15 and 16, 2026 without a
+guard trip, and the declared analysis over the 57 tasks is
+[reported](a6000-dev57-prompt-budget.md). D3, D5 and D6 are supported after
+the Holm adjustment and D2 and D4 are unresolved. D1 found a negative
+difference where a positive one was expected. The pinned arms still held
+less of the task instruction than the unpinned arm with the same entry
+count, a median 65% against 95% at the first action, so counting the prompt
+outside the budget reduced the confound and did not remove it.
