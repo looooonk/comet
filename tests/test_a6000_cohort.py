@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 from comet.config import Experiment
@@ -165,3 +166,62 @@ def test_a6000_prompt_budget_smoke_keeps_the_unchanged_arm_and_the_inside_budget
     unchanged = next(c for c in core.conditions if c.id == "agentkv_50_never")
     inside = next(c for c in controls.conditions if c.id == "agentkv_50_protect_never")
     assert smoke.conditions == [unchanged, inside, *study.conditions]
+
+
+def parts_cover(study, directory, count):
+    parent = {k: v for k, v in study.to_dict().items() if k not in ("conditions", "notes")}
+    paths = sorted(directory.glob("part-*.json"))
+    seen = []
+    for path in paths:
+        part = Experiment.load(path)
+        assert {k: v for k, v in part.to_dict().items() if k not in ("conditions", "notes")} == parent
+        seen += [condition.id for condition in part.conditions]
+    assert len(paths) == count and seen == [condition.id for condition in study.conditions]
+
+
+def test_a6000_schedule_studies_change_only_when_the_selector_runs():
+    expected = [
+        ("agentkv_50_first_never", "agentkv", "never", "first_turn"),
+        ("agentkv_50_turn_never", "agentkv", "never", "turn"),
+        ("agentkv_50_first_fixed", "agentkv", "fixed", "first_turn"),
+        ("rkv_50_turn_never", "rkv", "never", "turn"),
+    ]
+    for key, arms in (("dev19", expected), ("dev38", expected[:3])):
+        study = Experiment.load(CONFIGS / f"a6000/{key}-schedule-v1.json")
+        controls = Experiment.load(CONFIGS / f"a6000/{key}-controls-v1.json")
+        assert differing(study, controls) == {"experiment_id", "notes", "conditions"}
+        assert [(c.id, c.method, c.recovery, c.eviction_schedule) for c in study.conditions] == arms
+        assert all(
+            (c.retention, c.max_attempts, c.protect_prompt, c.reminder, c.prompt_outside_budget)
+            == (0.5, 2, False, False, False)
+            for c in study.conditions
+        )
+        parts_cover(study, CONFIGS / f"a6000/{key}-schedule-v1-parts", len(arms))
+
+
+def test_a6000_schedule_smoke_keeps_the_unchanged_arm_for_a_token_comparison():
+    core = Experiment.load(CONFIGS / "a6000/dev19-core-v1.json")
+    study = Experiment.load(CONFIGS / "a6000/dev19-schedule-v1.json")
+    smoke = Experiment.load(CONFIGS / "a6000/schedule-smoke-v1.json")
+    assert differing(smoke, study) == {"experiment_id", "notes", "conditions", "task_ids", "seeds"}
+    assert smoke.task_ids == core.task_ids[:2] and smoke.seeds == [17]
+    unchanged = next(c for c in core.conditions if c.id == "agentkv_50_never")
+    assert smoke.conditions == [unchanged, *study.conditions]
+
+
+def test_a6000_retry_mix_extends_the_retry_curve_to_the_confirmation_tasks():
+    confirmation = Experiment.load(CONFIGS / "a6000/dev38-recovery-v1.json")
+    first = Experiment.load(CONFIGS / "a6000/dev19-retry-v1.json")
+    study = Experiment.load(CONFIGS / "a6000/dev38-retry-v1.json")
+    hot = Experiment.load(CONFIGS / "a6000/dev38-retry-hot-v1.json")
+    assert differing(study, confirmation) == {"experiment_id", "notes", "conditions", "seeds"}
+    assert differing(study, first) == {"experiment_id", "notes", "conditions", "task_ids"}
+    kept = {"full_once", "agentkv_50_dynamic_once"}
+    assert study.conditions == [c for c in first.conditions if c.id in kept]
+    parts_cover(study, CONFIGS / "a6000/dev38-retry-v1-parts", 2)
+    assert differing(hot, study) == {"experiment_id", "notes", "conditions", "seeds", "sampling"}
+    assert hot.sampling == replace(study.sampling, temperature=1.0)
+    assert [(c.id, c.method, c.max_attempts) for c in hot.conditions] == [("full_hot_once", "full", 1)]
+    cohort = set(first.seeds) | set(confirmation.seeds)
+    assert not set(hot.seeds) & cohort and len(hot.seeds) == 4
+    parts_cover(hot, CONFIGS / "a6000/dev38-retry-hot-v1-parts", 1)

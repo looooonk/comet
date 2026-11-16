@@ -406,15 +406,19 @@ class Runner:
         prefixed = condition.protect_prompt or condition.prompt_outside_budget
         if self.config.retention_diagnostic or prefixed:
             self.system_prefix = self._system_prefix(engine)
+        options = {}
+        if condition.eviction_schedule != "chunk":
+            if not getattr(engine, "supports_eviction_schedule", False):
+                raise UnsupportedPath("This engine cannot change when eviction happens")
+            options["eviction_schedule"] = condition.eviction_schedule
         if not prefixed:
-            engine.set_policy(condition.method, condition.retention)
+            engine.set_policy(condition.method, condition.retention, **options)
             return
         if not getattr(engine, "supports_protected_prefix", False) or not self.system_prefix:
             raise UnsupportedPath(
                 "This engine or prompt format cannot protect or exempt the system prompt"
             )
         self.policy_prefix = self.system_prefix
-        options = {}
         if condition.protect_prompt:
             options["protected_prefix_tokens"] = len(self.policy_prefix)
         if condition.prompt_outside_budget:
@@ -592,6 +596,8 @@ class Runner:
                 attempt["protected_prefix_tokens"] = prefix
             if condition.prompt_outside_budget:
                 attempt["unbudgeted_prefix_tokens"] = prefix
+            if condition.eviction_schedule != "chunk":
+                attempt["eviction_schedule"] = condition.eviction_schedule
             try:
                 memory = _plain(engine.memory_stats()) if engine_started else {}
             except Exception as error:

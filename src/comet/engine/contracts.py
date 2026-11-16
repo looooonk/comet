@@ -103,6 +103,9 @@ def retention_target(
     return min(logical_tokens, logical_tokens - counted + max(requested, mandatory))
 
 
+EVICTION_SCHEDULES = ("chunk", "first_turn", "turn")
+
+
 def selector_overrides(method: str, target: int, sink_tokens: int, protected: int = 0) -> dict:
     """Selector parameters for one compaction; a protected prefix extends the selector's own sink."""
     sink = max(sink_tokens, protected)
@@ -129,8 +132,13 @@ class EngineSettings:
     backend: str = "native_minisgl"
     protected_prefix_tokens: int = 0
     unbudgeted_prefix_tokens: int = 0
+    eviction_schedule: str = "chunk"
 
     def __post_init__(self):
+        if self.eviction_schedule not in EVICTION_SCHEDULES:
+            raise ValueError(f"unknown eviction schedule: {self.eviction_schedule!r}")
+        if self.method == "full" and self.eviction_schedule != "chunk":
+            raise ValueError("full cache evicts nothing and takes no eviction schedule")
         retention_target(
             0,
             self.retention,
@@ -179,6 +187,8 @@ class EngineSettings:
         for name in ("protected_prefix_tokens", "unbudgeted_prefix_tokens"):
             if not policy or not data[name]:
                 data.pop(name)
+        if not policy or self.eviction_schedule == "chunk":
+            data.pop("eviction_schedule")
         if not policy:
             data.pop("method")
             data.pop("retention")

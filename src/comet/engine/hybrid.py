@@ -68,6 +68,7 @@ def delta_kernel(
 
 class HybridEngine:
     supports_protected_prefix = True
+    supports_eviction_schedule = True
 
     TRANSFORMERS_VERSION = "5.22.2"
 
@@ -283,13 +284,21 @@ class HybridEngine:
         self.torch.cuda.manual_seed_all(seed)
         self._check_memory()
 
-    def set_policy(self, method, retention, protected_prefix_tokens=0, unbudgeted_prefix_tokens=0):
+    def set_policy(
+        self,
+        method,
+        retention,
+        protected_prefix_tokens=0,
+        unbudgeted_prefix_tokens=0,
+        eviction_schedule="chunk",
+    ):
         self.settings = replace(
             self.settings,
             method=method,
             retention=retention,
             protected_prefix_tokens=protected_prefix_tokens,
             unbudgeted_prefix_tokens=unbudgeted_prefix_tokens,
+            eviction_schedule=eviction_schedule,
         )
         self._clear()
 
@@ -457,6 +466,29 @@ class HybridEngine:
                 tokens[start : start + chunk], deadline, progress, prefill=True, compact=compact
             )
 
+    def _read(self, tokens, deadline, progress):
+        """Prefill appended tokens under the eviction schedule.
+
+        A deferred schedule compacts once after the whole block instead of after every chunk,
+        so the cache exceeds its target only while the block is read. Decoding is unchanged.
+        """
+        schedule = self.settings.eviction_schedule
+        deferred = schedule == "turn" or (schedule == "first_turn" and not self._raw)
+        if not deferred or not tokens or self.settings.method == "full":
+            self._prefill(tokens, deadline, progress)
+            return
+        self._prefill(tokens, deadline, progress, compact=False)
+        started, events = monotonic(), len(self._events)
+        try:
+            with self.torch.inference_mode():
+                progress["compaction_seconds"] += self._compact()
+            self.synchronize()
+        finally:
+            progress["prefill_seconds"] += monotonic() - started
+        for event in self._events[events:]:
+            event["deferred_tokens"] = len(tokens)
+        self._check_deadline(deadline)
+
     def _sample(self, temperature, top_p):
         torch = self.torch
         if temperature == 0:
@@ -476,7 +508,7 @@ class HybridEngine:
         progress = self._last_generation = self._progress()
         generated, finished = [], False
         try:
-            self._prefill(append_token_ids, deadline, progress)
+            self._read(append_token_ids, deadline, progress)
             if self._next_logits is None:
                 raise ValueError("generation requires a nonempty prompt")
             for _ in range(max_new_tokens):

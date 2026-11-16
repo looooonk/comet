@@ -1,15 +1,16 @@
 # Exploratory controls
 
-Three opt-in controls and one accounting option test what a full-history
-rebuild restores. They are **outside the main experiment matrix**: one
-contributor authorized the controls on November 14, 2026 and the accounting
-option on November 15, the team has not reviewed them, and their results stay
-separate from the Q1 and Q2 comparisons in the
-[research contract](research-direction.md). They add no eviction method. The
-pinned selectors, budget and one-rebuild limit are unchanged. Retention
-accounting changes only for a condition that sets `prompt_outside_budget`,
-and a configuration that does not name a control behaves and serializes
-exactly as before.
+Three opt-in controls, one accounting option and one schedule option test
+what a full-history rebuild restores. They are **outside the main experiment
+matrix**: one contributor authorized the controls on November 14, 2026, the
+accounting option on November 15 and the schedule option on November 16, the
+team has not reviewed them, and their results stay separate from the Q1 and
+Q2 comparisons in the [research contract](research-direction.md). They add no
+eviction method. The pinned selectors, budget and one-rebuild limit are
+unchanged. Retention accounting changes only for a condition that sets
+`prompt_outside_budget`, and only while a turn is being read for a condition
+that sets `eviction_schedule`. A configuration that does not name a control
+behaves and serializes exactly as before.
 
 | Control | Configuration | What it does |
 | --- | --- | --- |
@@ -17,6 +18,7 @@ exactly as before.
 | Text reminder | `"reminder": true` on a condition | The system prompt is sent again as text, once, where the fixed policy would rebuild |
 | Symptom-triggered rebuild | `"recovery": "symptom"` with `triggers.symptom_markers` | The one allowed rebuild fires when a tool observation first contains a marker |
 | System prompt outside the budget | `"prompt_outside_budget": true` on a condition | The retention fraction applies to the tokens after the system turn, and the system turn's entries are added to the target |
+| Eviction schedule | `"eviction_schedule": "first_turn"` or `"turn"` on a condition | Appended text is compacted once after it has been read whole, instead of after every prefill chunk |
 
 ## Protected system prompt
 
@@ -60,6 +62,48 @@ retention: about 337 for the 673-token prompt at 50%, which is 60% of a
 actually held, never describe such an arm as 50% without that qualifier, and
 compare it with the unpinned arm of equal entry count before attributing a
 difference to pinning.
+
+## Eviction schedule
+
+The engine compacts after every prefill chunk of 128 tokens and after every
+generated token. During prefill the selector therefore chooses what to keep
+from a turn it has only partly read, and what it evicts does not return
+without a rebuild. `eviction_schedule` changes when the selector runs during
+prefill and nothing else:
+
+| Value | Prefill of an appended block | Decoding |
+| --- | --- | --- |
+| `chunk` (default) | Compacted after every chunk | Compacted after every token |
+| `first_turn` | The attempt's first block is compacted once, after all of it; later blocks as `chunk` | Unchanged |
+| `turn` | Every block is compacted once, after all of it | Unchanged |
+
+A block is the text one generation call appends: the first transcript, or a
+tool response with the next assistant header. The selector, its parameters
+and the retention target are those of the default schedule, so the cache
+holds exactly its target when each token is generated. A rebuild is
+unaffected: it already prefills the whole transcript and compacts once.
+
+`first_turn` with no rebuild leaves the cache in the state that a rebuild at
+the first trigger check produces, which is how the
+[earlier study](records/qwen9b/a6000-dev19-prefill.md) of one compaction
+after the first turn ran. The difference is that the attempt's one allowed
+rebuild is not spent.
+
+**This departs from the contract's retention definition while a block is
+read.** Until its one compaction, a deferred block is cached whole on top of
+the entries already held, so the cache exceeds its target by up to the
+block's length. The excess is transient and counts toward peak KV memory and
+the VRAM cap like any other allocation. A block that would exceed the cap
+fails the attempt as an out-of-memory failure; it is not refused ahead of
+time as a rebuild is. Report peak KV memory and the largest
+deferred block beside every scheduled arm, and never describe a peak-memory
+saving for such an arm from its retention alone.
+
+Each compaction that closes a deferred block is recorded in the trajectory's
+retention events with `deferred_tokens`, the block's length. An attempt of a
+scheduled condition records its `eviction_schedule`. Deferred compaction time
+is charged as prefill and reported as compaction time, as chunk compaction
+is.
 
 ## Text reminder
 
@@ -105,11 +149,14 @@ measurement time.
 
 ## Limits
 
-- Protection, the budget option and the measurement need the hybrid backend;
-  other backends are rejected when the configuration loads.
+- Protection, the budget option, the schedule option and the measurement need
+  the hybrid backend; other backends are rejected when the configuration
+  loads.
 - None of the controls is defined for the checkpoint diagnostic. A restored
   branch inherits its tool and symptom counts from the full-cache source, so
-  the configuration is rejected.
+  the configuration is rejected. A branch also starts from a cache that was
+  never read under the schedule.
+- A full-cache condition evicts nothing and cannot name a schedule.
 - The shared figure code groups conditions by method, retention and recovery
   policy and does not plot control arms.
 

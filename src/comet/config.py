@@ -6,7 +6,7 @@ import math
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
-from comet.engine.contracts import retention_target, validate_model
+from comet.engine.contracts import EVICTION_SCHEDULES, retention_target, validate_model
 
 
 def digest(value: object) -> str:
@@ -60,12 +60,15 @@ class Condition:
     protect_prompt: bool = False
     reminder: bool = False
     prompt_outside_budget: bool = False
+    eviction_schedule: str = "chunk"
 
     def to_dict(self) -> dict:
         data = asdict(self)
         for name in ("protect_prompt", "reminder", "prompt_outside_budget"):
             if data[name] is False:
                 del data[name]
+        if data["eviction_schedule"] == "chunk":
+            del data["eviction_schedule"]
         return data
 
 
@@ -200,12 +203,15 @@ class Experiment:
         if not isinstance(self.retention_diagnostic, bool):
             raise ValueError("retention_diagnostic must be boolean")
         prefixed = any(c.protect_prompt or c.prompt_outside_budget for c in self.conditions)
-        controls = markers or prefixed or any(c.reminder for c in self.conditions)
+        scheduled = any(c.eviction_schedule != "chunk" for c in self.conditions)
+        controls = markers or prefixed or scheduled or any(c.reminder for c in self.conditions)
         if controls and self.stage == "diagnostic":
             # A restored branch inherits tool and symptom counts from its full-cache source.
             raise ValueError("Exploratory controls are undefined for checkpoint diagnostics")
         if self.engine.backend != "transformers_hybrid" and (self.retention_diagnostic or prefixed):
             raise ValueError("Prompt controls and their diagnostic require the hybrid backend")
+        if self.engine.backend != "transformers_hybrid" and scheduled:
+            raise ValueError("An eviction schedule requires the hybrid backend")
         if self.engine.dtype != "bfloat16":
             raise ValueError("All supported models require BF16")
         if self.engine.device_name is not None and (
@@ -244,10 +250,13 @@ class Experiment:
                 raise ValueError(
                     "protect_prompt, reminder and prompt_outside_budget must be boolean"
                 )
+            if c.eviction_schedule not in EVICTION_SCHEDULES:
+                raise ValueError(f"Unknown eviction schedule: {c.eviction_schedule!r}")
             retention_target(0, c.retention, c.method)
             if c.method == "full":
                 prefixed = c.protect_prompt or c.prompt_outside_budget
-                if c.retention != 1 or c.recovery != "never" or prefixed:
+                changed = prefixed or c.eviction_schedule != "chunk"
+                if c.retention != 1 or c.recovery != "never" or changed:
                     raise ValueError("Full-cache controls disable eviction and recovery")
             if (
                 isinstance(c.max_attempts, bool)

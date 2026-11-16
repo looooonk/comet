@@ -1,0 +1,28 @@
+{
+  "extends": "dev38-recovery-v1.json",
+  "experiment_id": "qwen9b-dev38-retry-curve-a6000-v1",
+  "seeds": [
+    37,
+    41,
+    43,
+    47,
+    53
+  ],
+  "conditions": [
+    {
+      "id": "full_once",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 1
+    },
+    {
+      "id": "agentkv_50_dynamic_once",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "dynamic",
+      "max_attempts": 1
+    }
+  ],
+  "notes": "Retry-mix study on the RTX A6000 cohort, authorized by one contributor and declared before any execution: single attempts of full cache and of AgentKV at 50 percent retention with the dynamic rebuild, on the 38 dev tasks of the confirmation at five further seeds, every numerical setting unchanged. 380 fresh-start cells, each attempt with its own 120-second budget, composed offline into retry portfolios. Outside the main experiment matrix; compared only within this cohort. See documents/records/qwen9b/a6000-retry-mix-design.md."
+}

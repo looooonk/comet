@@ -153,7 +153,9 @@ Three opt-in controls sit outside the main matrix: a protected system prompt,
 a text reminder at the fixed trigger, and a `symptom` policy that rebuilds
 after the first tool observation containing a configured marker. A further
 option counts the system prompt outside the retention budget, which stores
-more entries than the nominal retention.
+more entries than the nominal retention. Another changes when eviction
+happens during prefill, which exceeds the retention target only while a turn
+is being read.
 [exploratory-controls.md](exploratory-controls.md) defines their configuration
 fields, accounting and status.
 
