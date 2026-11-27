@@ -150,5 +150,8 @@ about the rebuilt arm's retry curve and not about mixing.
 
 ## Status
 
-Declared on November 16, 2026 and not submitted. No cell of either study has
-started.
+Declared on November 16, 2026. The two studies ran on November 26 and 27,
+2026 from source `9033d07`, the pin of the eviction-schedule studies,
+without a guard trip, and the declared analysis is
+[reported](a6000-dev38-retry-mix.md). None of F1 to F6 is supported. F1 and
+F2, which expected the mix to gain, are -1.1 and -1.0 points and unresolved.

@@ -70,15 +70,20 @@ selection among attempts; these small samples do not establish a general ranking
   the declared analysis of a prompt pinned outside the 50% budget, with and
   without a rebuild, against the same entry count with nothing pinned, over
   57 tasks. Exploratory and not reviewed by the team.
-- [When to evict](qwen9b/a6000-schedule-design.md): two dev studies declared
-  for the second device, compacting the first turn or every turn once after
-  it is read instead of chunk by chunk, with and without a rebuild, and the
-  comparisons E1 to E6. A declaration, not completed-result evidence.
-- [Retries that differ](qwen9b/a6000-retry-mix-design.md): two dev studies
-  declared for the second device, single attempts of full cache, a rebuilt
-  50% arm and a hotter full-cache control composed offline into retry
-  portfolios, and the comparisons F1 to F6. A declaration, not
-  completed-result evidence.
+- [RTX A6000 eviction schedule on 57 tasks](qwen9b/a6000-dev57-schedule.md):
+  the declared analysis of compacting the first turn or every turn once
+  after it is read, with and without a rebuild, with the qualification and
+  smoke run of its source. Exploratory and not reviewed by the team.
+- [RTX A6000 retry portfolios on 38 tasks](qwen9b/a6000-dev38-retry-mix.md):
+  the declared analysis of mixing full-cache and rebuilt attempts across
+  retries, with a hotter full-cache control. Exploratory and not reviewed by
+  the team.
+- [When to evict](qwen9b/a6000-schedule-design.md): the design of the two
+  eviction-schedule studies and the comparisons E1 to E6, declared before
+  they ran.
+- [Retries that differ](qwen9b/a6000-retry-mix-design.md): the design of the
+  retry-curve and temperature-control studies and the comparisons F1 to F6,
+  declared before they ran.
 - [Controls for the recovery result](qwen9b/a6000-controls-design.md): the
   decisions on a protected prompt, a text reminder, a symptom-triggered
   rebuild and a held-out run, and the two dev studies declared for the first

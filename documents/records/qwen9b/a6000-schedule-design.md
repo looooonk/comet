@@ -199,5 +199,13 @@ guard stops is void as a whole.
 
 ## Status
 
-Declared on November 16, 2026 and not submitted. No cell of the smoke run or
-the studies has started.
+Declared on November 16, 2026. Setup, qualification and the smoke run passed
+on November 26, 2026 from source `9033d07`. The in-process checks that need
+the pinned selectors ran for the first time in that qualification and
+passed, and the smoke run met its four conditions.
+
+The two studies ran on November 26, 2026 without a guard trip, and the
+declared analysis over the 57 tasks is [reported](a6000-dev57-schedule.md).
+E1 is supported after the Holm adjustment: on the 38 new tasks the deferred
+first turn with no rebuild solves 46 of 114 cells against 18 for the default
+schedule. E2 to E6 are unresolved.
