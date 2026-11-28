@@ -84,6 +84,10 @@ selection among attempts; these small samples do not establish a general ranking
 - [Retries that differ](qwen9b/a6000-retry-mix-design.md): the design of the
   retry-curve and temperature-control studies and the comparisons F1 to F6,
   declared before they ran.
+- [AgentKV as published](qwen9b/a6000-published-schedule-design.md): a draft
+  design for two arms that follow the paper's eviction trigger and entry
+  budget, with comparisons G1 to G6. A draft, not declared, implemented or
+  run.
 - [Controls for the recovery result](qwen9b/a6000-controls-design.md): the
   decisions on a protected prompt, a text reminder, a symptom-triggered
   rebuild and a held-out run, and the two dev studies declared for the first
