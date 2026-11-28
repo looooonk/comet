@@ -65,8 +65,11 @@ difference to pinning.
 
 ## Eviction schedule
 
-The engine compacts after every prefill chunk of 128 tokens and after every
-generated token. During prefill the selector therefore chooses what to keep
+The hybrid engine compacts after every prefill chunk of 128 tokens and after
+every generated token. The pinned Mini-SGLang engine never evicts between
+prefill chunks; see the
+[backend note](hybrid-backend.md#state-and-compaction-contract). During
+prefill the hybrid selector therefore chooses what to keep
 from a turn it has only partly read, and what it evicts does not return
 without a rebuild. `eviction_schedule` changes when the selector runs during
 prefill and nothing else:

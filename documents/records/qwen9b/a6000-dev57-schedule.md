@@ -21,6 +21,10 @@ intervals.
   and the family interval does not.
 - The new arms decoded more slowly than the never and full-cache reference
   arms, so the wall-clock budget bought them less work.
+- The default schedule is this backend's own. The pinned engine and the
+  AgentKV reference experiments do not evict while a block is read, so E1
+  measures the cost of per-chunk eviction, not of AgentKV as published. See
+  [Limits](#limits).
 
 [Compact evidence](a6000-dev57-schedule.json) |
 [Declared design](a6000-schedule-design.md) |
@@ -48,8 +52,9 @@ out of 171 for all 57 tasks and out of 114 for the 38 new ones.
 | Every turn deferred, never | 71 | 57 | 45 | 37 | 336 | 109 | 0 |
 | First turn deferred, fixed | 60 | 50 | 42 | 34 | 336 | 100 | 333 |
 
-"Streamed" is the engine's default schedule, which compacts after every
-128-token chunk. On the 19 first tasks only, out of 57 cells:
+"Streamed" is the hybrid backend's default schedule, which compacts after
+every 128-token chunk. The pinned Mini-SGLang engine has no such schedule
+(see [Limits](#limits)). On the 19 first tasks only, out of 57 cells:
 
 | Condition | Oracle | First attempt | Attempts | Passing attempts |
 | --- | ---: | ---: | ---: | ---: |
@@ -276,6 +281,19 @@ measurements.
 
 ## Limits
 
+- The streamed schedule exists only in the hybrid backend. A source check on
+  November 28, 2026, at the pinned revisions and without running the
+  Mini-SGLang backend, found three things. The pinned engine never evicts
+  between prefill chunks. This repository's Mini-SGLang backend reads a block
+  whole and evicts first after the turn's first generated token. The AgentKV
+  reference experiments evict every 128 generated tokens to an absolute
+  entry budget. E1 therefore measures what per-chunk eviction costs in this
+  backend, not a loss of AgentKV as published or as the pinned engine runs
+  it. Every-turn deferral is the arm closest to the Mini-SGLang backend, and
+  no arm reproduces the reference experiments' schedule or budget. The
+  rebuild gains of the streamed arms, here and in the earlier records of
+  this cohort, were measured under this schedule
+  ([backend note](../../hybrid-backend.md#state-and-compaction-contract)).
 - E1 compares arms from two sources and two dates. The new arm decoded more
   slowly, which counts against it, and its transcripts match the earlier
   rebuild arm where that was checked.

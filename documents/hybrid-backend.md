@@ -72,6 +72,24 @@ R-KV uses recent queries. Eviction takes place after each prefill chunk and each
 generated token. A generated terminal token is included in the raw history and
 processed cache so turn boundaries cannot silently lose or duplicate state.
 
+Evicting between prefill chunks is specific to this backend. The pinned
+Mini-SGLang engine does not evict while a prompt is read: it skips eviction
+for prefill-only chunks, and its trigger depends on the number of tokens
+generated in the current request and on the request finishing. The
+Mini-SGLang backend in this repository (`src/comet/engine/native.py`)
+therefore reads an appended block whole, evicts first after that turn's first
+generated token, then after each generated token and when the turn ends. The
+AgentKV reference experiments at `b5280b7c42bd90962712c19f8e0047c89ca40d6d`
+keep the engine defaults: eviction every 128 generated tokens to an absolute
+entry budget, none directly after prefill and no prefill chunk cap. The
+per-chunk default holds the retention target after every forward, which the
+Mini-SGLang backend exceeds while a block is read. The
+[`turn` eviction schedule](exploratory-controls.md#eviction-schedule) is the
+hybrid setting closest to the Mini-SGLang backend; the two have not been
+compared numerically. Do not describe results from the default hybrid
+schedule as AgentKV's published schedule, and state the schedule beside any
+comparison between backends.
+
 ## Qualification
 
 [Live records](records/README.md) establish the scope of the A6000, L4 and
