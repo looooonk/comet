@@ -68,7 +68,11 @@ def test_device_peak_is_distinct_from_noncoincident_upper_bound():
     engine._state_bytes = lambda: (0, 0)
     engine.cache = SimpleNamespace(get_seq_length=lambda: 0)
     engine.settings = SimpleNamespace(
-        retention=1.0, method="full", protected_prefix_tokens=0, unbudgeted_prefix_tokens=0
+        retention=1.0,
+        method="full",
+        protected_prefix_tokens=0,
+        unbudgeted_prefix_tokens=0,
+        entry_budget=0,
     )
     engine.torch = SimpleNamespace(cuda=SimpleNamespace(
         memory_reserved=lambda: 20, mem_get_info=lambda: (65, 100),

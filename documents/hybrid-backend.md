@@ -86,9 +86,11 @@ per-chunk default holds the retention target after every forward, which the
 Mini-SGLang backend exceeds while a block is read. The
 [`turn` eviction schedule](exploratory-controls.md#eviction-schedule) is the
 hybrid setting closest to the Mini-SGLang backend; the two have not been
-compared numerically. Do not describe results from the default hybrid
-schedule as AgentKV's published schedule, and state the schedule beside any
-comparison between backends.
+compared numerically. The
+[`reference` schedule with an entry budget](exploratory-controls.md#reference-schedule-and-entry-budget)
+follows the reference experiments' trigger and kind of budget. Do not
+describe results from any other hybrid schedule as AgentKV's published
+schedule, and state the schedule beside any comparison between backends.
 
 ## Qualification
 

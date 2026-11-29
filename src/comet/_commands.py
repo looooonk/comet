@@ -101,9 +101,32 @@ def doctor(gpu: bool = False) -> dict:
     return result
 
 
+def engine_settings(config, condition, model_path, *, integration_smoke=False):
+    """Settings an engine is built with; the runner sets the remaining policy options per cell."""
+    from comet.engine import EngineSettings
+
+    return EngineSettings(
+        backend=config.engine.backend,
+        model=config.engine.model,
+        model_path=str(model_path.resolve()),
+        model_revision=config.engine.model_revision,
+        tokenizer_revision=config.engine.tokenizer_revision,
+        method=condition.method,
+        retention=condition.retention,
+        max_context_tokens=config.engine.max_context_tokens,
+        peak_vram_bytes=config.peak_vram_bytes,
+        workspace_reserve_bytes=config.engine.workspace_reserve_bytes,
+        prefill_chunk_tokens=config.engine.prefill_chunk_tokens,
+        require_a100=not integration_smoke,
+        device_name=config.engine.device_name,
+        # Retention 1 is valid for a compressed method only together with its entry budget.
+        entry_budget=condition.entry_budget or 0,
+    )
+
+
 def run_experiment(args, parser):
     from comet.appworld import AppWorldAdapter, validate_tasks
-    from comet.engine import EngineSettings, create_engine
+    from comet.engine import create_engine
     from comet.runner import Runner
 
     config = Experiment.load(args.config)
@@ -117,20 +140,8 @@ def run_experiment(args, parser):
 
     def make_engine(condition):
         return create_engine(
-            EngineSettings(
-                backend=config.engine.backend,
-                model=config.engine.model,
-                model_path=str(args.model_path.resolve()),
-                model_revision=config.engine.model_revision,
-                tokenizer_revision=config.engine.tokenizer_revision,
-                method=condition.method,
-                retention=condition.retention,
-                max_context_tokens=config.engine.max_context_tokens,
-                peak_vram_bytes=config.peak_vram_bytes,
-                workspace_reserve_bytes=config.engine.workspace_reserve_bytes,
-                prefill_chunk_tokens=config.engine.prefill_chunk_tokens,
-                require_a100=not args.integration_smoke,
-                device_name=config.engine.device_name,
+            engine_settings(
+                config, condition, args.model_path, integration_smoke=args.integration_smoke
             )
         )
 

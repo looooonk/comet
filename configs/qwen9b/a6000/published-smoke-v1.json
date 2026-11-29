@@ -1,0 +1,39 @@
+{
+  "extends": "dev19-published-v1.json",
+  "experiment_id": "qwen9b-published-smoke-a6000-v1",
+  "task_ids": [
+    "0d8a4ee_2",
+    "23cf851_2"
+  ],
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "agentkv_50_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_b4096_reference_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "reference",
+      "entry_budget": 4096
+    },
+    {
+      "id": "agentkv_b4096_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 4096
+    }
+  ],
+  "notes": "Smoke for the reference-schedule arms on their source pin: two dev tasks at seed 17 under the unchanged AgentKV 50 percent never arm and the two new arms. The tasks are those of the earlier smoke runs; in the saved full-cache attempt at this seed one of them has a turn estimated above 128 generated tokens and the other has none. The unchanged arm is compared token by token with qwen9b-dev19-core-a6000-v1 and the reference-schedule arm with that study's full-cache arm up to its first selection; outcomes are not used as results. 6 cells. See documents/records/qwen9b/a6000-published-schedule-design.md."
+}

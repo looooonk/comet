@@ -1,10 +1,12 @@
 # AgentKV as published: draft design of a reference-schedule study
 
-Drafted on November 28, 2026 at one contributor's request. **This is a
-draft, not a declaration.** Nothing in it is implemented, no arm has run and
-no outcome of one exists. It becomes a declared design only when the
-[decisions below](#decisions-before-declaring) are made and it is committed
-as declared before any execution. Everything here is exploratory train/dev
+Drafted on November 28, 2026 at one contributor's request, who chose both
+arms and the 4,096-entry budget the same day. **This is a draft, not a
+declaration.** The two options, the configurations, the smoke gates and the
+analysis are implemented and tested without a GPU. No arm has run and no
+outcome of one exists. It becomes a declared design only when the
+[steps below](#before-declaring) are done and it is committed as declared
+before any execution. Everything here is exploratory train/dev
 work outside the main experiment matrix, as
 [exploratory-controls.md](../../exploratory-controls.md) defines. No
 test-split run is authorized.
@@ -68,19 +70,28 @@ evict. It does not hold a memory target. The trigger counts generated tokens
 only. This agent's turns are short, and its context grows through tool
 observations, which the trigger does not count.
 
-## What changes
+## What changed
 
-Two options, both new code in the hybrid backend. The runner must refuse
-them on the Mini-SGLang backend, as it refuses `eviction_schedule` today.
+Two options in the hybrid backend, described in
+[exploratory-controls.md](../../exploratory-controls.md#reference-schedule-and-entry-budget).
+The configuration rejects them for the Mini-SGLang backend, and the runner
+refuses an engine that cannot apply them.
 
 - `eviction_schedule: "reference"`. Nothing is evicted while a block is read
   or when a turn ends. During decoding the selector runs when the number of
   tokens generated in the current generation call reaches a multiple of 128,
   in the pinned engine's order. The interval is the pinned engine's default
-  and is not a setting of this study.
+  and is not a setting of this study. Each selection is recorded with the
+  call's count, and the trajectory records every call's prefilled and
+  generated tokens.
 - `entry_budget: B` on a condition. The target is $\min(n, B)$ entries per
   layer and head for a transcript of $n$ tokens, in place of a fraction of
   $n$. The selector and its mandatory floors are unchanged.
+
+Two points were settled in implementation. A condition with a budget states
+`retention: 1.0`, because no fraction limits its cache. A rebuild under the
+reference schedule is rejected, because the pinned engine has none and what
+it would evict is undefined.
 
 **Both depart from the contract's retention definition.** The contract
 defines retention as a fraction of what full-cache inference stores at the
@@ -91,15 +102,20 @@ percentage.
 
 ## Proposed study
 
-One study on the cohort's 57 dev tasks. It keeps Qwen3.5-9B, the v4 prompt,
+One study on the cohort's 57 dev tasks, run as two configurations as the
+schedule studies were and analyzed together:
+[`dev19-published-v1.json`](../../../configs/qwen9b/a6000/dev19-published-v1.json)
+on the first 19 tasks and
+[`dev38-published-v1.json`](../../../configs/qwen9b/a6000/dev38-published-v1.json)
+on the 38 confirmation tasks. It keeps Qwen3.5-9B, the v4 prompt,
 sampling, seeds 17, 29 and 31, the 120-second shared budget, two attempts,
 the 24 GiB cap, the markers and the retention measurement of the schedule
 studies. AgentKV only, no rebuild, one budget of 4,096 entries.
 
 | Arm | Schedule | Target | Cells |
 | --- | --- | --- | ---: |
-| A. Published | `reference` | $\min(n, 4096)$ | 171 |
-| B. Published budget, held every turn | `turn` | $\min(n, 4096)$ | 171 |
+| A. Published, `agentkv_b4096_reference_never` | `reference` | $\min(n, 4096)$ | 171 |
+| B. Published budget, held every turn, `agentkv_b4096_turn_never` | `turn` | $\min(n, 4096)$ | 171 |
 
 Arm A is the row a reader will ask for. Arm B applies the same budget with
 the `turn` schedule, the least strict schedule of this backend that holds a
@@ -154,18 +170,23 @@ and with a 95% interval that resamples whole task families, 10,000 draws
 each, unadjusted and with a Holm adjustment across G1 to G6. A comparison
 counts as supported only when both intervals exclude zero, and for G2 only
 in the expected direction. An interval that includes zero is unresolved, not
-equivalence. The analysis script is to be written over `comet.declared`,
-committed with the declaration and run end to end on the existing exports
-with stand-in arms, as the schedule studies' was.
+equivalence. The analysis is
+[`scripts/report_published_schedule.py`](../../../scripts/report_published_schedule.py)
+over `comet.declared`. It was run end to end on the existing exports on
+November 28, 2026. Without exports of the new arms it reports all six
+comparisons as unavailable. With two schedule arms relabelled as the new
+ones, a stand-in that is not a result, it completes and reproduces the
+reference counts above.
 
 Reported descriptively, without a criterion:
 
 - The six comparisons on first-attempt success, and on the 19, the 38 and
   the 57 tasks separately.
-- Per arm, the entries held: the mean share of the full cache held when a
-  token is generated, peak KV bytes, compactions per attempt, the share of
-  attempts with no eviction, the share of turns in which the trigger fired
-  and the turn of the first eviction.
+- Per arm, the entries held: the token-averaged share of the full cache
+  attended to, peak KV bytes, compactions per attempt, the share of attempts
+  with no eviction, the share of generation calls that reached the interval
+  and the call of the first selection. The export of the new arms carries
+  these through `comet.eviction_profile.export_fields`.
 - For arm A, how many first attempts without an eviction match the
   full-cache reference attempt at the same task and seed in transcript
   length and generated tokens.
@@ -186,9 +207,10 @@ under 4,096 tokens.
 
 ## Execution
 
-The two options are new code, so the study would run from a new source pin
-with its own managed runtime, qualified with the same live checks as the
-cohort. Tests come first. The in-process checks to add:
+The two options are new code, so the study runs from a new source pin with
+its own managed runtime, qualified with the same live checks as the cohort.
+The in-process checks are in `tests/test_reference_schedule.py`, which the
+hybrid qualification runs:
 
 - The reference schedule selects nothing during prefill or at the end of a
   turn. It selects exactly when a call's generated-token count reaches a
@@ -198,22 +220,38 @@ cohort. Tests come first. The in-process checks to add:
 - The `turn` schedule with an entry budget holds $\min(n, B)$ at every
   generated token.
 - Each option enters the policy fingerprint only when set. Both are refused
-  for full-cache conditions, with a protected or unbudgeted prompt and on
-  the Mini-SGLang backend.
+  for full-cache conditions and on the Mini-SGLang backend, a budget with a
+  protected or unbudgeted prompt, and the reference schedule with a rebuild.
+
+On November 28, 2026 they pass without a GPU, the selector-backed ones
+against the pinned selectors on CPU, and three deliberately wrong triggers
+fail them. That does not qualify the live path.
 
 A smoke run on two tasks precedes the study and is kept outside it. The two
 tasks are chosen from the saved full-cache attempts so that at least one has
 a turn of 128 or more generated tokens. That is a choice by a design input,
-not by an outcome. It runs the unchanged AgentKV never arm and the two new
-arms, and must show that:
+not by an outcome.
+[`published-smoke-v1.json`](../../../configs/qwen9b/a6000/published-smoke-v1.json)
+uses `0d8a4ee_2` and `23cf851_2` at seed 17, the tasks of the earlier smoke
+runs. In the saved full-cache first attempt at that seed, the fourth turn of
+`23cf851_2` is estimated at 213 generated tokens on a transcript of about
+6,500, and `0d8a4ee_2` has no turn estimated above 128. It runs the
+unchanged AgentKV never arm and the two new arms, and must show that:
 
-- in arm A, every retention event carries the call's generated-token count,
-  that count is a multiple of 128, and no event falls while a block is read;
+- in arm A, the recorded selections are exactly those the trigger makes
+  over the attempt's recorded calls: each at a multiple of 128 generated
+  tokens in its call, over the cache before that token is forwarded, none
+  while a block is read and none skipped;
 - in arm A, an attempt in which no call reaches 128 generated tokens records
   no retention event;
 - in both new arms, every selection ends at exactly $\min(n, 4096)$;
 - in arm B, every completed attempt ends holding $\min(n, 4096)$;
-- the unchanged arm records neither option.
+- the unchanged arm records neither option;
+- at least one attempt of arm A records a selection, because a run in which
+  the trigger never cut the cache has not exercised it.
+
+`scripts/check_schedule_smoke.py --expect chunk reference turn` checks these
+gates on the saved run.
 
 It also compares arm A's first-attempt token stream with the full-cache
 reference at the same task and seed up to arm A's first eviction, not as a
@@ -249,19 +287,27 @@ a whole.
 - R-KV and StreamingLLM under the published schedule are not run.
 - One model, one benchmark, one budget, one device.
 
-## Decisions before declaring
+## Decided
 
-1. **Whether arm B is in the study.** Proposed: yes. Without it the study is
-   expected to show only that the published schedule rarely evicts on this
-   agent.
-2. **The budget.** Proposed: 4,096. The paper's neighbouring values are
-   2,048 and 6,114, which are 23% and 68% of the median final transcript. A
-   budget of 2,048 is below the first transcript, so the first eviction
-   would cut into the prompt and the task. A second budget adds 342 cells.
-3. **A rebuild on arm B.** Not proposed here. It adds 171 cells.
-4. **Team review.** An entry budget departs from the contract's retention
-   definition, and the team has not reviewed this draft.
+On November 28, 2026 the contributor chose the study as drafted: both arms,
+one budget of 4,096 entries. Not added: a second budget, which adds 342
+cells (the paper's neighbouring values are 2,048 and 6,114, which are 23% and
+68% of the median final transcript, and 2,048 is below the first transcript),
+and a rebuild on arm B, which adds 171.
+
+## Before declaring
+
+1. **Exact turn lengths.** Replace the character-based estimates above, and
+   confirm the choice of smoke tasks, with exact per-turn counts from the
+   saved full-cache trajectories. They are in project storage, not in the
+   compact exports.
+2. **Live qualification.** The options have not run on a GPU. The source pin
+   must pass the cohort's qualification with the new in-process checks.
+3. **Team review.** An entry budget departs from the contract's retention
+   definition, and the team has not reviewed this design.
 
 ## Status
 
-Draft of November 28, 2026. Not declared, not implemented and not run.
+Draft of November 28, 2026. Options, configurations, smoke gates and analysis
+implemented and tested without a GPU the same day. Not declared, not
+qualified on a GPU and not run.

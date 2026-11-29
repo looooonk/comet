@@ -1,0 +1,25 @@
+{
+  "extends": "dev38-controls-v1.json",
+  "experiment_id": "qwen9b-dev38-published-a6000-v1",
+  "conditions": [
+    {
+      "id": "agentkv_b4096_reference_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "reference",
+      "entry_budget": 4096
+    },
+    {
+      "id": "agentkv_b4096_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 4096
+    }
+  ],
+  "notes": "Exploratory reference-schedule study on the RTX A6000 cohort, authorized by one contributor: AgentKV with an absolute budget of 4,096 entries per layer and head in place of a retention fraction, with no rebuild. One arm follows the pinned engine's trigger: nothing is evicted while a block is read or when a turn ends, and the selector runs each time a turn reaches a multiple of 128 generated tokens. The other holds the same budget under the every-turn schedule. Retention 1 states that no fraction limits the cache; report these arms by their budget and the entries held, never as a retention percentage. On the 38 confirmation dev tasks, seeds 17, 29 and 31, markers, measurement, budget, cap and settings of qwen9b-dev38-controls-a6000-v1. 228 fresh-start cells. Outside the main experiment matrix; compared only within this cohort. See documents/records/qwen9b/a6000-published-schedule-design.md."
+}

@@ -61,6 +61,7 @@ class Condition:
     reminder: bool = False
     prompt_outside_budget: bool = False
     eviction_schedule: str = "chunk"
+    entry_budget: int | None = None
 
     def to_dict(self) -> dict:
         data = asdict(self)
@@ -69,6 +70,8 @@ class Condition:
                 del data[name]
         if data["eviction_schedule"] == "chunk":
             del data["eviction_schedule"]
+        if data["entry_budget"] is None:
+            del data["entry_budget"]
         return data
 
 
@@ -204,14 +207,16 @@ class Experiment:
             raise ValueError("retention_diagnostic must be boolean")
         prefixed = any(c.protect_prompt or c.prompt_outside_budget for c in self.conditions)
         scheduled = any(c.eviction_schedule != "chunk" for c in self.conditions)
-        controls = markers or prefixed or scheduled or any(c.reminder for c in self.conditions)
+        budgeted = any(c.entry_budget is not None for c in self.conditions)
+        reminded = any(c.reminder for c in self.conditions)
+        controls = markers or prefixed or scheduled or budgeted or reminded
         if controls and self.stage == "diagnostic":
             # A restored branch inherits tool and symptom counts from its full-cache source.
             raise ValueError("Exploratory controls are undefined for checkpoint diagnostics")
         if self.engine.backend != "transformers_hybrid" and (self.retention_diagnostic or prefixed):
             raise ValueError("Prompt controls and their diagnostic require the hybrid backend")
-        if self.engine.backend != "transformers_hybrid" and scheduled:
-            raise ValueError("An eviction schedule requires the hybrid backend")
+        if self.engine.backend != "transformers_hybrid" and (scheduled or budgeted):
+            raise ValueError("An eviction schedule or entry budget requires the hybrid backend")
         if self.engine.dtype != "bfloat16":
             raise ValueError("All supported models require BF16")
         if self.engine.device_name is not None and (
@@ -252,7 +257,18 @@ class Experiment:
                 )
             if c.eviction_schedule not in EVICTION_SCHEDULES:
                 raise ValueError(f"Unknown eviction schedule: {c.eviction_schedule!r}")
-            retention_target(0, c.retention, c.method)
+            if c.eviction_schedule == "reference" and c.recovery != "never":
+                # The pinned engine has no rebuild, so what one would evict is undefined.
+                raise ValueError("A rebuild is undefined under the reference eviction schedule")
+            budget = c.entry_budget
+            if budget is not None:
+                if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
+                    raise ValueError("entry_budget must be a positive integer")
+                if budget >= self.engine.max_context_tokens:
+                    raise ValueError("An entry budget at the context limit can never bind")
+                if c.protect_prompt or c.prompt_outside_budget:
+                    raise ValueError("An entry budget excludes the prompt prefix options")
+            retention_target(0, c.retention, c.method, entry_budget=budget or 0)
             if c.method == "full":
                 prefixed = c.protect_prompt or c.prompt_outside_budget
                 changed = prefixed or c.eviction_schedule != "chunk"

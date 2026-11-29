@@ -94,9 +94,9 @@ def stub_engine(schedule, method="agentkv"):
     engine._raw, engine._events, engine._next_logits, engine.log = [], [], object(), []
     engine._sample = lambda temperature, top_p: 7
 
-    def compact():
+    def compact(**tags):
         engine.log.append(("compact", len(engine._raw)))
-        engine._events.append({"logical_cached_tokens": len(engine._raw)})
+        engine._events.append({"logical_cached_tokens": len(engine._raw), **tags})
         return 0.25
 
     def forward(tokens, deadline, progress, *, prefill, compact=True):

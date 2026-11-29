@@ -50,3 +50,42 @@ def test_holm_adjustment_is_monotone_and_support_needs_both_intervals_and_the_di
     assert "holm_p" not in rows[0]
     mixed = {**row("f", 0.02, 0.2, 0.001), "family_ci95": [-0.01, 0.2]}
     assert not adjudicate([mixed])[0]["supported"]
+
+
+def export(path, run, rows):
+    import gzip
+    import json
+
+    cells = [
+        {"task_id": task, "seed": seed, "condition": {"id": condition}, "oracle_success": solved}
+        for condition, task, seed, solved in rows
+    ]
+    with gzip.open(path, "wt") as stream:
+        json.dump({"run": run, "cells": cells}, stream)
+    return path
+
+
+def test_exports_are_read_by_label_and_arms_must_cover_their_tasks(tmp_path):
+    from comet.declared import arm_cells, contrast, load_exports
+
+    grid = [(task, seed) for task in ("a_1", "a_2", "b_1") for seed in (17, 29)]
+    covered = [(task, seed) for task, seed in grid if task != "a_2"]
+    first = export(tmp_path / "one.gz", "one", [("x", t, s, True) for t, s in grid])
+    second = export(tmp_path / "two.gz", "two", [("y", t, s, t == "b_1") for t, s in covered])
+    exports = load_exports([first, second])
+    assert sorted(exports) == ["one", "two"] and len(exports["one"]) == 6
+    with pytest.raises(ValueError, match="twice"):
+        load_exports([first, first])
+    arms = {"x": [("one", "x")], "y": [("two", "y")], "none": [("three", "x")]}
+    tasks = ["a_1", "a_2", "b_1"]
+    assert len(arm_cells(exports, arms["x"], tasks)) == 6
+    assert len(arm_cells(exports, arms["x"], tasks[:1])) == 2
+    assert arm_cells(exports, arms["y"], tasks) == [] and arm_cells(exports, arms["none"], tasks) == []
+    row = contrast(exports, arms, "x", "y", "oracle_success", ["a_1", "b_1"], draws=200, seed=1)
+    assert (row["left_arm"], row["right_arm"], row["difference"]) == ("x", "y", 0.5)
+    assert row["tasks_gained"] == ["a_1"] and (row["tasks"], row["families"]) == (2, 2)
+    missing = contrast(exports, arms, "x", "y", "oracle_success", tasks, draws=200, seed=1)
+    assert missing == {"left_arm": "x", "right_arm": "y", "metric": "oracle_success", "unavailable": "y"}
+    doubled = {**arms, "x": [("one", "x"), ("one", "x")]}
+    with pytest.raises(ValueError, match="more than one cell"):
+        contrast(exports, doubled, "x", "y", "oracle_success", ["a_1", "b_1"], draws=200, seed=1)

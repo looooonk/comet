@@ -73,37 +73,52 @@ def validate_model(model: str, revision: str, tokenizer_revision: str) -> dict:
 
 
 def retention_target(
-    logical_tokens: int, retention: float, method: str, protected: int = 0, unbudgeted: int = 0
+    logical_tokens: int,
+    retention: float,
+    method: str,
+    protected: int = 0,
+    unbudgeted: int = 0,
+    entry_budget: int = 0,
 ) -> int:
     """Count per layer/head; mandatory and protected entries are inside the denominator.
 
     An unbudgeted prefix is outside it: the fraction applies to the tokens after the prefix
-    and the prefix's own entries are added to the target.
+    and the prefix's own entries are added to the target. An entry budget replaces the
+    fraction with an absolute count, so nothing is evicted until the cache exceeds it.
     """
     if method not in METHODS or logical_tokens < 0:
         raise ValueError("invalid method or logical token count")
     if isinstance(retention, bool) or not isinstance(retention, (int, float)):
         raise ValueError("retention must be numeric")
-    for prefix in (protected, unbudgeted):
-        if isinstance(prefix, bool) or not isinstance(prefix, int) or prefix < 0:
-            raise ValueError("a protected or unbudgeted prefix must be a nonnegative token count")
+    for count in (protected, unbudgeted, entry_budget):
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError("prefixes and the entry budget must be nonnegative token counts")
     if method == "full":
-        if retention != 1 or protected or unbudgeted:
+        if retention != 1 or protected or unbudgeted or entry_budget:
             raise ValueError(
-                "full cache requires retention=1 and no protected or unbudgeted prefix"
+                "full cache requires retention=1 and no prefix option or entry budget"
             )
         return logical_tokens
+    mandatory = {"streamingllm": 16, "rkv": 8, "agentkv": 24}[method]
+    if entry_budget:
+        if retention != 1 or protected or unbudgeted or entry_budget < mandatory:
+            raise ValueError(
+                "an entry budget requires retention=1, no prefix option and at least the "
+                "method's mandatory entries"
+            )
+        return min(logical_tokens, entry_budget)
     if not 0 < retention < 1:
         raise ValueError("compressed retention must be strictly between 0 and 1")
     fraction = Fraction(str(retention))
     counted = max(logical_tokens - unbudgeted, 0)
     requested = (counted * fraction.numerator + fraction.denominator - 1) // fraction.denominator
-    mandatory = {"streamingllm": 16, "rkv": 8, "agentkv": 24}[method]
     mandatory += max(protected - unbudgeted, 0)
     return min(logical_tokens, logical_tokens - counted + max(requested, mandatory))
 
 
-EVICTION_SCHEDULES = ("chunk", "first_turn", "turn")
+EVICTION_SCHEDULES = ("chunk", "first_turn", "turn", "reference")
+# Generated tokens between selections in the pinned engine (`compact_interval`), counted per turn.
+REFERENCE_COMPACT_INTERVAL = 128
 
 
 def selector_overrides(method: str, target: int, sink_tokens: int, protected: int = 0) -> dict:
@@ -133,6 +148,7 @@ class EngineSettings:
     protected_prefix_tokens: int = 0
     unbudgeted_prefix_tokens: int = 0
     eviction_schedule: str = "chunk"
+    entry_budget: int = 0
 
     def __post_init__(self):
         if self.eviction_schedule not in EVICTION_SCHEDULES:
@@ -145,6 +161,7 @@ class EngineSettings:
             self.method,
             self.protected_prefix_tokens,
             self.unbudgeted_prefix_tokens,
+            self.entry_budget,
         )
         profile = validate_model(self.model, self.model_revision, self.tokenizer_revision)
         if self.backend != profile.get("backend", "native_minisgl"):
@@ -161,6 +178,8 @@ class EngineSettings:
             raise ValueError("workspace reserve must be smaller than the VRAM cap")
         if self.prefill_chunk_tokens > self.max_context_tokens:
             raise ValueError("prefill chunk exceeds maximum context")
+        if self.entry_budget >= self.max_context_tokens:
+            raise ValueError("an entry budget at the context limit can never bind")
         if self.device_name is not None and (
             not isinstance(self.device_name, str) or not self.device_name.strip()
         ):
@@ -184,7 +203,7 @@ class EngineSettings:
             data.pop("device_name")
         if self.backend == "native_minisgl":
             data.pop("backend")
-        for name in ("protected_prefix_tokens", "unbudgeted_prefix_tokens"):
+        for name in ("protected_prefix_tokens", "unbudgeted_prefix_tokens", "entry_budget"):
             if not policy or not data[name]:
                 data.pop(name)
         if not policy or self.eviction_schedule == "chunk":

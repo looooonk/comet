@@ -225,3 +225,33 @@ def test_a6000_retry_mix_extends_the_retry_curve_to_the_confirmation_tasks():
     cohort = set(first.seeds) | set(confirmation.seeds)
     assert not set(hot.seeds) & cohort and len(hot.seeds) == 4
     parts_cover(hot, CONFIGS / "a6000/dev38-retry-hot-v1-parts", 1)
+
+
+def test_a6000_published_studies_change_only_the_trigger_and_the_budget():
+    expected = [("agentkv_b4096_reference_never", "reference"), ("agentkv_b4096_turn_never", "turn")]
+    cells = 0
+    for key in ("dev19", "dev38"):
+        study = Experiment.load(CONFIGS / f"a6000/{key}-published-v1.json")
+        schedule = Experiment.load(CONFIGS / f"a6000/{key}-schedule-v1.json")
+        assert differing(study, schedule) == {"experiment_id", "notes", "conditions"}
+        assert [(c.id, c.eviction_schedule) for c in study.conditions] == expected
+        assert all(
+            (c.method, c.retention, c.recovery, c.max_attempts, c.entry_budget)
+            == ("agentkv", 1.0, "never", 2, 4096)
+            and not (c.protect_prompt or c.reminder or c.prompt_outside_budget)
+            for c in study.conditions
+        )
+        assert study.engine.max_context_tokens == 16384
+        parts_cover(study, CONFIGS / f"a6000/{key}-published-v1-parts", 2)
+        cells += len(study.conditions) * len(study.task_ids) * len(study.seeds)
+    assert cells == 342
+
+
+def test_a6000_published_smoke_keeps_the_unchanged_arm_for_a_token_comparison():
+    core = Experiment.load(CONFIGS / "a6000/dev19-core-v1.json")
+    study = Experiment.load(CONFIGS / "a6000/dev19-published-v1.json")
+    smoke = Experiment.load(CONFIGS / "a6000/published-smoke-v1.json")
+    assert differing(smoke, study) == {"experiment_id", "notes", "conditions", "task_ids", "seeds"}
+    assert smoke.task_ids == core.task_ids[:2] and smoke.seeds == [17]
+    unchanged = next(c for c in core.conditions if c.id == "agentkv_50_never")
+    assert smoke.conditions == [unchanged, *study.conditions]

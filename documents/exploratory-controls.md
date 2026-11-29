@@ -1,16 +1,20 @@
 # Exploratory controls
 
 Three opt-in controls, one accounting option and one schedule option test
-what a full-history rebuild restores. They are **outside the main experiment
-matrix**: one contributor authorized the controls on November 14, 2026, the
-accounting option on November 15 and the schedule option on November 16, the
-team has not reviewed them, and their results stay separate from the Q1 and
-Q2 comparisons in the [research contract](research-direction.md). They add no
-eviction method. The pinned selectors, budget and one-rebuild limit are
-unchanged. Retention accounting changes only for a condition that sets
-`prompt_outside_budget`, and only while a turn is being read for a condition
-that sets `eviction_schedule`. A configuration that does not name a control
-behaves and serializes exactly as before.
+what a full-history rebuild restores. A reference value of the schedule
+option and an entry-budget option reproduce how the AgentKV reference
+experiments evict. They are **outside the main experiment matrix**: one
+contributor authorized the controls on November 14, 2026, the accounting
+option on November 15, the schedule option on November 16 and the reference
+schedule and entry budget on November 28, the team has not reviewed them, and
+their results stay separate from the Q1 and Q2 comparisons in the
+[research contract](research-direction.md). They add no eviction method. The
+pinned selectors, time budget and one-rebuild limit are unchanged. Retention
+accounting changes only for a condition that sets `prompt_outside_budget`,
+only while a turn is being read for a condition that sets a deferred
+`eviction_schedule`, and for a condition that sets the reference schedule or
+an `entry_budget`, which is not held to a retention fraction. A configuration
+that does not name a control behaves and serializes exactly as before.
 
 | Control | Configuration | What it does |
 | --- | --- | --- |
@@ -19,6 +23,8 @@ behaves and serializes exactly as before.
 | Symptom-triggered rebuild | `"recovery": "symptom"` with `triggers.symptom_markers` | The one allowed rebuild fires when a tool observation first contains a marker |
 | System prompt outside the budget | `"prompt_outside_budget": true` on a condition | The retention fraction applies to the tokens after the system turn, and the system turn's entries are added to the target |
 | Eviction schedule | `"eviction_schedule": "first_turn"` or `"turn"` on a condition | Appended text is compacted once after it has been read whole, instead of after every prefill chunk |
+| Reference eviction schedule | `"eviction_schedule": "reference"` on a condition | Nothing is evicted while text is read or when a turn ends; the selector runs each time a turn reaches a multiple of 128 generated tokens |
+| Entry budget | `"entry_budget": B` with `"retention": 1.0` on a condition | The cache keeps at most `B` entries per layer and head, in place of a fraction of the transcript |
 
 ## Protected system prompt
 
@@ -79,12 +85,14 @@ prefill and nothing else:
 | `chunk` (default) | Compacted after every chunk | Compacted after every token |
 | `first_turn` | The attempt's first block is compacted once, after all of it; later blocks as `chunk` | Unchanged |
 | `turn` | Every block is compacted once, after all of it | Unchanged |
+| `reference` | Never compacted | Compacted when the turn reaches a multiple of 128 generated tokens; see [below](#reference-schedule-and-entry-budget) |
 
 A block is the text one generation call appends: the first transcript, or a
 tool response with the next assistant header. The selector, its parameters
 and the retention target are those of the default schedule, so the cache
-holds exactly its target when each token is generated. A rebuild is
-unaffected: it already prefills the whole transcript and compacts once.
+holds exactly its target when each token is generated, except under the
+`reference` schedule. A rebuild is unaffected: it already prefills the whole
+transcript and compacts once.
 
 `first_turn` with no rebuild leaves the cache in the state that a rebuild at
 the first trigger check produces, which is how the
@@ -107,6 +115,63 @@ retention events with `deferred_tokens`, the block's length. An attempt of a
 scheduled condition records its `eviction_schedule`. Deferred compaction time
 is charged as prefill and reported as compaction time, as chunk compaction
 is.
+
+## Reference schedule and entry budget
+
+Two options reproduce how the AgentKV reference experiments at
+`b5280b7c42bd90962712c19f8e0047c89ca40d6d` evict, which no other setting of
+this backend does (see the
+[backend note](hybrid-backend.md#state-and-compaction-contract)). They are
+independent, and either can be set alone.
+
+`"eviction_schedule": "reference"` follows the pinned engine's trigger.
+Nothing is evicted while a block is read, directly after it or when a turn
+ends. The selector runs each time the number of tokens generated in the
+current turn reaches a multiple of 128, the pinned engine's default interval.
+The count restarts with every turn. The selection runs once the interval's
+last token is sampled, over a cache that does not yet hold it, which is the
+pinned engine's order. The interval is not a configuration field. A turn
+shorter than 128 generated tokens evicts nothing, so an attempt of short
+turns holds the full cache.
+
+`"entry_budget": B` replaces the retention fraction with an absolute count.
+The target is $\min(n, B)$ entries per layer and head for $n$ logical
+tokens, so nothing is evicted until the cache exceeds $B$. A condition with a
+budget sets `"retention": 1.0`, which states that no fraction limits its
+cache. The selector and its parameters are unchanged. $B$ must be at least
+the method's mandatory floor and below the context limit, where it could
+never bind.
+
+**Both depart from the contract's retention definition.** An entry budget is
+not a fraction of what full-cache inference stores. Under the reference
+schedule the cache also exceeds its target between selections, by a whole
+transcript when no turn reaches the interval. Report such an arm by its
+budget and by the entries it held: peak KV memory, the share of attempts with
+no selection, and the token-averaged share of the full cache attended to
+(`comet.eviction_profile.held_share`). Never describe it by a retention
+percentage, and never claim a memory saving for a reference-schedule arm from
+its budget.
+
+Each selection of the reference schedule is recorded in the retention events
+with `turn_generated_tokens`, the turn's count when it ran. The trajectory of
+such a condition records every generation call's prefilled and generated
+tokens as `generation_calls`, including a call whose turn was cut off. From
+those counts `comet.eviction_profile.reference_selections` recomputes the
+selections the schedule must have made, which is how a saved attempt is
+checked. An attempt records its `entry_budget`. A selection's time is charged
+as decoding and reported as compaction time. The reported
+`retention_target_tokens` stays $\min(n, B)$ while a reference-schedule cache
+holds more.
+
+- A rebuild is not defined under the reference schedule, because the pinned
+  engine has none, and such a condition is rejected. A budget under another
+  schedule can be rebuilt; the rebuild compacts once to the budget.
+- A budget cannot be combined with `protect_prompt` or
+  `prompt_outside_budget`.
+- "Reference" covers the trigger and the kind of budget. The selectors run in
+  this backend with its model, which the pinned engine does not support.
+- A budgeted condition states retention 1 and has no place on a retention
+  axis. The shared figure code does not plot it.
 
 ## Text reminder
 
@@ -152,9 +217,9 @@ measurement time.
 
 ## Limits
 
-- Protection, the budget option, the schedule option and the measurement need
-  the hybrid backend; other backends are rejected when the configuration
-  loads.
+- Protection, the two budget options, the schedule option and the
+  measurement need the hybrid backend; other backends are rejected when the
+  configuration loads.
 - None of the controls is defined for the checkpoint diagnostic. A restored
   branch inherits its tool and symptom counts from the full-cache source, so
   the configuration is rejected. A branch also starts from a cache that was

@@ -411,6 +411,10 @@ class Runner:
             if not getattr(engine, "supports_eviction_schedule", False):
                 raise UnsupportedPath("This engine cannot change when eviction happens")
             options["eviction_schedule"] = condition.eviction_schedule
+        if condition.entry_budget is not None:
+            if not getattr(engine, "supports_entry_budget", False):
+                raise UnsupportedPath("This engine cannot hold an absolute entry budget")
+            options["entry_budget"] = condition.entry_budget
         if not prefixed:
             engine.set_policy(condition.method, condition.retention, **options)
             return
@@ -598,6 +602,8 @@ class Runner:
                 attempt["unbudgeted_prefix_tokens"] = prefix
             if condition.eviction_schedule != "chunk":
                 attempt["eviction_schedule"] = condition.eviction_schedule
+            if condition.entry_budget is not None:
+                attempt["entry_budget"] = condition.entry_budget
             try:
                 memory = _plain(engine.memory_stats()) if engine_started else {}
             except Exception as error:
@@ -769,6 +775,18 @@ class Runner:
                 recorded = {**result, **progress}
                 recorded.setdefault("status", "failed" if error else "completed")
                 self._record_operation(attempt, recorded)
+                if condition.eviction_schedule == "reference":
+                    # The reference trigger depends on each call's token counts. A call is
+                    # recorded here because its turn may be cut off before it is saved.
+                    generated = recorded.get("generated_tokens", 0)
+                    if "token_ids" in recorded:
+                        generated = len(recorded["token_ids"])
+                    state.setdefault("generation_calls", []).append(
+                        {
+                            "prompt_tokens": recorded.get("prompt_tokens", 0),
+                            "generated_tokens": generated,
+                        }
+                    )
                 if error is not None:
                     recorded.setdefault("failure_reason", f"{type(error).__name__}: {error}")
                     attempt.setdefault("generation_failures", []).append(recorded)

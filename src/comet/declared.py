@@ -7,6 +7,8 @@ when one was declared. An interval that includes zero is unresolved, not equival
 
 from __future__ import annotations
 
+import gzip
+import json
 import random
 
 from comet.analysis.statistics import _bootstrap, _quantile
@@ -47,6 +49,46 @@ def compare(
         "tasks_gained": family["tasks_gained"],
         "tasks_lost": family["tasks_lost"],
     }
+
+
+def load_exports(paths) -> dict[str, list[dict]]:
+    """Cells of scored compact exports by run label; a label may be given only once."""
+    exports = {}
+    for path in paths:
+        with gzip.open(path) as stream:
+            data = json.load(stream)
+        if data["run"] in exports:
+            raise ValueError(f"Export {data['run']} given twice")
+        exports[data["run"]] = data["cells"]
+    return exports
+
+
+def arm_cells(exports: dict, arm: list[tuple[str, str]], tasks) -> list[dict]:
+    """Cells of an arm, given as (export label, condition ID) pairs, if it covers the tasks."""
+    cells = [
+        cell
+        for label, condition in arm
+        for cell in exports.get(label, [])
+        if cell["condition"]["id"] == condition and cell["task_id"] in tasks
+    ]
+    return cells if {cell["task_id"] for cell in cells} == set(tasks) else []
+
+
+def contrast(
+    exports: dict, arms: dict, left: str, right: str, field: str, tasks, *, draws: int, seed: int
+) -> dict:
+    """Compare two named arms on one scored field, or name the arm that lacks cells."""
+    sides = []
+    for name in (left, right):
+        cells = arm_cells(exports, arms[name], tasks)
+        if not cells:
+            return {"left_arm": left, "right_arm": right, "metric": field, "unavailable": name}
+        outcomes = {(c["task_id"], c["seed"]): c[field] for c in cells}
+        if len(outcomes) != len(cells):
+            raise ValueError(f"Arm {name} has more than one cell for a task and seed")
+        sides.append(task_means(outcomes))
+    row = compare(*sides, draws=draws, seed=seed)
+    return {"left_arm": left, "right_arm": right, "metric": field, **row}
 
 
 def _excludes_zero(interval: list[float], expected_sign: int) -> bool:

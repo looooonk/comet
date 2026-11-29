@@ -13,6 +13,7 @@ from comet.errors import BudgetExpired, MemoryCapExceeded, UnsupportedPath
 
 from . import hybrid_state
 from .contracts import (
+    REFERENCE_COMPACT_INTERVAL,
     GenerationResult,
     RecoveryResult,
     model_storage,
@@ -69,6 +70,7 @@ def delta_kernel(
 class HybridEngine:
     supports_protected_prefix = True
     supports_eviction_schedule = True
+    supports_entry_budget = True
 
     TRANSFORMERS_VERSION = "5.22.2"
 
@@ -291,6 +293,7 @@ class HybridEngine:
         protected_prefix_tokens=0,
         unbudgeted_prefix_tokens=0,
         eviction_schedule="chunk",
+        entry_budget=0,
     ):
         self.settings = replace(
             self.settings,
@@ -299,6 +302,7 @@ class HybridEngine:
             protected_prefix_tokens=protected_prefix_tokens,
             unbudgeted_prefix_tokens=unbudgeted_prefix_tokens,
             eviction_schedule=eviction_schedule,
+            entry_budget=entry_budget,
         )
         self._clear()
 
@@ -310,6 +314,7 @@ class HybridEngine:
             settings.method,
             settings.protected_prefix_tokens,
             settings.unbudgeted_prefix_tokens,
+            settings.entry_budget,
         )
 
     def retained_fraction(self, start, stop):
@@ -349,7 +354,7 @@ class HybridEngine:
             added.clone() if previous is None else torch.cat([previous, added], dim=1)
         )
 
-    def _compact(self):
+    def _compact(self, **tags):
         from comet_agentkv import LayerEvictionView, create_eviction_plan
 
         if self.settings.method == "full":
@@ -386,7 +391,7 @@ class HybridEngine:
             )
             keep = plan.select_layer(view).sort(dim=1).values
             if keep.shape != (self.text_config.num_key_value_heads, target):
-                raise UnsupportedPath("selector did not satisfy relative retention")
+                raise UnsupportedPath("selector did not satisfy the retention target")
             gather = keep[None, :, :, None].expand(1, -1, -1, self.text_config.head_dim)
             layer.keys = layer.keys.gather(2, gather).contiguous()
             layer.values = layer.values.gather(2, gather).contiguous()
@@ -396,6 +401,8 @@ class HybridEngine:
                 "logical_cached_tokens": len(self._raw),
                 "physical_before": before,
                 "target_tokens": target,
+                # Recorded with the event, so an interrupted call cannot leave one untagged.
+                **tags,
             }
         )
         self.synchronize()
@@ -466,27 +473,33 @@ class HybridEngine:
                 tokens[start : start + chunk], deadline, progress, prefill=True, compact=compact
             )
 
+    def _compact_now(self, progress, charge, **tags):
+        """One compaction outside a forward pass, timed into `charge` and recorded with `tags`."""
+        started = monotonic()
+        try:
+            with self.torch.inference_mode():
+                progress["compaction_seconds"] += self._compact(**tags)
+            self.synchronize()
+        finally:
+            progress[charge] += monotonic() - started
+
     def _read(self, tokens, deadline, progress):
         """Prefill appended tokens under the eviction schedule.
 
         A deferred schedule compacts once after the whole block instead of after every chunk,
-        so the cache exceeds its target only while the block is read. Decoding is unchanged.
+        so the cache exceeds its target only while the block is read. The reference schedule
+        reads a block whole and leaves eviction to its decode trigger.
         """
         schedule = self.settings.eviction_schedule
+        if schedule == "reference":
+            self._prefill(tokens, deadline, progress, compact=False)
+            return
         deferred = schedule == "turn" or (schedule == "first_turn" and not self._raw)
         if not deferred or not tokens or self.settings.method == "full":
             self._prefill(tokens, deadline, progress)
             return
         self._prefill(tokens, deadline, progress, compact=False)
-        started, events = monotonic(), len(self._events)
-        try:
-            with self.torch.inference_mode():
-                progress["compaction_seconds"] += self._compact()
-            self.synchronize()
-        finally:
-            progress["prefill_seconds"] += monotonic() - started
-        for event in self._events[events:]:
-            event["deferred_tokens"] = len(tokens)
+        self._compact_now(progress, "prefill_seconds", deferred_tokens=len(tokens))
         self._check_deadline(deadline)
 
     def _sample(self, temperature, top_p):
@@ -507,6 +520,7 @@ class HybridEngine:
             raise UnsupportedPath("generation exceeds configured context limit")
         progress = self._last_generation = self._progress()
         generated, finished = [], False
+        reference = self.settings.eviction_schedule == "reference"
         try:
             self._read(append_token_ids, deadline, progress)
             if self._next_logits is None:
@@ -516,7 +530,13 @@ class HybridEngine:
                 token = self._sample(temperature, top_p)
                 generated.append(token)
                 progress["generated_tokens"] += 1
-                self._forward([token], deadline, progress, prefill=False)
+                if reference and len(generated) % REFERENCE_COMPACT_INTERVAL == 0:
+                    # Pinned engine order: the selection runs once the interval's last token
+                    # is sampled, over the cache that does not yet hold it.
+                    self._compact_now(
+                        progress, "decode_seconds", turn_generated_tokens=len(generated)
+                    )
+                self._forward([token], deadline, progress, prefill=False, compact=not reference)
                 if token == self.tokenizer.eos_token_id:
                     finished = True
                     break
