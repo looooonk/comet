@@ -255,3 +255,25 @@ def test_a6000_published_smoke_keeps_the_unchanged_arm_for_a_token_comparison():
     assert smoke.task_ids == core.task_ids[:2] and smoke.seeds == [17]
     unchanged = next(c for c in core.conditions if c.id == "agentkv_50_never")
     assert smoke.conditions == [unchanged, *study.conditions]
+
+
+def test_cap_search_benchmark_is_the_train_split_under_the_cohort_settings():
+    dev = Experiment.load(CONFIGS / "a6000/dev38-controls-v1.json")
+    first = Experiment.load(CONFIGS / "a6000/dev19-controls-v1.json")
+    base = Experiment.load(CONFIGS / "a6000/cap-search/base.json")
+    assert differing(base, dev) == {"experiment_id", "notes", "conditions", "task_ids", "seeds", "split"}
+    assert base.split == "train" and base.seeds == [17] and base.stage == "pilot"
+    families = {task.rsplit("_", 1)[0] for task in base.task_ids}
+    assert (len(base.task_ids), len(families)) == (87, 29)
+    # No family of the search set is a dev family or the environment warmup's.
+    used = {task.rsplit("_", 1)[0] for task in dev.task_ids + first.task_ids}
+    assert not families & (used | {base.environment_warmup.task_id.rsplit("_", 1)[0]})
+    calibration = Experiment.load(CONFIGS / "a6000/cap-search/calibration-v1.json")
+    assert differing(calibration, base) == {"experiment_id", "notes", "conditions"}
+    assert [(c.id, c.method, c.eviction_schedule, c.entry_budget) for c in calibration.conditions] == [
+        ("full_best_of_n", "full", "chunk", None),
+        ("agentkv_b4096_turn_never", "agentkv", "turn", 4096),
+        ("agentkv_b2048_turn_never", "agentkv", "turn", 2048),
+        ("agentkv_b1024_turn_never", "agentkv", "turn", 1024),
+    ]
+    assert all(c.recovery == "never" and c.max_attempts == 2 for c in calibration.conditions)
