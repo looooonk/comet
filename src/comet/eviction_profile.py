@@ -42,6 +42,38 @@ def held_share(events: list[dict], logical_tokens: int) -> float | None:
     return total / logical_tokens
 
 
+def generation_calls(
+    raw_token_ids: list[int],
+    contexts: list[int],
+    *,
+    end_token: int,
+    max_new_tokens: int,
+    max_context_tokens: int,
+) -> list[dict]:
+    """Prefilled and generated token counts of each call of a saved attempt with no rebuild.
+
+    `contexts` are the transcript lengths the runner recorded before each call generated, the
+    `context_tokens` of its recovery events. A call generates from there to its end-of-turn
+    token, its token limit or the end of the saved transcript. Only the last call may have
+    failed while its block was read, which leaves its context beyond the transcript.
+    """
+    calls, position, saved = [], 0, len(raw_token_ids)
+    for index, context in enumerate(contexts):
+        if context < position or (context > saved and index < len(contexts) - 1):
+            raise ValueError("Recorded contexts do not follow the saved transcript")
+        if context > saved:
+            calls.append({"prompt_tokens": saved - position, "generated_tokens": 0})
+            break
+        limit = min(max_new_tokens, max_context_tokens - context, saved - context)
+        generated = next(
+            (count + 1 for count in range(limit) if raw_token_ids[context + count] == end_token),
+            limit,
+        )
+        calls.append({"prompt_tokens": context - position, "generated_tokens": generated})
+        position = context + generated
+    return calls
+
+
 def reference_selections(calls: list[dict], target: Callable[[int], int]) -> list[tuple[int, dict]]:
     """Every selection the reference schedule makes over these generation calls, with its call.
 

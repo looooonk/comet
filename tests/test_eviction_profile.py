@@ -119,3 +119,39 @@ def test_export_fields_summarize_what_an_attempt_held():
         export_fields(record, {**trajectory, "retention_events": EVENTS[:2]})
     with pytest.raises(ValueError, match="retention"):
         export_fields({"eviction_schedule": "reference"}, trajectory)
+
+
+S, E, N = 1, 2, 3  # turn start, end of turn, newline
+
+
+def transcript():
+    """System and user turns, a generated turn, a tool response, then a turn cut off mid-way."""
+    first = [S, 10, N, 20, 20, E, N, S, 11, N, 30, 30, 30, E, N, S, 12, N]
+    block = [N, S, 11, N, 31, E, N, S, 12, N]
+    return first + [40, 41, E] + block + [42, 43, 44, 45], [len(first), len(first) + 3 + len(block)]
+
+
+def test_generation_calls_are_read_from_the_transcript_and_the_recorded_contexts():
+    from comet.eviction_profile import generation_calls
+
+    raw, contexts = transcript()
+    limits = {"end_token": E, "max_new_tokens": 100, "max_context_tokens": 1000}
+    assert generation_calls(raw, contexts, **limits) == [call(18, 3), call(10, 4)]
+    # A turn that stops at its token limit generates no end token; the next block supplies it.
+    capped = raw[:18] + [40, 41] + [E, N, S, 11, N, 31, E, N, S, 12, N] + [42, E]
+    assert generation_calls(capped, [18, 31], **{**limits, "max_new_tokens": 2}) == [
+        call(18, 2), call(11, 2)
+    ]
+    assert generation_calls(raw, contexts, **{**limits, "max_context_tokens": 33}) == [
+        call(18, 3), call(10, 2)
+    ]
+    # A call that failed while its block was read generated nothing.
+    assert generation_calls(raw[:25], contexts, **limits) == [call(18, 3), call(4, 0)]
+    assert generation_calls([], [], **limits) == []
+    counted = generation_calls(raw, contexts, **limits)
+    assert sum(c["prompt_tokens"] + c["generated_tokens"] for c in counted) == len(raw)
+    with pytest.raises(ValueError, match="contexts"):
+        generation_calls(raw, [18, 20], **limits)
+    with pytest.raises(ValueError, match="contexts"):
+        generation_calls(raw, [18, 60, 70], **limits)
+    assert generation_calls(raw, [18, 31, 60], **limits)[-1] == call(0, 0)
