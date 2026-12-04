@@ -1,13 +1,12 @@
-# AgentKV as published: draft design of a reference-schedule study
+# AgentKV as published: the reference-schedule study
 
-Drafted on November 28, 2026 at one contributor's request, who chose both
-arms and the 4,096-entry budget the same day. **This is a draft, not a
-declaration.** The two options, the configurations, the smoke gates and the
-analysis are implemented and tested without a GPU. No arm has run and no
-outcome of one exists. It becomes a declared design only when the
-[steps below](#before-declaring) are done and it is committed as declared
-before any execution. Everything here is exploratory train/dev
-work outside the main experiment matrix, as
+Declared on December 4, 2026, before any execution of either new arm and
+before any outcome of one exists. It was drafted on November 28 at one
+contributor's request, who chose both arms and the 4,096-entry budget that
+day. One contributor authorized it and the team has not reviewed it. The two
+options, the configurations, the smoke gates and the analysis are
+implemented and tested without a GPU; they have not run on one. Everything
+here is exploratory train/dev work outside the main experiment matrix, as
 [exploratory-controls.md](../../exploratory-controls.md) defines. No
 test-split run is authorized.
 
@@ -44,24 +43,35 @@ Read from source at the pinned revisions and from the paper
 
 ## What it would do on this agent
 
-Design inputs, computed on November 28, 2026 from the cohort's saved
-full-cache reference attempts, 339 attempts and 4,031 turns, before any run
-of a new arm. The compact exports hold generated tokens per attempt and
-response characters per turn, not generated tokens per turn. A turn's count
-is therefore estimated from its response length at that arm's 3.68
-characters per generated token.
+Design inputs, computed on December 4, 2026 from the cohort's saved
+full-cache reference attempts, 339 attempts, before any run of a new arm.
+They are exact token counts. Each generation call's prefilled and generated
+tokens are read from the saved transcript and the contexts the runner
+recorded before each call (`comet.eviction_profile.generation_calls`), and
+they reproduce the attempt's recorded token totals. In 18 attempts that the
+budget cut off, the last call had sampled one token that was never
+forwarded; that token is counted. The counts are in
+[a6000-published-schedule-design-inputs.json](a6000-published-schedule-design-inputs.json).
+They replace the draft's estimates from response characters, which were 316
+turns and 169 attempts.
 
-- Across attempts, the median of generated tokens per turn is 54. An
-  estimated 316 of the 4,031 turns, 7.8%, reach 128 generated tokens, and 53
-  reach 256.
-- 169 of the 339 attempts have at least one such turn. In the other 170 the
+- The attempts made 4,053 generation calls with a median of 28 generated
+  tokens. 331 calls, 8.2%, reach 128 generated tokens, and 59 reach 256.
+- 174 of the 339 attempts have at least one such call. In the other 165 the
   published trigger would never fire and the arm would evict nothing.
-- Where it fires, the first eviction comes at turn 7 (quartiles 6 to 9) of a
-  median 10 turns. The estimated mean is 1.3 evictions per attempt. The
-  every-turn arm of the schedule studies ran a median of 328.
+- Where it fires, the first firing comes at call 7 (quartiles 6 to 9) of a
+  median 11 calls. The mean is 1.3 firings per attempt. At 4,096 entries
+  every firing finds the cache above the budget, so each one is a selection.
+  The every-turn arm of the schedule studies ran a median of 328
+  compactions.
 - The first transcript is 3,342 to 3,393 tokens. Full-cache attempts end at
-  a median of 8,994 tokens and at 13,139 at the 90th percentile. All 339 end
+  a median of 8,994 tokens and at 13,085 at the 90th percentile. All 339 end
   above 4,096 tokens and 228 above 8,192.
+- Applied to these saved transcripts, the schedule would let the model
+  attend to a token-averaged 97% of the full cache, 99.6% at the median
+  attempt, and its largest cache is a median 99% of the final transcript.
+  An arm follows such a transcript only until its first selection, so this
+  is a design input, not a prediction of the entries it will hold.
 
 An arm that follows the published trigger is therefore expected to stay
 close to the full-cache arm. Until its first eviction it reads and generates
@@ -100,7 +110,7 @@ lets the cache exceed any target between evictions. Report such an arm by
 its budget and by the entries it actually held, never as a retention
 percentage.
 
-## Proposed study
+## The study
 
 One study on the cohort's 57 dev tasks, run as two configurations as the
 schedule studies were and analyzed together:
@@ -233,9 +243,9 @@ a turn of 128 or more generated tokens. That is a choice by a design input,
 not by an outcome.
 [`published-smoke-v1.json`](../../../configs/qwen9b/a6000/published-smoke-v1.json)
 uses `0d8a4ee_2` and `23cf851_2` at seed 17, the tasks of the earlier smoke
-runs. In the saved full-cache first attempt at that seed, the fourth turn of
-`23cf851_2` is estimated at 213 generated tokens on a transcript of about
-6,500, and `0d8a4ee_2` has no turn estimated above 128. It runs the
+runs. In the saved full-cache first attempt at that seed, the fourth call of
+`23cf851_2` generated 220 tokens and the trigger would cut the cache at
+6,462 tokens, and no call of `0d8a4ee_2` generated more than 83. It runs the
 unchanged AgentKV never arm and the two new arms, and must show that:
 
 - in arm A, the recorded selections are exactly those the trigger makes
@@ -257,10 +267,6 @@ It also compares arm A's first-attempt token stream with the full-cache
 reference at the same task and seed up to arm A's first eviction, not as a
 gate. Smoke outcomes are not results.
 
-Before the design is declared, the character-based estimate above is to be
-replaced by exact per-turn counts from the saved full-cache trajectories.
-The compact exports do not hold them.
-
 The study runs with the workers, node-local storage and guard limits of the
 [cohort design](a6000-cohort-design.md). A study the guard stops is void as
 a whole.
@@ -270,7 +276,8 @@ a whole.
 - Arm A will not hold a memory target. Until its first eviction its peak
   memory is that of the full-cache arm, and no memory saving is claimed for
   it.
-- The firing rates above are estimates from response characters.
+- The firing rates above are exact for the saved full-cache transcripts. Arm
+  A follows such a transcript only until its first selection.
 - Arm B exceeds its budget while it reads a block, as every `turn` arm does.
 - "As published" covers the trigger and the kind of budget. The arms run in
   the hybrid backend with Qwen3.5-9B on AppWorld, not in the paper's engine,
@@ -279,7 +286,7 @@ a whole.
   thinking mode was on. This design follows the pinned engine. With longer
   turns the trigger would fire more often. That is a different agent
   configuration and is not run.
-- The new arms would run from a later source and at a later time than the
+- The new arms run from a later source and at a later time than the
   reference arms. Outcomes depend on wall-clock speed, so decode throughput
   is reported by arm.
 - The reference outcomes on all 57 tasks are known. The 38 new tasks are
@@ -295,19 +302,16 @@ cells (the paper's neighbouring values are 2,048 and 6,114, which are 23% and
 68% of the median final transcript, and 2,048 is below the first transcript),
 and a rebuild on arm B, which adds 171.
 
-## Before declaring
+## Open at declaration
 
-1. **Exact turn lengths.** Replace the character-based estimates above, and
-   confirm the choice of smoke tasks, with exact per-turn counts from the
-   saved full-cache trajectories. They are in project storage, not in the
-   compact exports.
-2. **Live qualification.** The options have not run on a GPU. The source pin
-   must pass the cohort's qualification with the new in-process checks.
-3. **Team review.** An entry budget departs from the contract's retention
+1. **Live qualification.** The options have not run on a GPU. The job chain
+   starts the study only after the source pin passes the cohort's
+   qualification with the new in-process checks and the smoke run passes its
+   gates.
+2. **Team review.** An entry budget departs from the contract's retention
    definition, and the team has not reviewed this design.
 
 ## Status
 
-Draft of November 28, 2026. Options, configurations, smoke gates and analysis
-implemented and tested without a GPU the same day. Not declared, not
-qualified on a GPU and not run.
+Declared on December 4, 2026, before submission. Not qualified on a GPU and
+not run.

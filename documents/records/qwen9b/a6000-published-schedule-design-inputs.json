@@ -1,0 +1,1046 @@
+{
+ "source": {
+  "file": "full-cache-turn-counts.json",
+  "runs": [
+   "a6000-dev19-core-v1",
+   "a6000-dev38-recovery-v1"
+  ],
+  "condition": "full_best_of_n",
+  "sha256": "c8630569eefc2c67bd5773aebb8649767eac6b53444e3f07a0fcff0f99a68917",
+  "note": "Per-call token counts read on the cluster from the saved full-cache trajectories by comet.eviction_profile.generation_calls at source 8fcf8bd; the file itself is kept in project storage."
+ },
+ "attempts_read": 339,
+ "exact_attempts": 321,
+ "inexact_attempts": {
+  "count": 18,
+  "statuses": [
+   "timeout"
+  ],
+  "all_one_sampled_token_short_in_the_last_call": true
+ },
+ "all_attempts_with_the_cut_off_token_restored": {
+  "attempts": 339,
+  "saved_turns": 4031,
+  "calls": 4053,
+  "generated_tokens_per_call": {
+   "count": 4053,
+   "mean": 57.7187,
+   "median": 28,
+   "p25": 24.0,
+   "p75": 79.0,
+   "p10": 16.0,
+   "p90": 113.0,
+   "min": 0,
+   "max": 1024
+  },
+  "calls_reaching_128": 331,
+  "calls_reaching_256": 59,
+  "share_of_calls_reaching_128": 0.0817,
+  "attempts_with_a_call_reaching_128": 174,
+  "attempts_with_none": 165,
+  "first_call_reaching_128": {
+   "count": 174,
+   "mean": 7.7701,
+   "median": 7.0,
+   "p25": 6.0,
+   "p75": 9.0,
+   "p10": 5.0,
+   "p90": 11.0,
+   "min": 4,
+   "max": 24
+  },
+  "calls_per_attempt": {
+   "count": 339,
+   "mean": 11.9558,
+   "median": 10,
+   "p25": 8.0,
+   "p75": 14.0,
+   "p10": 6.0,
+   "p90": 20.0,
+   "min": 2,
+   "max": 143
+  },
+  "calls_per_attempt_where_one_reaches_128": {
+   "count": 174,
+   "mean": 12.3448,
+   "median": 11.0,
+   "p25": 8.0,
+   "p75": 15.0,
+   "p10": 6.0,
+   "p90": 20.0,
+   "min": 5,
+   "max": 55
+  },
+  "firings_per_attempt": {
+   "count": 339,
+   "mean": 1.3068,
+   "median": 1,
+   "p25": 0.0,
+   "p75": 2.0,
+   "p10": 0.0,
+   "p90": 4.0,
+   "min": 0,
+   "max": 17
+  },
+  "first_transcript_tokens": {
+   "count": 339,
+   "mean": 3358.0088,
+   "median": 3354,
+   "p25": 3347.0,
+   "p75": 3361.0,
+   "p10": 3344.0,
+   "p90": 3381.2,
+   "min": 3342,
+   "max": 3393
+  },
+  "final_transcript_tokens": {
+   "count": 339,
+   "mean": 9527.2301,
+   "median": 8994,
+   "p25": 7769.5,
+   "p75": 10667.5,
+   "p10": 6813.6,
+   "p90": 13084.6,
+   "min": 4939,
+   "max": 16384
+  },
+  "final_transcripts_above": {
+   "4096": 339,
+   "6114": 334,
+   "8192": 228
+  },
+  "reference_schedule": {
+   "4096": {
+    "attempts_with_a_selection": 174,
+    "attempts_without": 165,
+    "selections_per_attempt": {
+     "count": 339,
+     "mean": 1.3068,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 4.0,
+     "min": 0,
+     "max": 17
+    },
+    "first_selection_call": {
+     "count": 174,
+     "mean": 7.7701,
+     "median": 7.0,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 11.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 174,
+     "mean": 8315.9253,
+     "median": 8295.0,
+     "p25": 6847.0,
+     "p75": 9152.0,
+     "p10": 6280.5,
+     "p90": 10290.3,
+     "min": 5908,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 0,
+    "held_share_token_average": {
+     "count": 339,
+     "mean": 0.9677,
+     "median": 0.9959955904982724,
+     "p25": 0.9593127178238514,
+     "p75": 1.0,
+     "p10": 0.8862942720771085,
+     "p90": 1.0,
+     "min": 0.7569384230907058,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 339,
+     "mean": 8799.4602,
+     "median": 8408,
+     "p25": 7303.0,
+     "p75": 9965.5,
+     "p10": 6481.2,
+     "p90": 11419.6,
+     "min": 4939,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 339,
+     "mean": 0.9338,
+     "median": 0.9916505447510436,
+     "p25": 0.9143138983347072,
+     "p75": 1.0,
+     "p10": 0.7498318001049741,
+     "p90": 1.0,
+     "min": 0.5347329422661316,
+     "max": 1.0
+    }
+   },
+   "2048": {
+    "attempts_with_a_selection": 174,
+    "attempts_without": 165,
+    "selections_per_attempt": {
+     "count": 339,
+     "mean": 1.3068,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 4.0,
+     "min": 0,
+     "max": 17
+    },
+    "first_selection_call": {
+     "count": 174,
+     "mean": 7.7701,
+     "median": 7.0,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 11.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 174,
+     "mean": 8315.9253,
+     "median": 8295.0,
+     "p25": 6847.0,
+     "p75": 9152.0,
+     "p10": 6280.5,
+     "p90": 10290.3,
+     "min": 5908,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 0,
+    "held_share_token_average": {
+     "count": 339,
+     "mean": 0.9515,
+     "median": 0.9934342787770145,
+     "p25": 0.9405393135808366,
+     "p75": 1.0,
+     "p10": 0.8242666612241489,
+     "p90": 1.0,
+     "min": 0.656820219155854,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 339,
+     "mean": 8743.7611,
+     "median": 8363,
+     "p25": 7246.0,
+     "p75": 9843.5,
+     "p10": 6465.0,
+     "p90": 11419.6,
+     "min": 4939,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 339,
+     "mean": 0.9294,
+     "median": 0.9916505447510436,
+     "p25": 0.9143138983347072,
+     "p75": 1.0,
+     "p10": 0.7410680259378356,
+     "p90": 1.0,
+     "min": 0.4933822966873231,
+     "max": 1.0
+    }
+   },
+   "6114": {
+    "attempts_with_a_selection": 170,
+    "attempts_without": 169,
+    "selections_per_attempt": {
+     "count": 339,
+     "mean": 1.2684,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 4.0,
+     "min": 0,
+     "max": 17
+    },
+    "first_selection_call": {
+     "count": 170,
+     "mean": 7.9941,
+     "median": 7.0,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 12.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 170,
+     "mean": 8471.4294,
+     "median": 8329.0,
+     "p25": 7196.0,
+     "p75": 9544.0,
+     "p10": 6465.0,
+     "p90": 10328.0,
+     "min": 6122,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 13,
+    "held_share_token_average": {
+     "count": 339,
+     "mean": 0.9835,
+     "median": 0.9994073722353708,
+     "p25": 0.9802316800171149,
+     "p75": 1.0,
+     "p10": 0.943262118226351,
+     "p90": 1.0,
+     "min": 0.8392853367674473,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 339,
+     "mean": 8970.4189,
+     "median": 8528,
+     "p25": 7496.0,
+     "p75": 9994.5,
+     "p10": 6812.0,
+     "p90": 12084.4,
+     "min": 4939,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 339,
+     "mean": 0.9501,
+     "median": 0.9971623887527409,
+     "p25": 0.9358390379132062,
+     "p75": 1.0,
+     "p10": 0.8137715762587504,
+     "p90": 1.0,
+     "min": 0.621428069929088,
+     "max": 1.0
+    }
+   }
+  }
+ },
+ "exact_attempts_only": {
+  "attempts": 321,
+  "saved_turns": 3622,
+  "calls": 3626,
+  "generated_tokens_per_call": {
+   "count": 3626,
+   "mean": 57.8657,
+   "median": 32.0,
+   "p25": 25.0,
+   "p75": 79.0,
+   "p10": 20.0,
+   "p90": 113.0,
+   "min": 0,
+   "max": 1024
+  },
+  "calls_reaching_128": 300,
+  "calls_reaching_256": 46,
+  "share_of_calls_reaching_128": 0.0827,
+  "attempts_with_a_call_reaching_128": 163,
+  "attempts_with_none": 158,
+  "first_call_reaching_128": {
+   "count": 163,
+   "mean": 7.6994,
+   "median": 7,
+   "p25": 6.0,
+   "p75": 9.0,
+   "p10": 5.0,
+   "p90": 11.0,
+   "min": 4,
+   "max": 24
+  },
+  "calls_per_attempt": {
+   "count": 321,
+   "mean": 11.296,
+   "median": 10,
+   "p25": 8.0,
+   "p75": 13.0,
+   "p10": 6.0,
+   "p90": 20.0,
+   "min": 5,
+   "max": 32
+  },
+  "calls_per_attempt_where_one_reaches_128": {
+   "count": 163,
+   "mean": 11.8098,
+   "median": 11,
+   "p25": 8.0,
+   "p75": 14.5,
+   "p10": 6.0,
+   "p90": 20.0,
+   "min": 5,
+   "max": 32
+  },
+  "firings_per_attempt": {
+   "count": 321,
+   "mean": 1.1402,
+   "median": 1,
+   "p25": 0.0,
+   "p75": 2.0,
+   "p10": 0.0,
+   "p90": 3.0,
+   "min": 0,
+   "max": 16
+  },
+  "first_transcript_tokens": {
+   "count": 321,
+   "mean": 3357.5639,
+   "median": 3354,
+   "p25": 3347.0,
+   "p75": 3361.0,
+   "p10": 3344.0,
+   "p90": 3381.0,
+   "min": 3342,
+   "max": 3393
+  },
+  "final_transcript_tokens": {
+   "count": 321,
+   "mean": 9455.5514,
+   "median": 8924,
+   "p25": 7690.0,
+   "p75": 10610.0,
+   "p10": 6814.0,
+   "p90": 12758.0,
+   "min": 5657,
+   "max": 16384
+  },
+  "final_transcripts_above": {
+   "4096": 321,
+   "6114": 317,
+   "8192": 212
+  },
+  "reference_schedule": {
+   "4096": {
+    "attempts_with_a_selection": 163,
+    "attempts_without": 158,
+    "selections_per_attempt": {
+     "count": 321,
+     "mean": 1.1402,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 3.0,
+     "min": 0,
+     "max": 16
+    },
+    "first_selection_call": {
+     "count": 163,
+     "mean": 7.6994,
+     "median": 7,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 11.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 163,
+     "mean": 8246.0368,
+     "median": 8239,
+     "p25": 6758.5,
+     "p75": 8828.0,
+     "p10": 6163.4,
+     "p90": 10284.2,
+     "min": 5908,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 0,
+    "held_share_token_average": {
+     "count": 321,
+     "mean": 0.9696,
+     "median": 0.9964406039364035,
+     "p25": 0.9615341119300749,
+     "p75": 1.0,
+     "p10": 0.8894026007755451,
+     "p90": 1.0,
+     "min": 0.7569384230907058,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 321,
+     "mean": 8773.5576,
+     "median": 8366,
+     "p25": 7282.0,
+     "p75": 9871.0,
+     "p10": 6485.0,
+     "p90": 11410.0,
+     "min": 5657,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 321,
+     "mean": 0.9372,
+     "median": 0.9930937609738968,
+     "p25": 0.9215707485936824,
+     "p75": 1.0,
+     "p10": 0.7529828486204325,
+     "p90": 1.0,
+     "min": 0.5347329422661316,
+     "max": 1.0
+    }
+   },
+   "2048": {
+    "attempts_with_a_selection": 163,
+    "attempts_without": 158,
+    "selections_per_attempt": {
+     "count": 321,
+     "mean": 1.1402,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 3.0,
+     "min": 0,
+     "max": 16
+    },
+    "first_selection_call": {
+     "count": 163,
+     "mean": 7.6994,
+     "median": 7,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 11.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 163,
+     "mean": 8246.0368,
+     "median": 8239,
+     "p25": 6758.5,
+     "p75": 8828.0,
+     "p10": 6163.4,
+     "p90": 10284.2,
+     "min": 5908,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 0,
+    "held_share_token_average": {
+     "count": 321,
+     "mean": 0.954,
+     "median": 0.994779336129146,
+     "p25": 0.9447110381894251,
+     "p75": 1.0,
+     "p10": 0.8288073550644329,
+     "p90": 1.0,
+     "min": 0.656820219155854,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 321,
+     "mean": 8714.7352,
+     "median": 8354,
+     "p25": 7238.0,
+     "p75": 9767.0,
+     "p10": 6465.0,
+     "p90": 11410.0,
+     "min": 5657,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 321,
+     "mean": 0.9325,
+     "median": 0.9930937609738968,
+     "p25": 0.9215707485936824,
+     "p75": 1.0,
+     "p10": 0.7490744238760861,
+     "p90": 1.0,
+     "min": 0.4933822966873231,
+     "max": 1.0
+    }
+   },
+   "6114": {
+    "attempts_with_a_selection": 159,
+    "attempts_without": 162,
+    "selections_per_attempt": {
+     "count": 321,
+     "mean": 1.0997,
+     "median": 0,
+     "p25": 0.0,
+     "p75": 1.0,
+     "p10": 0.0,
+     "p90": 3.0,
+     "min": 0,
+     "max": 16
+    },
+    "first_selection_call": {
+     "count": 159,
+     "mean": 7.9371,
+     "median": 7,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 12.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 159,
+     "mean": 8410.5409,
+     "median": 8307,
+     "p25": 7175.5,
+     "p75": 9031.0,
+     "p10": 6464.6,
+     "p90": 10333.0,
+     "min": 6122,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 13,
+    "held_share_token_average": {
+     "count": 321,
+     "mean": 0.9849,
+     "median": 1.0,
+     "p25": 0.9823014299665114,
+     "p75": 1.0,
+     "p10": 0.9466408188306638,
+     "p90": 1.0,
+     "min": 0.8392853367674473,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 321,
+     "mean": 8944.3364,
+     "median": 8519,
+     "p25": 7431.0,
+     "p75": 9979.0,
+     "p10": 6812.0,
+     "p90": 12059.0,
+     "min": 5657,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 321,
+     "mean": 0.9535,
+     "median": 1.0,
+     "p25": 0.9397847467062534,
+     "p75": 1.0,
+     "p10": 0.8224367816091954,
+     "p90": 1.0,
+     "min": 0.621428069929088,
+     "max": 1.0
+    }
+   }
+  }
+ },
+ "first_attempts_with_the_cut_off_token_restored": {
+  "attempts": 171,
+  "saved_turns": 1991,
+  "calls": 1994,
+  "generated_tokens_per_call": {
+   "count": 1994,
+   "mean": 61.7387,
+   "median": 33.0,
+   "p25": 25.0,
+   "p75": 79.0,
+   "p10": 20.0,
+   "p90": 121.0,
+   "min": 12,
+   "max": 1024
+  },
+  "calls_reaching_128": 187,
+  "calls_reaching_256": 41,
+  "share_of_calls_reaching_128": 0.0938,
+  "attempts_with_a_call_reaching_128": 90,
+  "attempts_with_none": 81,
+  "first_call_reaching_128": {
+   "count": 90,
+   "mean": 7.8444,
+   "median": 7.0,
+   "p25": 6.0,
+   "p75": 8.75,
+   "p10": 5.0,
+   "p90": 11.0,
+   "min": 4,
+   "max": 24
+  },
+  "calls_per_attempt": {
+   "count": 171,
+   "mean": 11.6608,
+   "median": 10,
+   "p25": 8.0,
+   "p75": 14.0,
+   "p10": 6.0,
+   "p90": 20.0,
+   "min": 5,
+   "max": 32
+  },
+  "calls_per_attempt_where_one_reaches_128": {
+   "count": 90,
+   "mean": 12.4111,
+   "median": 11.5,
+   "p25": 8.0,
+   "p75": 15.0,
+   "p10": 6.0,
+   "p90": 21.0,
+   "min": 5,
+   "max": 32
+  },
+  "firings_per_attempt": {
+   "count": 171,
+   "mean": 1.5263,
+   "median": 1,
+   "p25": 0.0,
+   "p75": 2.0,
+   "p10": 0.0,
+   "p90": 4.0,
+   "min": 0,
+   "max": 16
+  },
+  "first_transcript_tokens": {
+   "count": 171,
+   "mean": 3358.2807,
+   "median": 3354,
+   "p25": 3347.0,
+   "p75": 3361.0,
+   "p10": 3344.0,
+   "p90": 3382.0,
+   "min": 3342,
+   "max": 3393
+  },
+  "final_transcript_tokens": {
+   "count": 171,
+   "mean": 9660.1579,
+   "median": 8964,
+   "p25": 7709.0,
+   "p75": 10641.0,
+   "p10": 6812.0,
+   "p90": 13913.0,
+   "min": 6080,
+   "max": 16384
+  },
+  "final_transcripts_above": {
+   "4096": 171,
+   "6114": 170,
+   "8192": 113
+  },
+  "reference_schedule": {
+   "4096": {
+    "attempts_with_a_selection": 90,
+    "attempts_without": 81,
+    "selections_per_attempt": {
+     "count": 171,
+     "mean": 1.5263,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 4.0,
+     "min": 0,
+     "max": 16
+    },
+    "first_selection_call": {
+     "count": 90,
+     "mean": 7.8444,
+     "median": 7.0,
+     "p25": 6.0,
+     "p75": 8.75,
+     "p10": 5.0,
+     "p90": 11.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 90,
+     "mean": 8300.2333,
+     "median": 8307.0,
+     "p25": 6741.25,
+     "p75": 8818.75,
+     "p10": 6135.1,
+     "p90": 10064.1,
+     "min": 5936,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 0,
+    "held_share_token_average": {
+     "count": 171,
+     "mean": 0.9645,
+     "median": 0.9951805621375265,
+     "p25": 0.958714823798106,
+     "p75": 1.0,
+     "p10": 0.8822548007470006,
+     "p90": 1.0,
+     "min": 0.7569384230907058,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 171,
+     "mean": 8849.8947,
+     "median": 8366,
+     "p25": 7289.0,
+     "p75": 9919.5,
+     "p10": 6465.0,
+     "p90": 12020.0,
+     "min": 6080,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 171,
+     "mean": 0.9291,
+     "median": 0.9886028689329928,
+     "p25": 0.9060171388149914,
+     "p75": 1.0,
+     "p10": 0.7385860946498622,
+     "p90": 1.0,
+     "min": 0.5347329422661316,
+     "max": 1.0
+    }
+   },
+   "2048": {
+    "attempts_with_a_selection": 90,
+    "attempts_without": 81,
+    "selections_per_attempt": {
+     "count": 171,
+     "mean": 1.5263,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 4.0,
+     "min": 0,
+     "max": 16
+    },
+    "first_selection_call": {
+     "count": 90,
+     "mean": 7.8444,
+     "median": 7.0,
+     "p25": 6.0,
+     "p75": 8.75,
+     "p10": 5.0,
+     "p90": 11.0,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 90,
+     "mean": 8300.2333,
+     "median": 8307.0,
+     "p25": 6741.25,
+     "p75": 8818.75,
+     "p10": 6135.1,
+     "p90": 10064.1,
+     "min": 5936,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 0,
+    "held_share_token_average": {
+     "count": 171,
+     "mean": 0.9474,
+     "median": 0.9915208629375467,
+     "p25": 0.9358754573967782,
+     "p75": 1.0,
+     "p10": 0.817571422178913,
+     "p90": 1.0,
+     "min": 0.656820219155854,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 171,
+     "mean": 8781.8187,
+     "median": 8354,
+     "p25": 7246.0,
+     "p75": 9766.5,
+     "p10": 6463.0,
+     "p90": 12020.0,
+     "min": 5936,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 171,
+     "mean": 0.9239,
+     "median": 0.9886028689329928,
+     "p25": 0.9060171388149914,
+     "p75": 1.0,
+     "p10": 0.730341280972417,
+     "p90": 1.0,
+     "min": 0.4933822966873231,
+     "max": 1.0
+    }
+   },
+   "6114": {
+    "attempts_with_a_selection": 87,
+    "attempts_without": 84,
+    "selections_per_attempt": {
+     "count": 171,
+     "mean": 1.4854,
+     "median": 1,
+     "p25": 0.0,
+     "p75": 2.0,
+     "p10": 0.0,
+     "p90": 4.0,
+     "min": 0,
+     "max": 16
+    },
+    "first_selection_call": {
+     "count": 87,
+     "mean": 8.0575,
+     "median": 8,
+     "p25": 6.0,
+     "p75": 9.0,
+     "p10": 5.0,
+     "p90": 11.4,
+     "min": 4,
+     "max": 24
+    },
+    "first_selection_at_tokens": {
+     "count": 87,
+     "mean": 8462.7356,
+     "median": 8352,
+     "p25": 7112.5,
+     "p75": 9056.5,
+     "p10": 6462.6,
+     "p90": 10092.6,
+     "min": 6122,
+     "max": 15056
+    },
+    "firings_at_or_under_the_budget": 7,
+    "held_share_token_average": {
+     "count": 171,
+     "mean": 0.9813,
+     "median": 0.9992597651937596,
+     "p25": 0.9799533322334804,
+     "p75": 1.0,
+     "p10": 0.9392497082557238,
+     "p90": 1.0,
+     "min": 0.8392853367674473,
+     "max": 1.0
+    },
+    "peak_entries_held": {
+     "count": 171,
+     "mean": 9045.655,
+     "median": 8500,
+     "p25": 7458.0,
+     "p75": 9980.0,
+     "p10": 6812.0,
+     "p90": 12288.0,
+     "min": 6080,
+     "max": 16182
+    },
+    "peak_entries_share_of_final_transcript": {
+     "count": 171,
+     "mean": 0.9475,
+     "median": 0.9930937609738968,
+     "p25": 0.9326120365387521,
+     "p75": 1.0,
+     "p10": 0.8086939300920883,
+     "p90": 1.0,
+     "min": 0.621428069929088,
+     "max": 1.0
+    }
+   }
+  }
+ },
+ "smoke_attempts": [
+  {
+   "run": "a6000-dev19-core-v1",
+   "task_id": "0d8a4ee_2",
+   "seed": 17,
+   "attempt": 0,
+   "status": "completed",
+   "tokens": 8620,
+   "turns": 11,
+   "calls": [
+    [
+     3360,
+     20
+    ],
+    [
+     836,
+     26
+    ],
+    [
+     315,
+     24
+    ],
+    [
+     227,
+     83
+    ],
+    [
+     18,
+     22
+    ],
+    [
+     197,
+     28
+    ],
+    [
+     979,
+     23
+    ],
+    [
+     199,
+     29
+    ],
+    [
+     965,
+     58
+    ],
+    [
+     977,
+     71
+    ],
+    [
+     148,
+     15
+    ]
+   ],
+   "exact": true,
+   "problems": [],
+   "selections_at_first_budget": []
+  },
+  {
+   "run": "a6000-dev19-core-v1",
+   "task_id": "23cf851_2",
+   "seed": 17,
+   "attempt": 0,
+   "status": "completed",
+   "tokens": 6604,
+   "turns": 5,
+   "calls": [
+    [
+     3348,
+     21
+    ],
+    [
+     1525,
+     26
+    ],
+    [
+     1315,
+     82
+    ],
+    [
+     18,
+     220
+    ],
+    [
+     33,
+     16
+    ]
+   ],
+   "exact": true,
+   "problems": [],
+   "selections_at_first_budget": [
+    [
+     4,
+     {
+      "logical_cached_tokens": 6462,
+      "physical_before": 6462,
+      "target_tokens": 4096,
+      "turn_generated_tokens": 128
+     }
+    ]
+   ]
+  }
+ ]
+}
