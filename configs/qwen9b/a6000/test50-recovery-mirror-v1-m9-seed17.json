@@ -1,0 +1,126 @@
+{
+  "agent": {
+    "max_consecutive_errors": 4,
+    "require_executable": true
+  },
+  "budget_seconds": 120,
+  "checkpoint_after_tool_calls": null,
+  "conditions": [
+    {
+      "id": "agentkv_80_fixed",
+      "max_attempts": 2,
+      "method": "agentkv",
+      "recovery": "fixed",
+      "retention": 0.8
+    },
+    {
+      "id": "agentkv_50_fixed",
+      "max_attempts": 2,
+      "method": "agentkv",
+      "recovery": "fixed",
+      "retention": 0.5
+    }
+  ],
+  "engine": {
+    "backend": "transformers_hybrid",
+    "device_name": "NVIDIA RTX A6000",
+    "dtype": "bfloat16",
+    "max_context_tokens": 16384,
+    "model": "Qwen/Qwen3.5-9B",
+    "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "prefill_chunk_tokens": 128,
+    "tokenizer_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "workspace_reserve_bytes": 2147483648
+  },
+  "environment_warmup": {
+    "seed": 0,
+    "task_id": "82e2fac_1"
+  },
+  "experiment_id": "qwen9b-test50-recovery-mirror-a6000-v1-m9-seed17",
+  "frozen": {
+    "frozen_at_unix": 1796571294.5115807,
+    "pilot_evidence": [
+      {
+        "artifact_id": "comet-run:adbf665a-3321-4900-b08a-8c6640431278",
+        "config_digest": "2e79636ee5a849385d7c2f3bb9a09db5a6f21e94b2b27a6c9abeb9564578a8a8",
+        "manifest_digest": "9c21428860b88509d110a3ffc31316213273c7c99177158d89cbbb34ad9599dc",
+        "run_id": "adbf665a-3321-4900-b08a-8c6640431278"
+      }
+    ],
+    "settings_digest": "4279e7662da9e8806ed8469564717ac9bd1610ca5ce98e60f5f81bb6268b204f"
+  },
+  "max_attempts": 2,
+  "notes": "test50 recovery mirror on the RTX A6000 cohort, group m9 (agentkv_80_fixed, agentkv_50_fixed), seed 17: the fixed-recovery (4 tool calls) mirror of the canonical test50-v1 never conditions, pairing against the canonical 26-condition grid (Yenna cohort). Under the 2026-12-06 recovery-only design the mirror covers all 24 compression conditions of the canonical grid with fixed recovery, including these two AgentKV conditions. The same fixed fifty test_normal task IDs of test50-v1, 120 seconds shared by at most two sequential attempts. These tasks were previously inspected by the compression studies, so this is a new, separately declared cohort on previously examined tasks; do not pool with the Blackwell test50 cohorts or with any dev-split study. Prepared 2026-12-06; to be frozen against the A6000 pilot evidence (job 14273825) before execution.",
+  "peak_vram_bytes": 25769803776,
+  "prompt": "You operate a live AppWorld task by executing Python. Return exactly one fenced Python code block per turn, with short executable code and no prose. Python variables persist. Print values needed for the next decision.\n\nThe Python object apis ALREADY EXISTS. Call its methods directly, for example apis.supervisor.show_profile(). NEVER import apis, api_docs, supervisor, or an app module. Do not use requests, HTTP URLs, api.call, or a client library.\n\nYour FIRST action must only inspect the available API names for an app relevant to the task. Example for a Spotify task:\n```python\nprint(apis.api_docs.show_api_descriptions(app_name=\"spotify\"))\n```\nReplace spotify with the relevant app name. Stop the code block and wait for the actual result. Before calling an unfamiliar API, inspect its complete documentation in a separate turn:\n```python\nprint(apis.api_docs.show_api_doc(app_name=\"spotify\", api_name=\"login\"))\n```\nUse the actual app and API names returned by the documentation. Read the documented argument names, return shape, authentication and pagination. Call APIs with keyword arguments. Do not guess names, arguments, IDs, passwords or response fields.\n\nObtain credentials with apis.supervisor.show_account_passwords(). Select the record whose account_name exactly equals the app name, such as spotify or file_system; do not look for a supervisor password. Use the app's documented username type from the supplied supervisor profile or apis.supervisor.show_profile(). Save the login result's access_token and pass access_token explicitly to endpoints that require it. Never invent a password or use the email address as a password.\n\nWork in short steps. After an error, inspect the relevant API documentation and fix the specific assumption. Never repeat the same failing block unchanged. Earlier calls in a failed block may already have taken effect. Inspect actual returned values, handle every documented page until exhausted, and follow all qualifiers and exclusions in the user instruction. Verify requested changes through ordinary APIs. Finally call apis.supervisor.complete_task(), or pass the computed answer through its documented answer argument for a question. Do not complete merely because a code block ran without an error. Tool observations appear in <tool_response> tags.\n\nFor login, username is the supervisor's email for file_system and Spotify, and the supervisor's phone_number for phone. An app name is never the username. A password is never an access_token. This is a working file_system login pattern; adapt the app and username type using its documentation:\n```python\nprofile = apis.supervisor.show_profile()\npasswords = apis.supervisor.show_account_passwords()\npassword = next(row[\"password\"] for row in passwords if row[\"account_name\"] == \"file_system\")\nlogin_result = apis.file_system.login(username=profile[\"email\"], password=password)\naccess_token = login_result[\"access_token\"]\nprint(\"Authenticated\")\n```\nKeep the returned access_token in a Python variable and reuse that variable. Do not copy long token strings into later code. For large collections, keep all records in Python variables, process all required pages, and print only counts, field names, small samples or selected relevant fields. Avoid filling the conversation with entire unfiltered collections. You can process and update all records without printing all of them.",
+  "sampling": {
+    "enable_thinking": false,
+    "max_new_tokens": 1024,
+    "temperature": 0.7,
+    "top_p": 0.8
+  },
+  "schema_version": 1,
+  "seeds": [
+    17
+  ],
+  "split": "test_normal",
+  "stage": "final",
+  "task_ids": [
+    "3aa1a22_2",
+    "9ef798c_2",
+    "32616b5_1",
+    "8ce6779_1",
+    "31dc501_2",
+    "634f342_1",
+    "0de03ea_3",
+    "d18139b_1",
+    "cef9191_1",
+    "29a7b7e_1",
+    "552869a_2",
+    "2c544f9_3",
+    "c77c005_2",
+    "ffe6d5e_1",
+    "d6ac34d_2",
+    "f861c32_3",
+    "6f4b9a5_2",
+    "dac78d9_3",
+    "8749218_2",
+    "ff58e36_3",
+    "fd1f8fa_3",
+    "ccf4b82_2",
+    "bde252e_1",
+    "425a494_1",
+    "83a7951_2",
+    "5a83b05_1",
+    "986aa4e_1",
+    "21abae1_2",
+    "afc4005_2",
+    "3d9a636_1",
+    "d194965_2",
+    "652485c_3",
+    "b9c5c9a_1",
+    "166f4ff_1",
+    "a30375d_3",
+    "9dabbc9_3",
+    "024c982_2",
+    "6b6ca61_3",
+    "9016950_2",
+    "90adc3f_1",
+    "1150ed6_2",
+    "325d6ec_3",
+    "522e5e5_1",
+    "09b0ee6_3",
+    "2d9f728_2",
+    "3b8fb7a_2",
+    "7847649_2",
+    "270f1ff_1",
+    "f323bae_2",
+    "0a9d82a_1"
+  ],
+  "triggers": {
+    "dynamic_context_tokens": 6144,
+    "dynamic_rule": "and",
+    "dynamic_tool_calls": 3,
+    "fixed_tool_calls": 4
+  }
+}
