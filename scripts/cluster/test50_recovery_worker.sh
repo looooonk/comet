@@ -4,6 +4,13 @@
 # storage, syncing results to the persistent work directory so a resubmission
 # resumes where the previous attempt stopped (completed cells are skipped by
 # the runner). Staging mirrors the verified 2026-11-29 A6000 smoke worker.
+#
+# Fail-safe: each phase first waits (up to 60 minutes, re-checking every 5
+# minutes) until the phase's declared commit is checked out and its frozen
+# configuration is present, so jobs may be submitted before the freeze lands.
+# The phase commit is read from $WORK/COMMIT-MAIN / $WORK/COMMIT-TRIG2
+# (fallback: $WORK/COMMIT); once a phase has launched, its commit file must
+# not change, because resume requires the original code provenance.
 set -euo pipefail
 umask 027
 work="${1:?Missing work directory}"
@@ -12,7 +19,6 @@ shared=/insomnia001/depts/edu/users/th3213/comet-20261016
 archive="$shared/cache/hybrid-runtime-v2.tar"
 archive_env="$shared/environments/qwen-hybrid"
 aw_input="$(dirname "$work")/appworld/data"
-expected=$(cat "$work/COMMIT")
 persist="$work/results/seed${seed}"
 persist_main="$persist/main"
 persist_trig="$persist/trig2"
@@ -60,11 +66,50 @@ export COMET_LOCAL_MODEL=1
 export COMET_MODEL="$shared/cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee "$local_dir/device.txt"
 grep -q '^NVIDIA RTX A6000,' "$local_dir/device.txt"
-test "$(git -C "$work/repo" rev-parse HEAD)" = "$expected"
 git clone -q --no-hardlinks --no-checkout "$work/repo" "$COMET_REPO"
-git -C "$COMET_REPO" checkout -q --detach "$expected"
-main_config="$COMET_REPO/configs/qwen9b/a6000/test50-recovery-v1-seed${seed}.json"
-trig_config="$COMET_REPO/configs/qwen9b/a6000/test50-recovery-trig2-v1-seed${seed}.json"
+
+config_is_frozen() {
+    python3.12 - "$1" <<'PY'
+import json
+import sys
+try:
+    data = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(1)
+frozen = data.get("frozen")
+if not frozen or not frozen.get("settings_digest") or not frozen.get("pilot_evidence"):
+    sys.exit(1)
+sys.exit(0)
+PY
+}
+
+prepare_phase() {
+    # $1 = commit file, $2 = config path inside the checkout.
+    local commit_file="$1" config_path="$2" deadline commit
+    deadline=$(( $(date +%s) + 3600 ))
+    while true; do
+        commit=$(cat "$commit_file" 2>/dev/null || cat "$work/COMMIT")
+        git -C "$COMET_REPO" fetch -q origin main || true
+        git -C "$COMET_REPO" checkout -q --detach "$commit" || true
+        if test "$(git -C "$COMET_REPO" rev-parse HEAD)" = "$commit" \
+            && config_is_frozen "$COMET_REPO/$config_path"; then
+            echo "Phase ready at commit $commit with frozen $config_path"
+            return 0
+        fi
+        if test "$(date +%s)" -ge "$deadline"; then
+            echo "Frozen configuration $config_path not ready after 60 minutes" >&2
+            return 1
+        fi
+        echo "Waiting for frozen $config_path (declared commit $commit)"
+        sleep 300
+    done
+}
+
+main_rel="configs/qwen9b/a6000/test50-recovery-v1-seed${seed}.json"
+trig_rel="configs/qwen9b/a6000/test50-recovery-trig2-v1-seed${seed}.json"
+prepare_phase "$work/COMMIT-MAIN" "$main_rel"
+main_config="$COMET_REPO/$main_rel"
+trig_config="$COMET_REPO/$trig_rel"
 cd "$COMET_REPO"
 echo "Staging the pinned hybrid environment on node-local disk"
 python3.12 scripts/stage_runtime.py stage "$archive_env" "$archive" "$COMET_ENV" > "$local_dir/runtime-staging.json"
@@ -110,7 +155,6 @@ while read -r task; do
     cp -aL "$aw_input/tasks/$task" "$COMET_APPWORLD_ROOT/data/tasks/"
 done < "$local_dir/tasklist.txt"
 comet validate "$main_config" > "$result_main/config-validation.json"
-comet validate "$trig_config" > "$result_trig/config-validation.json"
 sync_out
 echo "Running main configuration for seed ${seed} (resume=${resume_main})"
 export COMET_CONFIG="$main_config"
@@ -118,6 +162,9 @@ export COMET_RUN="$result_main"
 export COMET_RESUME="$resume_main"
 bash scripts/run_experiment.sh
 comet evaluate "$COMET_RUN"
+sync_out
+prepare_phase "$work/COMMIT-TRIG2" "$trig_rel"
+comet validate "$trig_config" > "$result_trig/config-validation.json"
 sync_out
 echo "Running fixed-at-2 ablation for seed ${seed} (resume=${resume_trig})"
 export COMET_CONFIG="$trig_config"

@@ -2,7 +2,7 @@
 #SBATCH --job-name=comet-t50rec
 #SBATCH --account=edu
 #SBATCH --partition=burst
-#SBATCH --gres=gpu:a6000:1
+#SBATCH --gres=gpu:A6000:1
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=32G
 #SBATCH --time=12:00:00
