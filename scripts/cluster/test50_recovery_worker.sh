@@ -66,6 +66,56 @@ export COMET_LOCAL_MODEL=1
 export COMET_MODEL="$shared/cache/huggingface/hub/models--Qwen--Qwen3.5-9B/snapshots/c202236235762e1c871ad0ccb60c8ee5ba337b9a"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | tee "$local_dir/device.txt"
 grep -q '^NVIDIA RTX A6000,' "$local_dir/device.txt"
+
+# --- Shared per-node model cache (staging-collision fix, 2026-12-06) ---
+# run_experiment.sh calls scripts/stage_model.py, which copies the pinned
+# model snapshot into every job's private directory. Two jobs landing on one
+# node each copied ~19 GB into /tmp and filled the disk (jobs 14278148 and
+# 14278149, OSError Errno 28, 2026-12-06). Instead, populate ONE per-node
+# cache copy under flock and point each job's expected staging destination
+# at it with a symlink: stage_model.py resolves symlinks before checking,
+# and skips its copy when the destination already holds a verified staged
+# snapshot (the .comet-staged.json marker matches file sizes), so the
+# in-run staging call becomes a no-op verification and every job on the
+# node reads the same single copy. Population is serialized by the flock;
+# a missing marker means no job can be relying on the cache yet (a job
+# only proceeds once its staging call has seen the marker), so clearing a
+# marker-less partial copy under the same flock is safe. The preflight
+# free-space check fails the job fast with a clear log line instead of
+# dying mid-copy. This changes only where bytes sit on the node: the
+# comet package code, the checked-out commit and the frozen configurations
+# the runner loads are untouched, so resume provenance is unaffected.
+prepare_shared_model() {
+    local rev cache_root cache_dir lock_file need_kb free_kb
+    rev="$(basename "$COMET_MODEL")"
+    cache_root="/tmp/comet-model-cache"
+    cache_dir="$cache_root/$rev"
+    lock_file="$cache_root/staging.lock"
+    mkdir -p "$cache_root"
+    (
+        flock -x 9
+        if ! test -f "$cache_dir/.comet-staged.json"; then
+            need_kb=$(python3.12 -c 'import os,sys; root=sys.argv[1]; print(sum(os.path.getsize(os.path.join(root,f)) for f in os.listdir(root) if os.path.isfile(os.path.join(root,f)))//1024 + 4194304)' "$COMET_MODEL")
+            free_kb=$(df -Pk /tmp | awk 'NR==2 {print $4}')
+            echo "Shared model cache: /tmp free ${free_kb}KB, need ${need_kb}KB"
+            if test "$free_kb" -lt "$need_kb"; then
+                echo "STAGING PREFLIGHT FAIL: /tmp has ${free_kb}KB free, shared model cache needs ${need_kb}KB" >&2
+                exit 1
+            fi
+            rm -rf "$cache_dir"
+            python3.12 "$work/repo/scripts/stage_model.py" "$COMET_MODEL" "$cache_dir"
+        fi
+    ) 9>"$lock_file"
+    mkdir -p "$local_dir/comet-model"
+    ln -sfn "$cache_dir" "$local_dir/comet-model/$rev"
+    if test -n "${SLURM_TMPDIR:-}" && test "$SLURM_TMPDIR" != "$local_dir"; then
+        mkdir -p "$SLURM_TMPDIR/comet-model"
+        ln -sfn "$cache_dir" "$SLURM_TMPDIR/comet-model/$rev"
+    fi
+    echo "Shared model cache ready at $cache_dir"
+}
+prepare_shared_model
+
 git clone -q --no-hardlinks --no-checkout "$work/repo" "$COMET_REPO"
 
 config_is_frozen() {
