@@ -1,0 +1,48 @@
+{
+  "extends": "../blackwell/test50-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-a6000-pilot-v1",
+  "stage": "pilot",
+  "split": "dev",
+  "task_ids": [
+    "0d8a4ee_2",
+    "23cf851_2"
+  ],
+  "engine": {
+    "device_name": "NVIDIA RTX A6000"
+  },
+  "frozen": null,
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "full_best_of_n",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_80_fixed",
+      "method": "agentkv",
+      "retention": 0.8,
+      "recovery": "fixed",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "A6000 qualification pilot for the test50 recovery final configurations: identical budget, VRAM cap, engine, sampling, triggers (fixed = 4 tool calls), prompt and agent settings as the prepared final configurations, measured on two dev tasks. This run is the freeze evidence for the seed 17/29/31 main configurations; it is not study data."
+}

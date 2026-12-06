@@ -1,0 +1,17 @@
+{
+  "extends": "test50-recovery-v1-seed17.json",
+  "experiment_id": "qwen9b-test50-recovery-trig2-a6000-v1-seed17",
+  "triggers": {
+    "fixed_tool_calls": 2
+  },
+  "conditions": [
+    {
+      "id": "agentkv_50_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "Trigger-timing ablation for the A6000 test50 recovery cohort, seed 17: AgentKV at 50 percent retention with the single rebuild after 2 tool calls instead of 4; tasks, seed and every other setting are inherited from the seed-matched main configuration. Same cohort declaration as the main configuration; report with it, never pooled with other cohorts."
+}

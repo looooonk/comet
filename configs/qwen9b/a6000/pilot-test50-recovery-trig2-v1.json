@@ -1,0 +1,17 @@
+{
+  "extends": "pilot-test50-recovery-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-a6000-pilot-trig2-v1",
+  "triggers": {
+    "fixed_tool_calls": 2
+  },
+  "conditions": [
+    {
+      "id": "agentkv_50_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "A6000 qualification pilot for the fixed-at-2 trigger-timing ablation configurations: identical to the main A6000 pilot except triggers.fixed_tool_calls = 2. This run is the freeze evidence for the seed 17/29/31 ablation configurations; it is not study data."
+}

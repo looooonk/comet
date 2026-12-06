@@ -1,0 +1,49 @@
+{
+  "extends": "../../blackwell/test50-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-a6000-v1-seed29",
+  "engine": {
+    "device_name": "NVIDIA RTX A6000"
+  },
+  "frozen": null,
+  "seeds": [
+    29
+  ],
+  "conditions": [
+    {
+      "id": "full_best_of_n",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_80_never",
+      "method": "agentkv",
+      "retention": 0.8,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_80_fixed",
+      "method": "agentkv",
+      "retention": 0.8,
+      "recovery": "fixed",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "test50 x recovery on the RTX A6000 cohort, seed 29: the fixed fifty test_normal task IDs of test50-v1 under the full-cache control and AgentKV at 80/50 percent retention with never vs fixed (4 tool calls) recovery. 120 seconds shared by at most two sequential attempts. These tasks were previously inspected by the compression studies, so this is a new, separately declared cohort on previously examined tasks; do not pool with the Blackwell test50 cohorts or with any dev-split study. Prepared 2026-12-05; to be frozen against the A6000 pilot evidence before execution."
+}
