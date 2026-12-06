@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "record": "a6000-test50-recovery-mirror-never-progress",
+  "campaign": "test50-recovery-mirror-20261206",
+  "device": "NVIDIA RTX A6000",
+  "snapshot_at": "2026-12-06T18:00:29-05:00",
+  "snapshot_note": "Point-in-time snapshot read directly from the campaign results tree on Insomnia at the stated time (counts cross-checked against the campaign heartbeat: 450 completed at 17:52 ET). The campaign is still running and these counts keep moving. Completion counts only (cell.json files whose completed flag is true); no scores are included.",
+  "source": "/insomnia001/depts/edu/users/sc5386/comet-work/test50-recovery-mirror-20261206/results",
+  "set": {
+    "name": "never-9 controls (StreamingLLM / R-KV / AgentKV x retention 80/50/25, recovery=never)",
+    "cells_per_condition_per_seed": 50,
+    "total_completed": 450,
+    "total_cells": 1350
+  },
+  "completed_cells_by_condition_and_seed": {
+    "streamingllm_80_never": {
+      "17": 50,
+      "29": 50,
+      "31": 50
+    },
+    "streamingllm_50_never": {
+      "17": 11,
+      "29": 12,
+      "31": 19
+    },
+    "streamingllm_25_never": {
+      "17": 0,
+      "29": 0,
+      "31": 0
+    },
+    "rkv_80_never": {
+      "17": 50,
+      "29": 50,
+      "31": 50
+    },
+    "rkv_50_never": {
+      "17": 22,
+      "29": 25,
+      "31": 19
+    },
+    "rkv_25_never": {
+      "17": 0,
+      "29": 0,
+      "31": 0
+    },
+    "agentkv_80_never": {
+      "17": 42,
+      "29": 0,
+      "31": 0
+    },
+    "agentkv_50_never": {
+      "17": 0,
+      "29": 0,
+      "31": 0
+    },
+    "agentkv_25_never": {
+      "17": 0,
+      "29": 0,
+      "31": 0
+    }
+  },
+  "units": {
+    "n1-seed17": {
+      "current_job_id": "14278855",
+      "completed_cells": 61
+    },
+    "n1-seed29": {
+      "current_job_id": "14278856",
+      "completed_cells": 62
+    },
+    "n1-seed31": {
+      "current_job_id": "14278857",
+      "completed_cells": 69
+    },
+    "n2-seed17": {
+      "current_job_id": "14279162",
+      "completed_cells": 72
+    },
+    "n2-seed29": {
+      "current_job_id": "14279163",
+      "completed_cells": 75
+    },
+    "n2-seed31": {
+      "current_job_id": "14279581",
+      "completed_cells": 69
+    },
+    "n3-seed17": {
+      "current_job_id": "14278356",
+      "completed_cells": 42
+    },
+    "n3-seed29": {
+      "current_job_id": "14278358",
+      "completed_cells": 0
+    },
+    "n3-seed31": {
+      "current_job_id": "14278360",
+      "completed_cells": 0
+    }
+  },
+  "notes": "Unit job IDs are the current Slurm job IDs recorded in the campaign monitor (monitor/job-<unit>.id) at snapshot time; units are resubmitted by the on-cluster monitor under new job IDs as their 2-hour slices expire, so IDs go stale. Fixed-24 and dynamic-24 sets had not started at snapshot time (0 cells). Do not re-run conditions that are already complete here; resume semantics skip completed cells only within the same config digest."
+}
