@@ -1,0 +1,17 @@
+{
+  "extends": "base.json",
+  "experiment_id": "qwen9b-train-cap-noise-b1024-seed31-a6000-v1",
+  "seeds": [31],
+  "conditions": [
+    {
+      "id": "agentkv_b1024_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 1024
+    }
+  ],
+  "notes": "Noise floor of the memory-cap policy search: the baseline policy at the budget the calibration chose (1,024 entries) on the 87 train tasks at seed 31. 87 cells. See documents/records/qwen9b/a6000-cap-search-design.md."
+}

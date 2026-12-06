@@ -93,5 +93,36 @@ seed, prompt, sampling, time budget, VRAM cap, model, device and source.
 
 ## Status
 
-Declared on December 4, 2026. Calibration queued behind the
-published-schedule study. Nothing has run.
+Declared on December 4, 2026. As of December 6, 2026:
+
+- **Calibration ran** as `a6000-capsearch-cal2` at seed 17, 348 cells,
+  8.34 GPU-hours. The selection checks passed on 680 attempts with no
+  violation.
+
+  | Policy | Oracle success | First attempt | Median peak KV |
+  | --- | --- | --- | --- |
+  | Full cache | 30 of 87 (34.5%) | 27 | 305 MiB |
+  | Baseline, 4,096 entries | 37 of 87 (42.5%) | 31 | 190 MiB |
+  | Baseline, 2,048 entries | 24 of 87 (27.6%) | 18 | 149 MiB |
+  | Baseline, 1,024 entries | 2 of 87 (2.3%) | 0 | 117 MiB |
+
+- **Budget.** The baseline is 8.0 points above full cache at 4,096 entries,
+  6.9 below at 2,048 and 32.2 below at 1,024. Only 1,024 meets the rule, so
+  the search runs at $B = 1{,}024$. At that budget 117 of 174 attempts ended
+  at the protocol failure limit: the baseline barely functions, and a result
+  there may not carry over to a milder cap.
+- **Added before any search run.** The dev confirmation also runs the best
+  kept policy and the baseline at 2,048 entries.
+- **Caveats on the calibration.** An earlier submission of the same
+  configuration was stopped by the I/O guard after 23 cells and is void; it
+  cost 0.95 GPU-hours. In the valid run one cell's final write was not
+  mirrored, so its `completed` flag was set by hand before scoring; the
+  attempts and outcomes are unchanged and the unrepaired file is kept. The
+  full cache ran on one node and the three capped policies on another whose
+  charged save and tool time was about 3 to 6 seconds higher per cell, a
+  bias against the capped policies of about one cell.
+- **Noise seeds queued, not started.**
+  [`noise-b1024-seed29.json`](../../../configs/qwen9b/a6000/cap-search/noise-b1024-seed29.json)
+  and
+  [`noise-b1024-seed31.json`](../../../configs/qwen9b/a6000/cap-search/noise-b1024-seed31.json),
+  87 cells each. No search run has been made.
