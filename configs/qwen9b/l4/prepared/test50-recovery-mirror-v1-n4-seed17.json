@@ -1,0 +1,32 @@
+{
+  "extends": "../../l4/test50-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-mirror-l4-v1-n4-seed17",
+  "frozen": null,
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "agentkv_75_never",
+      "method": "agentkv",
+      "retention": 0.75,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_25_never",
+      "method": "agentkv",
+      "retention": 0.25,
+      "recovery": "never",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "test50 L4 recovery mirror on the NVIDIA L4 cohort, group n4 (agentkv_75_never, agentkv_50_never, agentkv_25_never), seed 17: condition definitions follow the canonical test50-v1 grid conventions on the team coarse retention set {90, 75, 50, 25} (2026-12-06 team decision; 75 is a new point with no prior data on any device), same fixed fifty test_normal task IDs inherited via l4/test50-v1.json from blackwell/test50-v1.json, 120 seconds shared by at most two sequential attempts, peak VRAM cap 22548578304 (21 GiB). Do not pool with the Blackwell or A6000 cohorts. Prepared 2026-12-06 per l4-full-rerun-plan v2; to be frozen against the L4 pilot evidence before execution."
+}
