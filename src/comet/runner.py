@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 from typing import Callable
 
-from comet.agent import execution_feedback
+from comet.agent import execution_feedback, is_login_rejection
 from comet.artifacts import provenance, read_json, run_lock, write_json
 from comet.budget import Budget
 from comet.clocks import monotonic, wall_time
@@ -617,6 +617,7 @@ class Runner:
                 context,
                 state["tool_calls"],
                 state["rebuilds"],
+                first_login_rejection=state.get("first_login_rejection_turn") == len(state["turns"]),
             )
             event = decision.to_dict()
             attempt["recovery_events"].append(event)
@@ -717,6 +718,9 @@ class Runner:
                     observation = environment.execute(action, timeout_seconds=budget.remaining)
                     state["tool_calls"] += 1
             turn = {"response": response, "action": action, "observation": observation}
+            if "first_login_rejection_turn" not in state and is_login_rejection(observation):
+                state["first_login_rejection_turn"] = len(state["turns"]) + 1
+                turn["remaining_seconds_at_login_rejection"] = budget.remaining
             feedback = ""
             limit = self.config.agent.max_consecutive_errors
             if limit:

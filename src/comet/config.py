@@ -204,7 +204,7 @@ class Experiment:
                 raise ValueError("Condition IDs must be safe lowercase names")
             if c.method not in {"full", "streamingllm", "rkv", "agentkv"}:
                 raise ValueError(f"Unknown eviction method: {c.method}")
-            if c.recovery not in {"never", "fixed", "dynamic"}:
+            if c.recovery not in {"never", "fixed", "dynamic", "login_error"}:
                 raise ValueError(f"Unknown recovery policy: {c.recovery}")
             retention_target(0, c.retention, c.method)
             if c.method == "full":

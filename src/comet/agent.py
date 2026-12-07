@@ -1,6 +1,12 @@
 """Bounded corrections from ordinary execution observations, without scoring."""
 
 
+def is_login_rejection(observation: str) -> bool:
+    return observation.startswith("Execution failed.") and observation.rstrip().endswith(
+        'Exception: Response status code is 401:\n{"message":"Invalid credentials"}'
+    )
+
+
 def execution_feedback(observation: str, streak: int, limit: int) -> tuple[int, str]:
     if not observation.startswith(("Execution failed", "Invalid action:")):
         return 0, ""

@@ -815,3 +815,37 @@ def test_evaluator_not_reachable_from_runner():
     imports = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
     assert "comet.evaluation" not in imports
     assert "appworld.evaluator" not in imports
+
+
+@pytest.mark.parametrize("policy", ["never", "login_error"])
+def test_login_recovery_uses_first_observed_rejection(config, tmp_path, policy):
+    error = 'Exception: Response status code is 401:\n{"message":"Invalid credentials"}'
+    outputs = ["Execution successful. " + error, "Execution failed. " + error,
+               "Execution failed. " + error, "ok"]
+    clock = Clock()
+    engine = FakeEngine(clock)
+
+    class LoginEnvironment(FakeEnvironment):
+        def execute(self, action, **kwargs):
+            super().execute(action, **kwargs)
+            return outputs[self.count - 1]
+
+        def completed(self):
+            return self.count == len(outputs)
+
+    study = replace(config, conditions=[Condition("login", "agentkv", 0.5, policy, 2)])
+    study.validate()
+    manifest = Runner(study, tmp_path, lambda _: engine,
+                      lambda: LoginEnvironment(clock, []), clock=clock).run()
+    attempts = read_json(tmp_path / manifest["cells"][0]["path"])["attempts"]
+    assert len(attempts) == 2
+    windows = []
+    for attempt in attempts:
+        traj = read_json(tmp_path / attempt["artifact_dir"] / "trajectory.json")
+        assert traj["first_login_rejection_turn"] == 2
+        windows.append(traj["turns"][1]["remaining_seconds_at_login_rejection"])
+        assert sum("remaining_seconds_at_login_rejection" in t for t in traj["turns"]) == 1
+        fired = [e["tool_calls"] for e in attempt["recovery_events"] if e["triggered"]]
+        assert fired == ([2] if policy == "login_error" else [])
+        assert attempt["tool_calls"] == 4
+    assert 0 < windows[1] < windows[0] < study.budget_seconds
