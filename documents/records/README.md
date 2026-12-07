@@ -94,11 +94,14 @@ selection among attempts; these small samples do not establish a general ranking
   design, not completed-result evidence.
 - [Policy under a memory cap on the A100 80GB](qwen9b/a100-cap-search-design.md): the
   same search moved to one A100 80GB as its own cohort, with that device's
-  [qualification](qwen9b/validation/a100-cap24.json); running since December 7,
-  no result recorded yet.
+  [qualification](qwen9b/validation/a100-cap24.json); the first round finished
+  on December 7 with one policy kept at one seed, in-sample and unconfirmed.
 - [Eviction schedule repeated on the A100 80GB](qwen9b/a100-schedule-design.md):
   the declared replication of the first-turn comparison on that device, five
   arms on the 57 dev tasks; declared, nothing has run.
+- [Dev confirmation of the policy kept by the A100 search](qwen9b/a100-cap-confirmation-design.md):
+  the kept policy against the baseline at 1,024 and 2,048 entries on the 57
+  dev tasks, one seed; declared, nothing has run.
 - [Controls for the recovery result](qwen9b/a6000-controls-design.md): the
   decisions on a protected prompt, a text reminder, a symptom-triggered
   rebuild and a held-out run, and the two dev studies declared for the first

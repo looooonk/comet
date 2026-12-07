@@ -135,7 +135,8 @@ budgeted.
 
 ## Status
 
-Running. The queue started on December 7 at 00:09 UTC.
+First round finished on December 7 at 20:56 UTC. The queue started on
+December 7 at 00:09 UTC.
 
 Baseline: 0, 1 and 2 of 87 cells at seeds 17, 29 and 31, with the checks
 clean on all three. The sample standard deviation of the three values is 1.15
@@ -144,10 +145,35 @@ stated in the amendment applies. The best kept value is the baseline at seed
 17, 0 of 87. Recorded on December 7 at 06:50 UTC, before any candidate run
 had finished.
 
-First round so far, each at seed 17 and judged in the declared order:
-StreamingLLM as the selector solved 0 of 87 cells (discarded), R-KV solved 0
-(discarded), and the rebuild triggered by the protocol-failure markers solved
-4 (kept: four cells more than the baseline's 0). The other three candidates
-had not finished when this was written, on December 7 at 13:45 UTC. Because a
-policy is kept, full cache runs once at seed 17 after the first round
-([configuration](../../../configs/qwen9b/a100/cap-search/full-cache-seed17.json)).
+First round, each at seed 17 and judged in the declared order against the
+best kept value:
+
+| Candidate | Cells solved of 87 | Decision |
+| --- | --- | --- |
+| StreamingLLM as the selector | 0 | Discarded |
+| R-KV as the selector | 0 | Discarded |
+| Rebuild triggered by the protocol-failure markers | 4 | Kept |
+| Text reminder | 4 | Discarded, equal to the kept value |
+| Four attempts instead of two | 2 | Discarded |
+| First turn deferred | 1 | Discarded |
+
+The checks were clean on every run and none was interrupted.
+
+The kept policy is AgentKV with one rebuild triggered by the
+protocol-failure markers. Its four solved cells were all first attempts, and
+its peak cache was 222 MiB at the median against 117 MiB for the baseline.
+The text reminder solved as many cells with no rebuild and the baseline's
+peak cache, one on a first attempt and three on a second. One seed does not
+separate the two, so this round does not show that the kept policy's gain
+comes from the recovered cache. Four attempts fit the 120-second budget in 30
+of 87 cells, and both of its solved cells were third attempts. Every cell
+solved by any candidate belongs to one of three task families. Each value is
+from one seed and within four cells of a baseline that solved 0 to 2 across
+its seeds.
+
+No second round is planned. The first round and the baseline used about 20.5
+of the 27 machine-hours, and the credit left goes, in this order, to the kept
+policy's [dev confirmation](a100-cap-confirmation-design.md), the full-cache
+reference at seed 17
+([configuration](../../../configs/qwen9b/a100/cap-search/full-cache-seed17.json))
+and the schedule replication.
