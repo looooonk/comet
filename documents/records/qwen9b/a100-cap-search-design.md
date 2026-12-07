@@ -135,5 +135,11 @@ budgeted.
 
 ## Status
 
-Running. The queue started on December 7 at 00:09 UTC. Baseline at seed 17:
-0 of 87 cells, checks clean.
+Running. The queue started on December 7 at 00:09 UTC.
+
+Baseline: 0, 1 and 2 of 87 cells at seeds 17, 29 and 31, with the checks
+clean on all three. The sample standard deviation of the three values is 1.15
+points, which equals one cell, so the floor is one cell and the consequence
+stated in the amendment applies. The best kept value is the baseline at seed
+17, 0 of 87. Recorded on December 7 at 06:50 UTC, before any candidate run
+had finished.
