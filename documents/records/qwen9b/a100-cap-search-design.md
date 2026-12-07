@@ -111,6 +111,29 @@ in its own record before it runs.
   here mostly shows how to keep the agent working under an extreme cap.
 - One model, one benchmark, one device, one budget.
 
+## Amendment before any candidate was scored
+
+Added on December 6, after the seed-17 baseline finished and before the
+baseline at seeds 29 and 31 or any candidate run had finished.
+
+The baseline solved 0 of 87 cells at seed 17. If the other two seeds give the
+same value, the sample standard deviation is 0 and the keep rule above would
+accept a policy that solves a single cell. A measured deviation of zero is
+not zero uncertainty, so the floor has a lower bound:
+
+- **Floor.** The larger of the measured standard deviation and one cell
+  (100 / 87 = 1.15 points).
+- **Consequence when the floor is one cell.** One cell more than the best
+  kept value is a discard. Two cells more is within twice the floor and is
+  settled at three seeds. Three or more cells more is a keep.
+
+This only makes a keep harder. Nothing else in the design changes.
+
+One evaluation took 2.3 machine-hours rather than the 2 hours estimated, so
+the baseline and first round together are about 20.6 machine-hours of the 27
+budgeted.
+
 ## Status
 
-Declared. No search run has started.
+Running. The queue started on December 7 at 00:09 UTC. Baseline at seed 17:
+0 of 87 cells, checks clean.
