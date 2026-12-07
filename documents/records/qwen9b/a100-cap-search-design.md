@@ -143,3 +143,11 @@ points, which equals one cell, so the floor is one cell and the consequence
 stated in the amendment applies. The best kept value is the baseline at seed
 17, 0 of 87. Recorded on December 7 at 06:50 UTC, before any candidate run
 had finished.
+
+First round so far, each at seed 17 and judged in the declared order:
+StreamingLLM as the selector solved 0 of 87 cells (discarded), R-KV solved 0
+(discarded), and the rebuild triggered by the protocol-failure markers solved
+4 (kept: four cells more than the baseline's 0). The other three candidates
+had not finished when this was written, on December 7 at 13:45 UTC. Because a
+policy is kept, full cache runs once at seed 17 after the first round
+([configuration](../../../configs/qwen9b/a100/cap-search/full-cache-seed17.json)).

@@ -1,0 +1,14 @@
+{
+  "extends": "base.json",
+  "experiment_id": "qwen9b-train-cap-full-cache-a100-v1",
+  "conditions": [
+    {
+      "id": "full_best_of_n",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "Full cache with two attempts on the benchmark of the memory-cap policy search on the A100 80GB cohort: the 87 train tasks at seed 17. The design runs it once, only after a policy is kept, to state the kept policy as a share of full cache. It is a reference, not a candidate. 87 cells. See documents/records/qwen9b/a100-cap-search-design.md."
+}
