@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "record": "a6000-test50-recovery-mirror-progress",
+  "campaign": "test50-recovery-mirror-20261206",
+  "device": "NVIDIA RTX A6000",
+  "snapshot_at": "2026-12-07T18:02:17-05:00",
+  "snapshot_note": "Point-in-time snapshot from the campaign hourly heartbeat probe at the stated time (per-directory recount on the campaign results tree; cross-checked against the global completed-cell count). Successor to a6000-test50-mirror-never-status-2026-12-06.json, extended to all three sets. The campaign is still running. Completion counts only (cell.json files whose completed flag is true); no scores are included.",
+  "source": "/insomnia001/depts/edu/users/sc5386/comet-work/test50-recovery-mirror-20261206/results",
+  "sets": {
+    "never-9 controls (StreamingLLM / R-KV / AgentKV x retention 80/50/25, recovery=never)": {
+      "total_completed": 643,
+      "total_cells": 1350
+    },
+    "fixed-24 (24 compression conditions, fixed recovery at tool_calls>=4)": {
+      "total_completed": 580,
+      "total_cells": 3600
+    },
+    "dynamic-24 (24 compression conditions, dynamic recovery)": {
+      "total_completed": 0,
+      "total_cells": 3600
+    }
+  },
+  "total_completed": 1223,
+  "total_cells": 8550,
+  "completed_cells_by_unit": {
+    "never": {
+      "n1-seed17": 61,
+      "n1-seed29": 62,
+      "n1-seed31": 69,
+      "n2-seed17": 72,
+      "n2-seed29": 75,
+      "n2-seed31": 69,
+      "n3-seed17": 80,
+      "n3-seed29": 79,
+      "n3-seed31": 76
+    },
+    "fixed": {
+      "m1-seed17": 61,
+      "m1-seed29": 61,
+      "m1-seed31": 150,
+      "m2-seed17": 60,
+      "m2-seed29": 62,
+      "m2-seed31": 66,
+      "m3-seed17": 60,
+      "m3-seed29": 60,
+      "m3-seed31": 0
+    },
+    "dynamic": {}
+  },
+  "notes": "Counts have been frozen at 1223 since 14:02 ET on 2026-12-07 (four consecutive hourly heartbeat checks flat): at snapshot time 0 units were running and 62 were PENDING (burst: ReqNodeNotAvail, unavailable nodes ins047/ins058/ins082; short: Priority). The on-cluster monitor is alive (test50_mirror_monitor.sh, PID 2401452 on login node 2402-login-002) and resubmits each unit within the same cycle when its 2-hour slice expires (latest resubmits: m3-seed17 job 14289322, m3-seed29 job 14289551); the stall is cluster node availability, not job failure (sacct at snapshot: 2 COMPLETED / 62 PENDING / 16 TIMEOUT / 0 FAILED). The only fully completed fixed unit so far is m1-seed31 (150/150). Unit job IDs churn on every resubmit and are therefore not recorded per unit here. Per-condition detail for the never set as of 2026-12-06 is in a6000-test50-mirror-never-status-2026-12-06.json."
+}
