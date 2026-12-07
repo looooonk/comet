@@ -92,6 +92,9 @@ selection among attempts; these small samples do not establish a general ranking
   declared benchmark, calibration and decision rule of a measured search on
   87 train tasks for the best policy at a binding entry budget. A search
   design, not completed-result evidence.
+- [Policy under a memory cap on the A100 80GB](qwen9b/a100-cap-search-design.md): the
+  same search moved to one A100 80GB as its own cohort, with that device's
+  [qualification](qwen9b/validation/a100-cap24.json); declared, no search run yet.
 - [Controls for the recovery result](qwen9b/a6000-controls-design.md): the
   decisions on a protected prompt, a text reminder, a symptom-triggered
   rebuild and a held-out run, and the two dev studies declared for the first

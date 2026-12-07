@@ -1,0 +1,6 @@
+{
+  "extends": "base.json",
+  "experiment_id": "qwen9b-train-cap-baseline-seed31-a100-v1",
+  "seeds": [31],
+  "notes": "Noise floor of the memory-cap policy search on the A100 80GB cohort: the baseline policy at 1,024 entries on the 87 train tasks at seed 31. 87 cells. See documents/records/qwen9b/a100-cap-search-design.md."
+}
