@@ -1,0 +1,16 @@
+{
+  "extends": "base.json",
+  "experiment_id": "qwen9b-train-cap-round1-1-streamingllm-a100-v1",
+  "conditions": [
+    {
+      "id": "streamingllm_b1024_turn_never",
+      "method": "streamingllm",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 1024
+    }
+  ],
+  "notes": "First-round candidate of the memory-cap policy search on the A100 80GB cohort: the baseline with one change, StreamingLLM as the selector, on the 87 train tasks at seed 17. 87 cells. Declared in advance with its place in the order; see documents/records/qwen9b/a100-cap-search-design.md."
+}

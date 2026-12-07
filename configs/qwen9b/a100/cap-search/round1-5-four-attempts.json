@@ -1,0 +1,17 @@
+{
+  "extends": "base.json",
+  "experiment_id": "qwen9b-train-cap-round1-5-four-attempts-a100-v1",
+  "max_attempts": 4,
+  "conditions": [
+    {
+      "id": "agentkv_b1024_turn_never_n4",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 4,
+      "eviction_schedule": "turn",
+      "entry_budget": 1024
+    }
+  ],
+  "notes": "First-round candidate of the memory-cap policy search on the A100 80GB cohort: the baseline with one change, four attempts instead of two, on the 87 train tasks at seed 17. 87 cells. Declared in advance with its place in the order; see documents/records/qwen9b/a100-cap-search-design.md."
+}

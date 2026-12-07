@@ -64,12 +64,16 @@ cohort.
 The baseline at seeds 17, 29 and 31 runs first. The first round then tries
 six single changes to the baseline, in this fixed order, each at seed 17:
 
-1. StreamingLLM as the selector.
-2. R-KV as the selector.
-3. A rebuild triggered by the protocol-failure markers.
-4. The text reminder.
-5. Four attempts instead of two.
-6. The first turn deferred and later turns trimmed per chunk.
+1. [StreamingLLM as the selector](../../../configs/qwen9b/a100/cap-search/round1-1-streamingllm.json).
+2. [R-KV as the selector](../../../configs/qwen9b/a100/cap-search/round1-2-rkv.json).
+3. [A rebuild triggered by the protocol-failure markers](../../../configs/qwen9b/a100/cap-search/round1-3-symptom.json).
+4. [The text reminder](../../../configs/qwen9b/a100/cap-search/round1-4-reminder.json).
+5. [Four attempts instead of two](../../../configs/qwen9b/a100/cap-search/round1-5-four-attempts.json).
+6. [The first turn deferred and later turns trimmed per chunk](../../../configs/qwen9b/a100/cap-search/round1-6-first-turn.json).
+
+The six run back to back after the baseline, without waiting for one
+another's outcome, because each is compared with the baseline's kept value in
+this order and none depends on another.
 
 The order is fixed now so that no outcome chooses it. Later rounds refine
 whichever policy is kept. If nothing is kept after the first round, the
