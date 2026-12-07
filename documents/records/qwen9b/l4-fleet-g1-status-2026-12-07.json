@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "record": "l4-fleet-g1-progress",
+  "campaign": "l4-rerun-20261206",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-07T18:09:33-05:00",
+  "snapshot_note": "Point-in-time snapshot of Chad's fleet group g1 (StreamingLLM retentions 90/75/50 x never/fixed/dynamic x seeds 17/29/31), running serially on comet-l4-pilot-1. Completed units were scored with the repo evaluator; counts and scores were recomputed from the locally mirrored run tree and scores.json files at the stated time. The chain is still running and these counts keep moving.",
+  "environment": {
+    "project": "comet-516921",
+    "vm": "comet-l4-pilot-1",
+    "zone": "us-central1-c",
+    "machine_type": "g2-standard-8",
+    "configs_commit": "cf38a57 (branch chad)",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "total_completed_cells": 570,
+  "total_cells": 1350,
+  "units": {
+    "n1-seed17": {
+      "conditions": [
+        "streamingllm_90_never",
+        "streamingllm_75_never",
+        "streamingllm_50_never"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-07T09:14:44Z",
+      "run_id": "4895cac3-9216-48ec-b993-05cef7a6d158",
+      "oracle_successes": {
+        "streamingllm_90_never": 3,
+        "streamingllm_75_never": 0,
+        "streamingllm_50_never": 0
+      }
+    },
+    "n1-seed29": {
+      "conditions": [
+        "streamingllm_90_never",
+        "streamingllm_75_never",
+        "streamingllm_50_never"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-07T14:13:17Z",
+      "run_id": "3d4a02d4-1b7b-4b75-8d4e-4f5d8a902f38",
+      "oracle_successes": {
+        "streamingllm_90_never": 3,
+        "streamingllm_75_never": 0,
+        "streamingllm_50_never": 0
+      }
+    },
+    "n1-seed31": {
+      "conditions": [
+        "streamingllm_90_never",
+        "streamingllm_75_never",
+        "streamingllm_50_never"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-07T19:12:57Z",
+      "run_id": "7e748326-622f-4d73-9b8f-41423009fd33",
+      "oracle_successes": {
+        "streamingllm_90_never": 1,
+        "streamingllm_75_never": 0,
+        "streamingllm_50_never": 0
+      }
+    },
+    "m1-seed17": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed"
+      ],
+      "status": "in_progress",
+      "completed_cells": 120,
+      "total_cells": 150,
+      "note": "Cell count from the local mirror at snapshot time; not yet scored. Do not treat as a result."
+    },
+    "m1-seed29": {
+      "status": "not_started"
+    },
+    "m1-seed31": {
+      "status": "not_started"
+    },
+    "d1-seed17": {
+      "status": "not_started"
+    },
+    "d1-seed29": {
+      "status": "not_started"
+    },
+    "d1-seed31": {
+      "status": "not_started"
+    }
+  },
+  "notes": "StreamingLLM with recovery=never is at the floor on L4 at every retention (90: 3/3/1 across seeds; 75 and 50: 0 in all seeds), consistent with the A6000 and Blackwell never records. The fixed-recovery units (m1) are the first measurement of how much mid-attempt rebuild lifts this baseline on L4. The chain runs units serially in the order n1, m1, d1 x seeds 17/29/31 and an on-VM watchdog powers the VM off 30 minutes after all 9 units complete; no cloud expiry timer is set on the VM."
+}
