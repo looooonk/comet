@@ -1,0 +1,119 @@
+{
+ "schema_version": 1,
+ "record": "l4-fleet-full-control-progress",
+ "campaign": "l4-rerun-20261206",
+ "device": "NVIDIA L4",
+ "snapshot_at": "2026-12-08T11:10:00-05:00",
+ "snapshot_note": "Declaration and point-in-time record of the full-cache control of the L4 test50 recovery mirror. Queued on the machine of fleet group g3 behind that group's nine units; nothing of it has run. Authorized by one contributor on 2026-12-08; the team has not reviewed it.",
+ "why": "The mirror's 36 conditions are three methods x four retentions x never/fixed/dynamic and include no full-cache condition, and cohorts are never pooled, so the L4 table has no 100 percent reference. The research contract's baseline is full KV with eviction disabled as one attempt and as budget-matched best-of-N. This adds the two-attempt control at the mirror's three seeds; the first attempt of each cell is the single-attempt control.",
+ "condition": {
+  "id": "full_best_of_n",
+  "method": "full",
+  "retention": 1.0,
+  "recovery": "never",
+  "max_attempts": 2,
+  "split": "test_normal (test50)",
+  "budget_seconds": 120,
+  "peak_vram_cap_bytes": 22548578304,
+  "metric": "oracle task success within budget (perfect-selection upper bound)"
+ },
+ "environment": {
+  "vm": "comet-l4-g3",
+  "zone": "us-east4-c",
+  "machine_type": "g2-standard-8",
+  "provisioning": "spot; an interrupted unit resumes with its budget charges kept and its entry will say so",
+  "code_commit": "cf38a578367051af0006669b1b6eb38270f122bc",
+  "code_note": "The checkout is clean; src/ at this commit is identical to 4ab7c88, the commit of the L4 pilot.",
+  "metric": "oracle task success within budget (perfect-selection upper bound)"
+ },
+ "qualification": {
+  "script": "scripts/qualify_hybrid.sh",
+  "finished_at": "2026-12-08T01:14:59Z",
+  "peak_vram_cap_bytes": 22548578304,
+  "context_tokens": 16384,
+  "resume_fixture": "configs/qwen9b/checks/resume-l4-v2.json",
+  "inprocess": {
+   "exit_status": 0,
+   "tests": 23,
+   "errors": 0,
+   "failures": 0,
+   "skipped": 0
+  },
+  "process_resume": {
+   "exit_status": 0,
+   "tests": 1,
+   "errors": 0,
+   "failures": 0,
+   "skipped": 0
+  },
+  "greedy_text": "7391",
+  "logit_cosine": 0.99902,
+  "top10_overlap": 0.8,
+  "top10_overlap_repo_gate": 0.7,
+  "peak_total_vram_bytes": 21529362432,
+  "device_total_bytes": 23659151360,
+  "note": "The in-process phase includes a one-task dev smoke of four conditions with the device and cap of this cohort."
+ },
+ "freeze": {
+  "pilot_configuration": "configs/qwen9b/l4/prepared/test50-pilot-evidence-v1.json",
+  "pilot_split": "train",
+  "pilot_tasks": [
+   "34d9492_1",
+   "76f2c72_1"
+  ],
+  "pilot_status": "completed",
+  "pilot_evidence": [
+   {
+    "artifact_id": "comet-run:5c650ff8-8cd2-4e4d-b048-9ccede3dd054",
+    "config_digest": "8edbd994a3ebf503dd4245039a3376cccc81c5ed428890e1ef2a3d5f6a622e7a",
+    "manifest_digest": "b847989b721d6a77d9ea82eb6086af3953af4e8ad688968f835cb1b6e24b6450",
+    "run_id": "5c650ff8-8cd2-4e4d-b048-9ccede3dd054"
+   }
+  ],
+  "frozen_at": "2026-12-08T15:52:00Z",
+  "note": "Each prepared control configuration was frozen with comet freeze against the same two-task train pilot of this machine as the nine units of group g3. A control configuration differs from a mirror unit only in its condition, experiment id and notes; the numerical settings and the fifty task IDs are identical."
+ },
+ "run_order": [
+  "full-seed17",
+  "full-seed29",
+  "full-seed31"
+ ],
+ "total_completed_cells": 0,
+ "total_cells": 150,
+ "units": {
+  "full-seed17": {
+   "order": 1,
+   "configuration": "configs/qwen9b/l4/test50-full-control-v1-seed17.json",
+   "conditions": [
+    "full_best_of_n"
+   ],
+   "seed": 17,
+   "cells": 50,
+   "config_digest": "c9d254c07462c3158c29da85a9b1975f1851cdaf89f32a4abfd72f593ba27ebc",
+   "status": "queued"
+  },
+  "full-seed29": {
+   "order": 2,
+   "configuration": "configs/qwen9b/l4/test50-full-control-v1-seed29.json",
+   "conditions": [
+    "full_best_of_n"
+   ],
+   "seed": 29,
+   "cells": 50,
+   "config_digest": "b3205342dfa9e9b03362d489b544e5808846c35777996c9aa861c807edf7f4b4",
+   "status": "queued"
+  },
+  "full-seed31": {
+   "order": 3,
+   "configuration": "configs/qwen9b/l4/test50-full-control-v1-seed31.json",
+   "conditions": [
+    "full_best_of_n"
+   ],
+   "seed": 31,
+   "cells": 50,
+   "config_digest": "f5dc8e84f34e4acdaabde9abc44701ecd52042959bfd17deb57cdc8d4daf8c7c",
+   "status": "queued"
+  }
+ },
+ "notes": "One unit of 50 cells per seed, run serially after the nine units of group g3 on the same machine, same code commit, same settings and the same fifty test tasks. Scored offline with the repository evaluator after all attempts of a unit have finished. Compare only within the L4 cohort. Not included: a separately executed single-attempt control (full_once), which the Blackwell study ran beside the two-attempt control."
+}
