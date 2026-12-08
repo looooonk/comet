@@ -43,7 +43,7 @@ five seeds, so the comparison cannot be made on these tasks.
 | AgentKV 50%, dynamic rebuild | 37, 41, 43, 47, 53 | 190 | Retry-mix study, cluster nodes |
 
 [Configuration](../../../configs/qwen9b/a6000/dev38-retry-rented-v1.json):
-760 cells in one run, so the four arms of a task execute next to each other.
+760 cells in one run, executed arm by arm in the order of the table.
 Its digest at the pin is
 `b66834714569ea232bb46999c3f4523b48b86276bc267e9dbccc0ab03b452388`.
 
@@ -90,8 +90,11 @@ is generous to retrying.
 - **Support.** Both intervals exclude zero in the expected direction and the
   Holm-adjusted family p-value across R1 to R4 is below 0.05. An interval
   that includes zero is unresolved, not equivalence.
-- **Script.** Committed before any score of this study is read. The
-  statistics are those of the retry curve and the retry-mix analysis.
+- **Script.**
+  [`scripts/report_retry_arms.py`](../../../scripts/report_retry_arms.py),
+  committed while the run was executing and before any score of it existed.
+  Run end to end on stand-in exports, it reproduces the best-of-k values and
+  the four differences of the retry curve on the 19 tasks.
 
 Expected size, recorded so it cannot be adjusted afterward. On the 19 tasks
 the four differences were +4.1, +7.9, +4.8 and +9.4 with interval half-widths
@@ -144,4 +147,9 @@ billed charge.
 
 ## Status
 
-Declared. The rented host is being built. Nothing has run.
+The rented host passed qualification on December 8 and the run started the
+same day. No score has been read.
+
+Corrected after the run started: this record first said the four arms of a
+task execute next to each other. The runner executes arm by arm. No declared
+comparison depends on the order.
