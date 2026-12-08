@@ -172,8 +172,9 @@ from one seed and within four cells of a baseline that solved 0 to 2 across
 its seeds.
 
 No second round is planned. The first round and the baseline used about 20.5
-of the 27 machine-hours, and the credit left goes, in this order, to the kept
-policy's [dev confirmation](a100-cap-confirmation-design.md), the full-cache
-reference at seed 17
+of the 27 machine-hours. The kept policy's dev confirmation at 1,024 entries
+ran and is [unresolved](a100-cap-confirmation.md). Its run at 2,048 entries,
+the full-cache reference at seed 17
 ([configuration](../../../configs/qwen9b/a100/cap-search/full-cache-seed17.json))
-and the schedule replication.
+and the schedule replication are held since December 8 to keep the remaining
+credit for the team's L4 runs. None of the three has data.

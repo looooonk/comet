@@ -128,4 +128,6 @@ post-hoc I/O rule and the handling of a spot interruption are those of the
 
 ## Status
 
-Declared. Nothing has run.
+The pair at 1,024 entries ran on December 7 and is
+[reported](a100-cap-confirmation.md): K1 is unresolved. The pair at 2,048
+entries is held and has no data.

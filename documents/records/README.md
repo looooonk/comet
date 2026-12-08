@@ -99,9 +99,10 @@ selection among attempts; these small samples do not establish a general ranking
 - [Eviction schedule repeated on the A100 80GB](qwen9b/a100-schedule-design.md):
   the declared replication of the first-turn comparison on that device, five
   arms on the 57 dev tasks; declared, nothing has run.
-- [Dev confirmation of the policy kept by the A100 search](qwen9b/a100-cap-confirmation-design.md):
-  the kept policy against the baseline at 1,024 and 2,048 entries on the 57
-  dev tasks, one seed; declared, nothing has run.
+- [Dev confirmation of the policy kept by the A100 search](qwen9b/a100-cap-confirmation.md):
+  the kept policy against the baseline at 1,024 entries on the 57 dev tasks,
+  one seed: 4 against 2 solved, unresolved. The run at 2,048 entries has no
+  data. [Declared design](qwen9b/a100-cap-confirmation-design.md).
 - [Controls for the recovery result](qwen9b/a6000-controls-design.md): the
   decisions on a protected prompt, a text reminder, a symptom-triggered
   rebuild and a held-out run, and the two dev studies declared for the first
