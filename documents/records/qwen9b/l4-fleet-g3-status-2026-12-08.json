@@ -3,7 +3,7 @@
   "record": "l4-fleet-g3-progress",
   "campaign": "l4-rerun-20261206",
   "device": "NVIDIA L4",
-  "snapshot_at": "2026-12-08T01:30:00-05:00",
+  "snapshot_at": "2026-12-08T10:30:00-05:00",
   "snapshot_note": "Point-in-time record of fleet group g3 (R-KV 50 and 25, AgentKV 90 x never/fixed/dynamic x seeds 17/29/31): the machine's qualification, the pilot evidence its nine unit configurations were frozen against, the run order, and the units finished so far. A finished unit was scored with the repository evaluator after all of its attempts ended, and its counts were recomputed from its scores.json. The chain is still running.",
   "environment": {
     "vm": "comet-l4-g3",
@@ -72,7 +72,7 @@
     "d3-seed29",
     "d3-seed31"
   ],
-  "total_completed_cells": 150,
+  "total_completed_cells": 300,
   "total_cells": 1350,
   "units": {
     "n3-seed17": {
@@ -149,10 +149,48 @@
       "seed": 29,
       "cells": 150,
       "config_digest": "edd50f71bb2f69543de5d892f92b13443bfde4f447df796d67eaac1cabdb1d13",
-      "status": "in_progress",
+      "status": "completed",
       "run_id": "e4f3f800-be93-4ba7-bbde-c7fe77ce3be4",
       "started_at": "2026-12-08T06:19:17Z",
-      "note": "Not scored. Do not treat as a result."
+      "execution_ended_at": "2026-12-08T11:06:14Z",
+      "completed_at": "2026-12-08T11:09:36Z",
+      "machine_hours": 4.78,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "4f5d7f9ff944eefea04dbe838a67d62162380ef499975c9e48ec9ca650a71cb1",
+      "oracle_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 11
+      },
+      "first_attempt_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 8
+      },
+      "attempts": {
+        "rkv_50_never": 67,
+        "rkv_25_never": 65,
+        "agentkv_90_never": 81
+      },
+      "attempt_statuses": {
+        "rkv_50_never": {
+          "completed": 1,
+          "error": 20,
+          "timeout": 46
+        },
+        "rkv_25_never": {
+          "completed": 3,
+          "error": 15,
+          "timeout": 47
+        },
+        "agentkv_90_never": {
+          "completed": 49,
+          "context_limit": 2,
+          "timeout": 30
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
     },
     "n3-seed31": {
       "order": 3,
@@ -165,7 +203,10 @@
       "seed": 31,
       "cells": 150,
       "config_digest": "50ae2bc033d6f36fa85273f82c9e531f1a04b1559e88dc3987383f6c8d1731a9",
-      "status": "queued"
+      "status": "in_progress",
+      "run_id": "f9610dcd-1cc8-43af-8083-fdcef0649fc1",
+      "started_at": "2026-12-08T11:09:36Z",
+      "note": "Not scored. Do not treat as a result."
     },
     "m3-seed17": {
       "order": 4,
@@ -246,5 +287,5 @@
       "status": "queued"
     }
   },
-  "notes": "Units run serially in the order never, fixed, dynamic. The frozen configurations were committed after the first unit started; the files are the ones the machine runs, checked by digest. First unit, seed 17 with no rebuild: AgentKV at 90% retention solved 16 of 50 tasks, 15 of them on the first attempt; R-KV at 50% and at 25% retention solved none. One seed. Failed attempts are budget timeouts, four consecutive protocol failures by the agent, or the context limit; none is an out-of-memory failure. The machine is a spot machine: a reclaim interrupts the cell in flight, which the pipeline records as an interrupted attempt with its budget spent and no replacement, so that cell counts as a failure. Interrupted cells are listed on their unit. machine_hours is execution time including model loading and excludes scoring."
+  "notes": "Units run serially in the order never, fixed, dynamic. The frozen configurations were committed after the first unit started; the files are the ones the machine runs, checked by digest. First two units, no rebuild: AgentKV at 90% retention solved 16 of 50 tasks at seed 17 (15 on the first attempt) and 11 of 50 at seed 29 (8 on the first attempt); R-KV at 50% and at 25% retention solved none at either seed. Two seeds, reported per seed and not pooled here. Failed attempts are budget timeouts, four consecutive protocol failures by the agent, or the context limit; none is an out-of-memory failure. The machine is a spot machine: a reclaim interrupts the cell in flight, which the pipeline records as an interrupted attempt with its budget spent and no replacement, so that cell counts as a failure. Interrupted cells are listed on their unit. machine_hours is execution time including model loading and excludes scoring."
 }
