@@ -1,0 +1,42 @@
+{
+  "extends": "dev38-recovery-v1.json",
+  "experiment_id": "qwen9b-dev38-retry-arms-a6000-rented-v1",
+  "seeds": [
+    37,
+    41,
+    43,
+    47,
+    53
+  ],
+  "conditions": [
+    {
+      "id": "full_once",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 1
+    },
+    {
+      "id": "agentkv_50_never_once",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 1
+    },
+    {
+      "id": "agentkv_50_fixed_once",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 1
+    },
+    {
+      "id": "agentkv_50_dynamic_once",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "dynamic",
+      "max_attempts": 1
+    }
+  ],
+  "notes": "Retry-curve arms on the 38 dev tasks of the confirmation, on one rented RTX A6000 host, authorized by one contributor and declared before any execution: single attempts of full cache and of AgentKV at 50 percent retention under never, fixed and dynamic recovery, at the five seeds of the retry-mix study, every numerical setting unchanged. 760 fresh-start cells, each attempt with its own 120-second budget. The never and fixed arms have no attempts at these seeds on any host; the full-cache and dynamic arms repeat qwen9b-dev38-retry-curve-a6000-v1 so the host can be compared. Same GPU model as the cohort, a different machine. Outside the main experiment matrix; no test-split run. See documents/records/qwen9b/a6000-dev38-retry-arms-design.md."
+}

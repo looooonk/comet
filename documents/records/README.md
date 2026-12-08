@@ -78,6 +78,10 @@ selection among attempts; these small samples do not establish a general ranking
   the declared analysis of mixing full-cache and rebuilt attempts across
   retries, with a hotter full-cache control. Exploratory and not reviewed by
   the team.
+- [Retry arms on the 38 confirmation tasks](qwen9b/a6000-dev38-retry-arms-design.md):
+  the declared design of the never-rebuild and fixed-rebuild single attempts
+  those tasks lack, with all four arms on one rented RTX A6000 host and the
+  comparisons R1 to R4. A declaration, not completed-result evidence.
 - [When to evict](qwen9b/a6000-schedule-design.md): the design of the two
   eviction-schedule studies and the comparisons E1 to E6, declared before
   they ran.
