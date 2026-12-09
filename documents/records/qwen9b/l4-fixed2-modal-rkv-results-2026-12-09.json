@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "record": "l4-fixed2-modal-rkv-results",
+  "campaign": "fixed2-20261208",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-09T10:46:04-05:00",
+  "snapshot_note": "Final results, complete: 600/600 cells. The Modal run finished 2026-12-09 07:10 ET (app ap-ZRzC3jFqtVk5uAMYSpwJ8S stopped normally); the 12 run directories in the Modal volume comet-modal-l4 (runs/modal/fixed2-rkv_<retention>_fixed-seed<seed>) each hold 50/50 cells with status completed. Scores below were recomputed from the 12 scores.json files pulled from the volume: the per-cell oracle_success field and an independent recount (cells where at least one attempt's evaluation has failures == []) agree on every condition-seed.",
+  "environment": {
+    "platform": "modal",
+    "volume": "comet-modal-l4",
+    "app": "ap-ZRzC3jFqtVk5uAMYSpwJ8S",
+    "code_commit": "acf6ce4d0a18becedeeeaca80edb0c94325579d1",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "total_completed_cells": 600,
+  "total_cells": 600,
+  "conditions": {
+    "rkv_90_fixed": {
+      "id": "rkv_90_fixed",
+      "method": "rkv",
+      "retention": 0.9,
+      "recovery": "fixed",
+      "recovery_trigger": "fixed_tool_calls=2",
+      "split": "test_normal (test50)",
+      "budget_seconds": 120,
+      "max_attempts": 2,
+      "results_by_seed": {
+        "17": {
+          "oracle_successes": 13,
+          "first_attempt_successes": 13,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "6b6ea4f8-3ae8-4ef7-879d-0ed55b886e36"
+        },
+        "29": {
+          "oracle_successes": 11,
+          "first_attempt_successes": 11,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "27795365-13c3-4995-b7ce-b822066be27a"
+        },
+        "31": {
+          "oracle_successes": 14,
+          "first_attempt_successes": 13,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "32f11052-209b-440c-af1b-ca20c80b72d7"
+        }
+      }
+    },
+    "rkv_75_fixed": {
+      "id": "rkv_75_fixed",
+      "method": "rkv",
+      "retention": 0.75,
+      "recovery": "fixed",
+      "recovery_trigger": "fixed_tool_calls=2",
+      "split": "test_normal (test50)",
+      "budget_seconds": 120,
+      "max_attempts": 2,
+      "results_by_seed": {
+        "17": {
+          "oracle_successes": 9,
+          "first_attempt_successes": 8,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "f314a48e-9e89-429c-9fc5-db56e2247ee0"
+        },
+        "29": {
+          "oracle_successes": 11,
+          "first_attempt_successes": 11,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "be448322-469d-4f23-9dd9-84988fca0fbe"
+        },
+        "31": {
+          "oracle_successes": 11,
+          "first_attempt_successes": 10,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "15934bba-fcc2-4032-bfbd-8446659fa446"
+        }
+      }
+    },
+    "rkv_50_fixed": {
+      "id": "rkv_50_fixed",
+      "method": "rkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "recovery_trigger": "fixed_tool_calls=2",
+      "split": "test_normal (test50)",
+      "budget_seconds": 120,
+      "max_attempts": 2,
+      "results_by_seed": {
+        "17": {
+          "oracle_successes": 3,
+          "first_attempt_successes": 2,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "07405a18-b710-4e3f-a13f-0c3ff0fc7b05"
+        },
+        "29": {
+          "oracle_successes": 1,
+          "first_attempt_successes": 1,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "2667cd40-d160-4076-82f5-87559d04427b"
+        },
+        "31": {
+          "oracle_successes": 2,
+          "first_attempt_successes": 2,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "9a8949c0-895d-4fee-942d-05e964a205bf"
+        }
+      }
+    },
+    "rkv_25_fixed": {
+      "id": "rkv_25_fixed",
+      "method": "rkv",
+      "retention": 0.25,
+      "recovery": "fixed",
+      "recovery_trigger": "fixed_tool_calls=2",
+      "split": "test_normal (test50)",
+      "budget_seconds": 120,
+      "max_attempts": 2,
+      "results_by_seed": {
+        "17": {
+          "oracle_successes": 0,
+          "first_attempt_successes": 0,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "32503ff1-2666-4187-bbb2-485c11c5a0f6"
+        },
+        "29": {
+          "oracle_successes": 0,
+          "first_attempt_successes": 0,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "11e4ed13-af1f-4133-b8de-209fbf6fb55f"
+        },
+        "31": {
+          "oracle_successes": 0,
+          "first_attempt_successes": 0,
+          "cells": 50,
+          "status": "completed",
+          "run_id": "4b034c6d-d86c-4f87-8b5e-4f42bf0f5678"
+        }
+      }
+    }
+  },
+  "notes": "R-KV with fixed recovery at trigger 2 on L4: retention 90 reads 13/11/14 across seeds 17/29/31, the same healthy range as the GCP pilot's trigger-4 measurement of this condition (14/13/9, see l4-pilot-rkv90fixed-results-2026-12-07.json); retention 75 reads 9/11/11; retention 50 drops to 3/1/2; retention 25 is 0 in all three seeds. Trigger 2 vs 4 makes no material difference for R-KV, consistent with the dev-set evidence. Cross-device comparisons stay qualitative: this set is never pooled with the A6000 or GCP sets."
+}
