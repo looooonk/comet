@@ -3,7 +3,7 @@
   "record": "l4-fleet-full-control-progress",
   "campaign": "l4-rerun-20261206",
   "device": "NVIDIA L4",
-  "snapshot_at": "2026-12-09T16:20:00-05:00",
+  "snapshot_at": "2026-12-09T17:20:00-05:00",
   "snapshot_note": "Point-in-time record of the full-cache control of the L4 test50 recovery mirror, run on the machine of fleet group g3. A finished unit was scored with the repository evaluator after all of its attempts ended, and its counts were recomputed from its scores.json. The chain is still running. Authorized by one contributor on 2026-12-08; the team has not reviewed it.",
   "why": "The mirror's 36 conditions are three methods x four retentions x never/fixed/dynamic and include no full-cache condition, and cohorts are never pooled, so the L4 table has no 100 percent reference. The research contract's baseline is full KV with eviction disabled as one attempt and as budget-matched best-of-N. This adds the two-attempt control at the mirror's three seeds; the first attempt of each cell is the single-attempt control.",
   "condition": {
@@ -78,7 +78,7 @@
     "full-seed29",
     "full-seed31"
   ],
-  "total_completed_cells": 50,
+  "total_completed_cells": 100,
   "total_cells": 150,
   "units": {
     "full-seed17": {
@@ -127,10 +127,32 @@
       "seed": 29,
       "cells": 50,
       "config_digest": "b3205342dfa9e9b03362d489b544e5808846c35777996c9aa861c807edf7f4b4",
-      "status": "in_progress",
+      "status": "completed",
       "run_id": "fb708bf1-6587-4278-814a-9a474b1a08ec",
       "started_at": "2026-12-09T20:44:44Z",
-      "note": "Not scored. Do not treat as a result."
+      "execution_ended_at": "2026-12-09T22:14:54Z",
+      "completed_at": "2026-12-09T22:17:49Z",
+      "machine_hours": 1.5,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "8a260fb17c883b0d8157fe470616759ca2aed283322dfc52f7ee078b29f46901",
+      "oracle_successes": {
+        "full_best_of_n": 11
+      },
+      "first_attempt_successes": {
+        "full_best_of_n": 9
+      },
+      "attempts": {
+        "full_best_of_n": 88
+      },
+      "attempt_statuses": {
+        "full_best_of_n": {
+          "completed": 49,
+          "context_limit": 6,
+          "timeout": 33
+        }
+      },
+      "peak_total_vram_bytes": 21525168128
     },
     "full-seed31": {
       "order": 3,
@@ -141,8 +163,11 @@
       "seed": 31,
       "cells": 50,
       "config_digest": "f5dc8e84f34e4acdaabde9abc44701ecd52042959bfd17deb57cdc8d4daf8c7c",
-      "status": "queued"
+      "status": "in_progress",
+      "run_id": "a6e6c4b7-17fc-46d3-9bb2-474df98608ab",
+      "started_at": "2026-12-09T22:17:51Z",
+      "note": "Not scored. Do not treat as a result."
     }
   },
-  "notes": "One unit of 50 cells per seed, run serially on the Google machine of group g3 after that group's no-rebuild and fixed-rebuild units, with the same code commit, settings and fifty test tasks. The group's dynamic arm ran on a rented L4 host instead (see the group's record), so the control shares its machine with the no-rebuild and fixed-rebuild arms only. Scored offline with the repository evaluator after all attempts of a unit have finished. Compare only within the L4 cohort. Not included: a separately executed single-attempt control (full_once), which the Blackwell study ran beside the two-attempt control. The first unit (seed 17) is complete: 13 of 50 tasks solved within the budget by either attempt, 12 by the first attempt, in 88 attempts and one launch. Reported per seed; the other two seeds are not finished."
+  "notes": "One unit of 50 cells per seed, run serially on the Google machine of group g3 after that group's no-rebuild and fixed-rebuild units, with the same code commit, settings and fifty test tasks. The group's dynamic arm ran on a rented L4 host instead (see the group's record), so the control shares its machine with the no-rebuild and fixed-rebuild arms only. Scored offline with the repository evaluator after all attempts of a unit have finished. Compare only within the L4 cohort. Not included: a separately executed single-attempt control (full_once), which the Blackwell study ran beside the two-attempt control. Two units are complete: 13 of 50 tasks solved within the budget by either attempt at seed 17 and 11 of 50 at seed 29 (12 and 9 by the first attempt), each in 88 attempts and one launch. Reported per seed; the third seed is not finished."
 }
