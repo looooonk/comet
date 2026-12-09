@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "record": "l4-fleet-g1-final-results",
+  "campaign": "l4-rerun-20261206",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-09T10:46:04-05:00",
+  "snapshot_note": "Final results, complete: 1350/1350 cells. Chad's fleet group g1 (StreamingLLM retentions 90/75/50 x never/fixed/dynamic x seeds 17/29/31) ran serially on comet-l4-pilot-1; the last unit (d1-seed31) finished 2026-12-08T20:04:55-05:00. All 9 units were scored with the repo evaluator; scores below were recomputed from the locally mirrored scores.json files (per-cell oracle_success field, cross-checked against the failures == [] recount; identical). This record supersedes the point-in-time snapshot l4-fleet-g1-status-2026-12-07.json.",
+  "environment": {
+    "project": "comet-516921",
+    "vm": "comet-l4-pilot-1",
+    "zone": "us-central1-c",
+    "machine_type": "g2-standard-8",
+    "configs_commit": "cf38a57 (branch chad)",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "total_completed_cells": 1350,
+  "total_cells": 1350,
+  "units": {
+    "n1-seed17": {
+      "conditions": [
+        "streamingllm_90_never",
+        "streamingllm_75_never",
+        "streamingllm_50_never"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-07T09:14:44Z",
+      "run_id": "4895cac3-9216-48ec-b993-05cef7a6d158",
+      "oracle_successes": {
+        "streamingllm_50_never": 0,
+        "streamingllm_75_never": 0,
+        "streamingllm_90_never": 3
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_never": 0,
+        "streamingllm_75_never": 0,
+        "streamingllm_90_never": 3
+      }
+    },
+    "n1-seed29": {
+      "conditions": [
+        "streamingllm_90_never",
+        "streamingllm_75_never",
+        "streamingllm_50_never"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-07T14:13:17Z",
+      "run_id": "3d4a02d4-1b7b-4b75-8d4e-4f5d8a902f38",
+      "oracle_successes": {
+        "streamingllm_50_never": 0,
+        "streamingllm_75_never": 0,
+        "streamingllm_90_never": 3
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_never": 0,
+        "streamingllm_75_never": 0,
+        "streamingllm_90_never": 3
+      }
+    },
+    "n1-seed31": {
+      "conditions": [
+        "streamingllm_90_never",
+        "streamingllm_75_never",
+        "streamingllm_50_never"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-07T19:12:57Z",
+      "run_id": "7e748326-622f-4d73-9b8f-41423009fd33",
+      "oracle_successes": {
+        "streamingllm_50_never": 0,
+        "streamingllm_75_never": 0,
+        "streamingllm_90_never": 1
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_never": 0,
+        "streamingllm_75_never": 0,
+        "streamingllm_90_never": 1
+      }
+    },
+    "m1-seed17": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-08T00:10:33Z",
+      "run_id": "d902f423-0eee-46df-8547-8020f0acbc48",
+      "oracle_successes": {
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 1,
+        "streamingllm_90_fixed": 2
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 1,
+        "streamingllm_90_fixed": 2
+      }
+    },
+    "m1-seed29": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-08T05:09:04Z",
+      "run_id": "9abaadcf-94a5-42a3-914b-3149c7435ff4",
+      "oracle_successes": {
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 3
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 3
+      }
+    },
+    "m1-seed31": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-08T10:08:53Z",
+      "run_id": "adf4ac84-8f67-4f9d-8a5e-73e3a1c8601b",
+      "oracle_successes": {
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 0
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 0
+      }
+    },
+    "d1-seed17": {
+      "conditions": [
+        "streamingllm_90_dynamic",
+        "streamingllm_75_dynamic",
+        "streamingllm_50_dynamic"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-08T15:06:35Z",
+      "run_id": "27908e6c-1d35-4000-8946-93394806be9d",
+      "oracle_successes": {
+        "streamingllm_50_dynamic": 0,
+        "streamingllm_75_dynamic": 0,
+        "streamingllm_90_dynamic": 3
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_dynamic": 0,
+        "streamingllm_75_dynamic": 0,
+        "streamingllm_90_dynamic": 3
+      }
+    },
+    "d1-seed29": {
+      "conditions": [
+        "streamingllm_90_dynamic",
+        "streamingllm_75_dynamic",
+        "streamingllm_50_dynamic"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-08T20:04:53Z",
+      "run_id": "2dabf186-1229-45b4-a7eb-32d2f5ce60d1",
+      "oracle_successes": {
+        "streamingllm_50_dynamic": 0,
+        "streamingllm_75_dynamic": 0,
+        "streamingllm_90_dynamic": 1
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_dynamic": 0,
+        "streamingllm_75_dynamic": 0,
+        "streamingllm_90_dynamic": 1
+      }
+    },
+    "d1-seed31": {
+      "conditions": [
+        "streamingllm_90_dynamic",
+        "streamingllm_75_dynamic",
+        "streamingllm_50_dynamic"
+      ],
+      "status": "completed",
+      "completed_at": "2026-12-09T01:04:55Z",
+      "run_id": "5236a943-8649-4241-a3a1-e5ac25a43bb6",
+      "oracle_successes": {
+        "streamingllm_50_dynamic": 0,
+        "streamingllm_75_dynamic": 0,
+        "streamingllm_90_dynamic": 0
+      },
+      "first_attempt_successes": {
+        "streamingllm_50_dynamic": 0,
+        "streamingllm_75_dynamic": 0,
+        "streamingllm_90_dynamic": 0
+      }
+    }
+  },
+  "notes": "Neither recovery arm lifts StreamingLLM on L4. At retention 90 the three arms are indistinguishable (never 3/3/1, fixed 2/3/0, dynamic 3/1/0 across seeds 17/29/31) and retentions 75 and 50 are 0 in every arm and seed: fixed and dynamic recovery both fail for this method, the same floor seen on A6000 and Blackwell. The dominant failure mode is the shared 120 s wall-clock budget, not wrong answers or memory."
+}
