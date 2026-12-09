@@ -147,8 +147,11 @@ billed charge.
 
 ## Status
 
-The rented host passed qualification on December 8 and the run started the
-same day. No score has been read.
+The rented host passed qualification on December 8, 2026 and the run started
+the same day. It finished on December 9 as one launch with all 760 cells
+scored, and the declared analysis is [reported](a6000-dev38-retry-arms.md).
+None of R1 to R4 is supported: the four differences are +2.1, +4.9, +0.9 and
++3.7 points and every interval includes zero.
 
 Corrected after the run started: this record first said the four arms of a
 task execute next to each other. The runner executes arm by arm. No declared

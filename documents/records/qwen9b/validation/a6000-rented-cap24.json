@@ -1,0 +1,229 @@
+{
+ "artifact_id": "comet-check:rented-a6000-20261208b:a6000-study-24g",
+ "cap_refusal": true,
+ "capacity_at_context_limit": [
+  {
+   "logical_cached_tokens": 16384,
+   "method": "full",
+   "peak_total_vram_bytes": 24751767552,
+   "post_recovery_peak_total_vram_bytes": null,
+   "recovery_seconds": null
+  },
+  {
+   "logical_cached_tokens": 16384,
+   "method": "streamingllm",
+   "peak_total_vram_bytes": 22608478208,
+   "post_recovery_peak_total_vram_bytes": 24751767552,
+   "recovery_seconds": 10.980122520995792
+  },
+  {
+   "logical_cached_tokens": 16384,
+   "method": "rkv",
+   "peak_total_vram_bytes": 22275031040,
+   "post_recovery_peak_total_vram_bytes": 24751767552,
+   "recovery_seconds": 11.338916621985845
+  },
+  {
+   "logical_cached_tokens": 16384,
+   "method": "agentkv",
+   "peak_total_vram_bytes": 22610575360,
+   "post_recovery_peak_total_vram_bytes": 24751767552,
+   "recovery_seconds": 10.977036764030345
+  }
+ ],
+ "context_tokens": 16384,
+ "dev_smoke": {
+  "cells": 4,
+  "conditions": {
+   "agentkv_25_never": {
+    "attempt_status_counts": {
+     "error": 2
+    },
+    "decode_tokens_per_second": 21.2,
+    "oracle": 0.0,
+    "peak_total_vram_bytes": 19492110336
+   },
+   "full_best_of_n": {
+    "attempt_status_counts": {
+     "completed": 1,
+     "timeout": 1
+    },
+    "decode_tokens_per_second": 22.4,
+    "oracle": 0.0,
+    "peak_total_vram_bytes": 24751767552
+   },
+   "rkv_25_never": {
+    "attempt_status_counts": {
+     "timeout": 1
+    },
+    "decode_tokens_per_second": 19.5,
+    "oracle": 0.0,
+    "peak_total_vram_bytes": 21715091456
+   },
+   "streamingllm_25_never": {
+    "attempt_status_counts": {
+     "timeout": 1
+    },
+    "decode_tokens_per_second": 21.5,
+    "oracle": 0.0,
+    "peak_total_vram_bytes": 19672465408
+   }
+  },
+  "config_digest": "beea1a81dd33b8cc3175556068896644e5c5b015547a9b116880b1765e25a012",
+  "configuration": "configs/qwen9b/a6000/smoke-v1.json",
+  "run_id": "23672b53-730e-477b-ad5d-53fbfba34d60",
+  "status": "completed",
+  "task_id": "4ec8de5_1"
+ },
+ "engine": {
+  "attention_backend": "torch_sdpa",
+  "backend": "transformers_hybrid",
+  "cuda_runtime": "12.8",
+  "device_name": "NVIDIA RTX A6000",
+  "device_total_bytes": 50899386368,
+  "dtype": "bfloat16"
+ },
+ "executed": "2026-12-08",
+ "execution": {
+  "aborted_first_start": "A first start at 16:17:46Z was stopped during its live checks to add a wait to the chain script; nothing of it is used and its two partial logs are kept with the evidence.",
+  "chain_log": [
+   "CHAIN start 2026-12-08T16:19:09Z",
+   "CHAIN qualification passed 2026-12-08T16:36:54Z",
+   "CHAIN RESULTS-READY STUDY-FINISHED 2026-12-09T05:18:54Z"
+  ]
+ },
+ "host": {
+  "cpu": "AMD EPYC 7452 32-Core Processor",
+  "driver": "595.91.07",
+  "effective_cpu_cores": 10.67,
+  "gpu": "NVIDIA RTX A6000",
+  "image": "nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04",
+  "kernel": "6.8.0-142-generic",
+  "kind": "one rented single-GPU host; a container on a shared machine"
+ },
+ "interruption": {
+  "config_digest": "0a2d0d6ba93bcb3b7418339f9c65bee9932d8c7b6fe861f996079c0bd41a3cdb",
+  "evidence_fields": [
+   "cells",
+   "clean_segment",
+   "command",
+   "completed_cell_before",
+   "config_digest",
+   "distinct_environments",
+   "incompatible_config",
+   "integration_only",
+   "interrupted",
+   "interrupted_cell",
+   "interruption_signal",
+   "paired_first_turn_equal",
+   "paired_raw_prefix_tokens",
+   "preserved_completed_cell",
+   "preserved_interrupted_trajectory",
+   "remaining_cell",
+   "resume_returncode",
+   "run_id",
+   "status",
+   "timeout_seconds"
+  ],
+  "incompatible_config": {
+   "artifacts_unchanged": true,
+   "returncode": 1
+  },
+  "incomplete_scoring_rejected": true,
+  "integration_only": true,
+  "interrupted_attempt_reserved_budget_seconds": 120.0,
+  "interrupted_attempt_status": "interrupted",
+  "interruption_signal": "SIGKILL",
+  "paired_first_turn_equal": true,
+  "preserved_completed_cell": true,
+  "preserved_interrupted_trajectory": true,
+  "resume_returncode": 0,
+  "status": "passed"
+ },
+ "limitations": [
+  "One rented host and one qualification run; the dev smoke task was unsolved under all four conditions, as integration evidence only.",
+  "A different machine from the cohort's cluster nodes: same GPU model and cap, different CPU, driver and storage. The retry-arms record reports the measured difference.",
+  "The host is a container on a shared machine; other tenants' load on its CPU and disk is not observed."
+ ],
+ "live_checks": {
+  "failed": 0,
+  "in_process": {
+   "errors": 0,
+   "failures": 0,
+   "skipped": 0,
+   "tests": 88
+  },
+  "passed": 89,
+  "process_interruption": {
+   "errors": 0,
+   "failures": 0,
+   "skipped": 0,
+   "tests": 1
+  },
+  "skipped": 0
+ },
+ "local_changes_bytes": 0,
+ "peak_vram_cap_bytes": 25769803776,
+ "persistent_state_and_tool_effect_branches": [
+  {
+   "independent_environment_restore": true,
+   "method": "streamingllm",
+   "rng_unchanged": true,
+   "tool_effects_unchanged": true
+  },
+  {
+   "independent_environment_restore": true,
+   "method": "rkv",
+   "rng_unchanged": true,
+   "tool_effects_unchanged": true
+  },
+  {
+   "independent_environment_restore": true,
+   "method": "agentkv",
+   "rng_unchanged": true,
+   "tool_effects_unchanged": true
+  }
+ ],
+ "raw_sha256": {
+  "evidence_archive": "c772f5e27b63f5f6a1f422058607d331a6469e3df2f176c4c8600a15b343be04",
+  "gpu_json": "7b61e2971075fd8ff83a9cff5106469e06ff376558052f433d92eb957e9b2824",
+  "hybrid_appworld_json": "00d265a4d2ed84739ea672405439b43e8c3a872b99fdf432cb31f75142bd3459",
+  "inprocess_pytest_xml": "2b3a3731438a472cfc26f9849571b7d629feccf08dacda6e91c6971119d82fb4",
+  "process_resume_pytest_xml": "e738e8bea4c92f3ed0f978b6476d8cd10be03a1629081a2a253969edec2705e9",
+  "resume_report_json": "d516b2ed8a4b3a17781ee58e9131d1939ed94c9785cee261da71c518392fc532",
+  "smoke_scores_json": "dd50cd6f71eb67f288a21c223214fc9cc167ad8a7c7c49474e1f06efab7c237f"
+ },
+ "reference": {
+  "greedy_text": "7391",
+  "logit_cosine": 0.9987637400627136,
+  "prompt_tokens": 263,
+  "top10_overlap": 1.0
+ },
+ "retention_grid": {
+  "conditions": 24,
+  "methods": [
+   "agentkv",
+   "rkv",
+   "streamingllm"
+  ],
+  "retentions": [
+   0.25,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9
+  ]
+ },
+ "runtime_locks": {
+  "dependencies.lock.json": "cb608eebe556a4647645afa570f91206461e6a96ec2d9a00aee99558685eaa76",
+  "infra/requirements/hybrid.lock": "38489397db8ae1c4f5a1363380d83b241d035dc82736e170e92a549f7db9f32b",
+  "patches/minisgl-comet.patch": "7997786346ee813e00f21e6b23fa0b1a7a289ac512f1f5142c5baf64423676b4",
+  "pyproject.toml": "bdad942853420e902c85a7780a9da56f76e239a4bdde3131e3bda445d01629e0"
+ },
+ "source_commit": "9033d070789af6cfa4bcdefd8c3f4d5aee0b3794",
+ "status": "passed",
+ "untracked_files_bytes": 0
+}
