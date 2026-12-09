@@ -3,7 +3,7 @@
   "record": "l4-fleet-g3-progress",
   "campaign": "l4-rerun-20261206",
   "device": "NVIDIA L4",
-  "snapshot_at": "2026-12-08T21:35:00-05:00",
+  "snapshot_at": "2026-12-09T09:55:00-05:00",
   "snapshot_note": "Point-in-time record of fleet group g3 (R-KV 50 and 25, AgentKV 90 x never/fixed/dynamic x seeds 17/29/31): the machine's qualification, the pilot evidence its nine unit configurations were frozen against, the run order, and the units finished so far. A finished unit was scored with the repository evaluator after all of its attempts ended, and its counts were recomputed from its scores.json. The chain is still running.",
   "environment": {
     "vm": "comet-l4-g3",
@@ -72,7 +72,7 @@
     "d3-seed29",
     "d3-seed31"
   ],
-  "total_completed_cells": 600,
+  "total_completed_cells": 750,
   "total_cells": 1350,
   "units": {
     "n3-seed17": {
@@ -322,10 +322,58 @@
       "seed": 29,
       "cells": 150,
       "config_digest": "067d054c6060f40b6fe16cb4814967b5adb101a7af06c2ae77fdeeb3ba1f6794",
-      "status": "in_progress",
+      "status": "completed",
       "run_id": "1a7cfd35-0146-453f-b10d-b423a7b004d6",
       "started_at": "2026-12-09T02:25:15Z",
-      "note": "Not scored. Do not treat as a result."
+      "execution_ended_at": "2026-12-09T07:54:57Z",
+      "completed_at": "2026-12-09T07:58:05Z",
+      "machine_hours": 4.87,
+      "launches": 2,
+      "interruptions": [
+        {
+          "cause": "spot machine reclaimed by the provider; the zone had no capacity for 28 minutes and the first boot after it had no GPU driver (see notes)",
+          "at": "2026-12-09T02:31:43Z",
+          "resumed_at": "2026-12-09T03:08:55Z",
+          "cell": "32616b5_1-rkv_50_fixed-29",
+          "recorded_as": "one attempt with status interrupted and the whole 120 s budget reserved; no replacement attempt, so the cell counts as a failure"
+        }
+      ],
+      "execution_digest": "83af699ee8ac2df5ea3e56b146ba11090c24b1941ef240e939e3fcfd7bff0e1e",
+      "oracle_successes": {
+        "rkv_50_fixed": 0,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 13
+      },
+      "first_attempt_successes": {
+        "rkv_50_fixed": 0,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 11
+      },
+      "attempts": {
+        "rkv_50_fixed": 62,
+        "rkv_25_fixed": 67,
+        "agentkv_90_fixed": 82
+      },
+      "attempt_statuses": {
+        "rkv_50_fixed": {
+          "completed": 1,
+          "error": 12,
+          "interrupted": 1,
+          "timeout": 48
+        },
+        "rkv_25_fixed": {
+          "completed": 7,
+          "error": 16,
+          "timeout": 44
+        },
+        "agentkv_90_fixed": {
+          "completed": 42,
+          "context_limit": 3,
+          "error": 2,
+          "timeout": 35
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
     },
     "m3-seed31": {
       "order": 6,
@@ -338,7 +386,10 @@
       "seed": 31,
       "cells": 150,
       "config_digest": "188d5167d5d819a2de6f7bbecf2d20f55b2ab4ca25c1c4f716aac9e48de6669d",
-      "status": "queued"
+      "status": "in_progress",
+      "run_id": "de59575e-57bc-425f-b812-944492eeb38a",
+      "started_at": "2026-12-09T07:58:07Z",
+      "note": "Not scored. Do not treat as a result."
     },
     "d3-seed17": {
       "order": 7,
@@ -380,5 +431,5 @@
       "status": "queued"
     }
   },
-  "notes": "Units run serially in the order never, fixed, dynamic. The frozen configurations were committed after the first unit started; the files are the ones the machine runs, checked by digest. The three no-rebuild units are complete: AgentKV at 90% retention solved 16, 11 and 18 of 50 tasks at seeds 17, 29 and 31 (15, 8 and 13 on the first attempt); R-KV at 50% and at 25% retention solved none at any seed. The first fixed-rebuild unit (seed 17, one rebuild after 4 tool calls) is complete: AgentKV at 90% solved 13 of 50 (10 on the first attempt), R-KV at 50% solved 1 and R-KV at 25% none. A rebuild happened in 82 of 86, 46 of 66 and 48 of 70 attempts. This is one seed of the fixed policy; the other two are not finished and no comparison with the no-rebuild units is made here. Reported per seed and not pooled here. Failed attempts are budget timeouts (two of them with the budget expiring during the rebuild), four consecutive protocol failures by the agent, or the context limit; none is an out-of-memory failure. The machine is a spot machine: a reclaim interrupts the cell in flight, which the pipeline records as an interrupted attempt with its budget spent and no replacement, so that cell counts as a failure. In the first fixed-rebuild unit one cell stopped making progress right after a completed rebuild and the worker sat for 5.5 hours until it was interrupted by hand; the cause is not diagnosed, the cell is recorded the same way as a reclaimed one, and a watchdog on the machine now ends a worker that writes nothing for 20 minutes so the queue can resume the unit. Interrupted cells are listed on their unit. machine_hours is execution time including model loading and excludes scoring; for the first fixed-rebuild unit it includes the 5.5 idle hours. Three full-cache control units follow the nine units on the same machine and have their own record."
+  "notes": "Units run serially in the order never, fixed, dynamic. The frozen configurations were committed after the first unit started; the files are the ones the machine runs, checked by digest. The three no-rebuild units are complete: AgentKV at 90% retention solved 16, 11 and 18 of 50 tasks at seeds 17, 29 and 31 (15, 8 and 13 on the first attempt); R-KV at 50% and at 25% retention solved none at any seed. Two fixed-rebuild units (one rebuild after 4 tool calls) are complete: AgentKV at 90% solved 13 of 50 at seed 17 and 13 of 50 at seed 29 (10 and 11 on the first attempt), R-KV at 50% solved 1 and 0, and R-KV at 25% none. A rebuild happened in 82 of 86, 46 of 66 and 48 of 70 attempts at seed 17 and in 76 of 82, 46 of 62 and 41 of 67 at seed 29 (AgentKV 90, R-KV 50, R-KV 25). The third fixed-rebuild seed is not finished and no comparison with the no-rebuild units is made here. Reported per seed and not pooled here. Failed attempts are budget timeouts (some with the budget expiring during the rebuild), four consecutive protocol failures by the agent, or the context limit; none is an out-of-memory failure. The machine is a spot machine: a reclaim interrupts the cell in flight, which the pipeline records as an interrupted attempt with its budget spent and no replacement, so that cell counts as a failure. In the first fixed-rebuild unit one cell stopped making progress right after a completed rebuild and the worker sat for 5.5 hours until it was interrupted by hand; the cause is not diagnosed, the cell is recorded the same way as a reclaimed one, and a watchdog on the machine now ends a worker that writes nothing for 20 minutes so the queue can resume the unit. Interrupted cells are listed on their unit. machine_hours is execution time including model loading and excludes scoring; for the first fixed-rebuild unit it includes the 5.5 idle hours. After the reclaim during the second fixed-rebuild unit the machine came back on a kernel that an automatic update had installed (6.8.0-1077-gcp) and that has no NVIDIA module: the queue ended every staged unit with status 9 before any attempt started, so nothing ran and no budget was charged. The machine was returned to the kernel and driver it was qualified on (6.8.0-1070-gcp, 580.178.04), those packages were held, the queue was made to wait for the GPU, and the units were queued again; the unit resumed its own run. From 06:57Z on December 8, during the second no-rebuild unit, the nvidia-smi utility package was 580.196.07 while the kernel module and the libraries stayed 580.178.04. On December 9 the machine's zone had no spot L4 capacity from 08:31Z to 14:48Z, after a reclaim during the third fixed-rebuild unit. The dynamic arm (units 7 to 9) was moved, before any of its attempts existed, to a rented L4 host: the same GPU model, source commit, frozen configurations and cap on a different machine, CPU, driver and provider, qualified with the same script before its first unit. Each unit states its host, and a comparison of the dynamic arm with the other arms is across hosts. Three full-cache control units follow units 5 and 6 on the Google machine and have their own record."
 }
