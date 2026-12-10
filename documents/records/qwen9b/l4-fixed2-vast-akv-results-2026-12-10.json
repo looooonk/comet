@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "record": "l4-fixed2-vast-akv-results",
+  "campaign": "fixed2-20261208",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-10T17:05:00-05:00",
+  "snapshot_note": "Final results, complete: 600/600 cells. The twelve AgentKV condition-seeds (retentions 90/75/50/25 x seeds 17/29/31, fixed recovery at trigger 2) ran serially on a rented Vast.ai L4 host (instance 64861680, Belgium), launched 2026-12-08T22:22:00-05:00; the last condition (agentkv_25_fixed, seed 31) completed 2026-12-10 at about 17:02 ET. The local mirror was then verified complete (600 cell.json, 12/12 scores.json) and the instance was destroyed via the Vast API, stopping billing. All 12 runs were scored with the repo evaluator; scores below were recomputed from the locally mirrored scores.json files (per-cell oracle_success field, cross-checked against the failures == [] recount; identical).",
+  "environment": {
+    "platform": "vast.ai",
+    "instance_id": 64861680,
+    "host_id": 678078,
+    "machine_id": 158332,
+    "region": "Belgium",
+    "code_commit": "acf6ce4d0a18becedeeeaca80edb0c94325579d1",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "total_completed_cells": 600,
+  "total_cells": 600,
+  "billing": {
+    "source": "Vast charges endpoint, whole rental of instance 64861680",
+    "total_usd": 10.731,
+    "gpu_usd": 9.687,
+    "gpu_hours": 42.737,
+    "gpu_rate_usd_per_hour": 0.227,
+    "disk_usd": 0.475,
+    "disk_hours": 42.746,
+    "bandwidth_down_usd": 0.562,
+    "bandwidth_down_gb": 21.1,
+    "bandwidth_up_usd": 0.007,
+    "bandwidth_up_gb": 0.2,
+    "sticker_rate_usd_per_hour": 0.238
+  },
+  "units": {
+    "akv-seed17": {
+      "conditions": [
+        "agentkv_90_fixed",
+        "agentkv_75_fixed",
+        "agentkv_50_fixed",
+        "agentkv_25_fixed"
+      ],
+      "status": "completed",
+      "run_ids": {
+        "agentkv_25_fixed": "6bf51a38-62b1-40e1-952c-8c3916b915bb",
+        "agentkv_50_fixed": "9fc02f27-f431-4460-996c-f0c2b5654943",
+        "agentkv_75_fixed": "ced487fe-54d7-48e0-90ba-be84daf37cd5",
+        "agentkv_90_fixed": "9b749009-f458-4715-bbda-e828e6a4c284"
+      },
+      "oracle_successes": {
+        "agentkv_25_fixed": 0,
+        "agentkv_50_fixed": 15,
+        "agentkv_75_fixed": 14,
+        "agentkv_90_fixed": 17
+      },
+      "first_attempt_successes": {
+        "agentkv_25_fixed": 0,
+        "agentkv_50_fixed": 14,
+        "agentkv_75_fixed": 14,
+        "agentkv_90_fixed": 15
+      }
+    },
+    "akv-seed29": {
+      "conditions": [
+        "agentkv_90_fixed",
+        "agentkv_75_fixed",
+        "agentkv_50_fixed",
+        "agentkv_25_fixed"
+      ],
+      "status": "completed",
+      "run_ids": {
+        "agentkv_25_fixed": "a5c0a12e-7065-4fbc-bce2-619da347ca6c",
+        "agentkv_50_fixed": "6f4da6f3-57a0-4e70-8d44-30002ccae8a5",
+        "agentkv_75_fixed": "2998d889-fe0a-45ca-b738-4eb881c4bbe4",
+        "agentkv_90_fixed": "8777a08a-74b9-45ce-aaf0-5f6d3c536819"
+      },
+      "oracle_successes": {
+        "agentkv_25_fixed": 0,
+        "agentkv_50_fixed": 14,
+        "agentkv_75_fixed": 15,
+        "agentkv_90_fixed": 12
+      },
+      "first_attempt_successes": {
+        "agentkv_25_fixed": 0,
+        "agentkv_50_fixed": 13,
+        "agentkv_75_fixed": 14,
+        "agentkv_90_fixed": 10
+      }
+    },
+    "akv-seed31": {
+      "conditions": [
+        "agentkv_90_fixed",
+        "agentkv_75_fixed",
+        "agentkv_50_fixed",
+        "agentkv_25_fixed"
+      ],
+      "status": "completed",
+      "run_ids": {
+        "agentkv_25_fixed": "4fa78dc0-d6c4-42ae-9e16-7b9cd9f3eae5",
+        "agentkv_50_fixed": "9343b597-3f37-43b0-88dd-81f905d3cc2a",
+        "agentkv_75_fixed": "f21396c0-9d8e-46ae-93e8-e60458c5a47a",
+        "agentkv_90_fixed": "675ff52e-13d8-4a37-a9e0-ee52bc66381b"
+      },
+      "oracle_successes": {
+        "agentkv_25_fixed": 1,
+        "agentkv_50_fixed": 16,
+        "agentkv_75_fixed": 12,
+        "agentkv_90_fixed": 14
+      },
+      "first_attempt_successes": {
+        "agentkv_25_fixed": 1,
+        "agentkv_50_fixed": 15,
+        "agentkv_75_fixed": 10,
+        "agentkv_90_fixed": 10
+      }
+    }
+  },
+  "notes": "AgentKV with fixed recovery at trigger 2 on L4 is flat across retentions 90/75/50 and falls off a cliff at 25: retention 90 reads 17/12/14 across seeds 17/29/31, retention 75 reads 14/15/12, retention 50 reads 15/14/16, and retention 25 reads 0/0/1 (130 oracle successes in 600 cells). The three seeds agree closely at every retention; retention 50 matching retention 90 says the trigger-2 rebuild compensates for the halved cache, but at retention 25 there is too little left to rebuild from. This record completes the fixed2-20261208 campaign's three legs (R-KV on Modal, StreamingLLM on GCP in l4-fixed2-gcp-sl-results-2026-12-09.json, AgentKV here); each set is self-consistent on one platform and the sets are never pooled, so cross-device comparisons stay qualitative. Operational note: the host's underlying VM restarted three times on 2026-12-09 (morning, about 18:41, and about 20:00 ET), each time killing the run process while preserving the disk; the chain was relaunched after each restart and resumed from completed cells, so no finished cell was lost, but roughly 22 of the 42.7 billed GPU hours were idle rent while the run was dead or unreachable (about $5 of the $10.73 total). The one-off 21.1 GB download at setup (the Qwen3.5-9B weights) accounts for the $0.562 bandwidth-down charge."
+}
