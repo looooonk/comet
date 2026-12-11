@@ -33,6 +33,8 @@ uncertainty and runtime failures limit claims of a general ranking.
 
 ## Investigations and followups
 
+- [L4 fleet group 2 launch](qwen9b/l4-fleet-g2-launch-2026-12-10.md) records the
+  GCP qualification, train pilot and nine frozen configurations for the 50-task study.
 - [AgentKV 90% investigation](qwen9b/agentkv90-investigation.md): confirmed CUDA
   cascade, retained exception frames, bounded GPU checks and the completed
   five-condition corrective replication. The original 90% collapse did not
