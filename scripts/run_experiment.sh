@@ -61,4 +61,4 @@ fi
 if [[ "${COMET_INTEGRATION_SMOKE:-0}" == 1 ]]; then
     args+=(--integration-smoke)
 fi
-exec comet "${args[@]}"
+exec python "$COMET_REPO/scripts/supervise_cells.py" --output "$COMET_RUN" -- comet "${args[@]}"

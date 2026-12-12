@@ -56,6 +56,14 @@ their scope and runtime revisions.
 
 Evaluation is a separate command and is never called by execution.
 
+The shared launcher supervises each active cell from a separate process. If
+the runner stays inside a tool past the shared deadline, the supervisor allows
+five seconds for teardown, then stops the worker and resumes from its existing
+journals. The extra time is only for teardown. The runner still enforces the
+original success cutoff. Resume charges the interrupted cell its remaining
+budget and skips completed cells. Hard stops are recorded in
+`deadline-events.jsonl` beside the manifest. Other worker failures propagate.
+
 For short allocations, `comet run ... --max-cells N` stops cleanly after at most
 N newly terminal cells in the original condition/task/seed order. The shared
 launcher exposes the same operational option as `COMET_MAX_CELLS`:
