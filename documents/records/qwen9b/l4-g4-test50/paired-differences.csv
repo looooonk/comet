@@ -1,0 +1,10 @@
+retention_pct,policy,reference,difference_pp,lower_95_pp,upper_95_pp
+75,fixed,never,2.67,-4.67,10.0
+75,dynamic,never,-4.0,-12.0,3.33
+75,dynamic,fixed,-6.67,-12.67,-1.33
+50,fixed,never,8.67,2.67,15.33
+50,dynamic,never,10.0,4.67,16.0
+50,dynamic,fixed,1.33,-3.33,6.0
+25,fixed,never,1.33,0.0,3.33
+25,dynamic,never,1.33,0.0,3.33
+25,dynamic,fixed,0.0,0.0,0.0
