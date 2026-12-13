@@ -1,0 +1,762 @@
+{
+  "schema_version": 1,
+  "record": "l4-fleet-g3-progress",
+  "campaign": "l4-rerun-20261206",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-10T00:36:00-05:00",
+  "snapshot_note": "Point-in-time record of fleet group g3 (R-KV 50 and 25, AgentKV 90 x never/fixed/dynamic x seeds 17/29/31): the machine's qualification, the pilot evidence its nine unit configurations were frozen against, the run order, and the units finished so far. A finished unit was scored with the repository evaluator after all of its attempts ended, and its counts were recomputed from its scores.json. All nine units have run.",
+  "environment": {
+    "vm": "comet-l4-g3",
+    "zone": "us-east4-c",
+    "machine_type": "g2-standard-8",
+    "provisioning": "spot; an interrupted unit resumes with its budget charges kept and its entry will say so",
+    "code_commit": "cf38a578367051af0006669b1b6eb38270f122bc",
+    "code_note": "The checkout is clean; src/ at this commit is identical to 4ab7c88, the commit of the L4 pilot.",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "qualification": {
+    "script": "scripts/qualify_hybrid.sh",
+    "finished_at": "2026-12-08T01:14:59Z",
+    "peak_vram_cap_bytes": 22548578304,
+    "context_tokens": 16384,
+    "resume_fixture": "configs/qwen9b/checks/resume-l4-v2.json",
+    "inprocess": {
+      "exit_status": 0,
+      "tests": 23,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "process_resume": {
+      "exit_status": 0,
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "greedy_text": "7391",
+    "logit_cosine": 0.99902,
+    "top10_overlap": 0.8,
+    "top10_overlap_repo_gate": 0.7,
+    "peak_total_vram_bytes": 21529362432,
+    "device_total_bytes": 23659151360,
+    "note": "The in-process phase includes a one-task dev smoke of four conditions with the device and cap of this cohort."
+  },
+  "freeze": {
+    "pilot_configuration": "configs/qwen9b/l4/prepared/test50-pilot-evidence-v1.json",
+    "pilot_split": "train",
+    "pilot_tasks": [
+      "34d9492_1",
+      "76f2c72_1"
+    ],
+    "pilot_status": "completed",
+    "pilot_evidence": [
+      {
+        "artifact_id": "comet-run:5c650ff8-8cd2-4e4d-b048-9ccede3dd054",
+        "config_digest": "8edbd994a3ebf503dd4245039a3376cccc81c5ed428890e1ef2a3d5f6a622e7a",
+        "manifest_digest": "b847989b721d6a77d9ea82eb6086af3953af4e8ad688968f835cb1b6e24b6450",
+        "run_id": "5c650ff8-8cd2-4e4d-b048-9ccede3dd054"
+      }
+    ],
+    "frozen_at": "2026-12-08T01:20:12Z",
+    "note": "The team's two-task train pilot was run on this machine and each prepared unit configuration was frozen against it with comet freeze. Every frozen file differs from its prepared file only in the frozen record. The freeze record therefore differs from the other groups' while the settings are the same."
+  },
+  "rented_host": {
+    "units": [
+      "d3-seed17",
+      "d3-seed29",
+      "d3-seed31"
+    ],
+    "reason": "The Google machine's zone had no spot L4 capacity from 08:31Z to 14:48Z on December 9. The dynamic arm was moved before any of its attempts existed, so that it could run while the Google machine finished the fixed arm and the control.",
+    "environment": {
+      "host": "one rented single-GPU machine, a container on a shared host; not preemptible",
+      "gpu": "NVIDIA L4, 23034 MiB",
+      "cpu": "AMD EPYC 7R13, 8 cores",
+      "driver": "595.91.07",
+      "kernel": "6.8.0-1063-aws",
+      "image": "nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04",
+      "code_commit": "cf38a578367051af0006669b1b6eb38270f122bc",
+      "code_note": "Built from the same source bundle as the Google machine; the checkout is clean. The unit script is the Google machine's, byte for byte, and the same watchdog runs every 5 minutes.",
+      "frozen_configurations": "The Google machine's frozen files, unchanged and checked by digest. They stay frozen against the Google machine's pilot: the shared analysis requires one pilot evidence across the partitions of a study."
+    },
+    "qualification": {
+      "finished_at": "2026-12-09T14:52:27Z",
+      "script": "scripts/qualify_hybrid.sh",
+      "peak_vram_cap_bytes": 22548578304,
+      "context_tokens": 16384,
+      "resume_fixture": "configs/qwen9b/checks/resume-l4-v2.json",
+      "inprocess": {
+        "exit_status": 0,
+        "tests": 23,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "process_resume": {
+        "exit_status": 0,
+        "tests": 1,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "greedy_text": "7391",
+      "logit_cosine": 0.99902,
+      "top10_overlap": 0.8,
+      "top10_overlap_repo_gate": 0.7,
+      "peak_total_vram_bytes": 21529362432,
+      "device_total_bytes": 23661248512,
+      "cap_refusal": true,
+      "rebuild_seconds_at_context_limit": {
+        "streamingllm": 21.16,
+        "rkv": 22.36,
+        "agentkv": 21.42
+      },
+      "source_commit": "cf38a578367051af0006669b1b6eb38270f122bc",
+      "local_changes_bytes": 0
+    },
+    "pilot_on_this_host": {
+      "note": "The team's two-task train pilot, run here as host evidence and scored; nothing was frozen against it. Same configuration digest and seed as the Google machine's pilot, three attempts each.",
+      "run_id": "2359221b-9fe8-473f-b711-0eed6f3103eb",
+      "config_digest": "8edbd994a3ebf503dd4245039a3376cccc81c5ed428890e1ef2a3d5f6a622e7a",
+      "attempts_rented": [
+        {
+          "cell": "34d9492_1-rkv_90_fixed-17",
+          "attempt": 0,
+          "status": "timeout",
+          "tool_calls": 10,
+          "elapsed_seconds": 120.0,
+          "generated_tokens": 1167,
+          "prefill_tokens": 6908,
+          "decode_tokens_per_second": 11.69,
+          "prefill_tokens_per_second": 590.8,
+          "rebuild_seconds": 4.55,
+          "reset_seconds": 0.66
+        },
+        {
+          "cell": "76f2c72_1-rkv_90_fixed-17",
+          "attempt": 0,
+          "status": "completed",
+          "tool_calls": 10,
+          "elapsed_seconds": 73.2,
+          "generated_tokens": 631,
+          "prefill_tokens": 6922,
+          "decode_tokens_per_second": 11.49,
+          "prefill_tokens_per_second": 630.6,
+          "rebuild_seconds": 4.69,
+          "reset_seconds": 0.66
+        },
+        {
+          "cell": "76f2c72_1-rkv_90_fixed-17",
+          "attempt": 1,
+          "status": "completed",
+          "tool_calls": 7,
+          "elapsed_seconds": 43.0,
+          "generated_tokens": 335,
+          "prefill_tokens": 6229,
+          "decode_tokens_per_second": 12.0,
+          "prefill_tokens_per_second": 714.0,
+          "rebuild_seconds": 4.71,
+          "reset_seconds": 0.64
+        }
+      ],
+      "attempts_google": [
+        {
+          "cell": "34d9492_1-rkv_90_fixed-17",
+          "attempt": 0,
+          "status": "timeout",
+          "tool_calls": 10,
+          "elapsed_seconds": 120.0,
+          "generated_tokens": 1117,
+          "prefill_tokens": 6908,
+          "decode_tokens_per_second": 11.44,
+          "prefill_tokens_per_second": 578.1,
+          "rebuild_seconds": 4.61,
+          "reset_seconds": 1.05
+        },
+        {
+          "cell": "76f2c72_1-rkv_90_fixed-17",
+          "attempt": 0,
+          "status": "completed",
+          "tool_calls": 10,
+          "elapsed_seconds": 76.1,
+          "generated_tokens": 631,
+          "prefill_tokens": 6922,
+          "decode_tokens_per_second": 11.21,
+          "prefill_tokens_per_second": 621.2,
+          "rebuild_seconds": 4.76,
+          "reset_seconds": 1.01
+        },
+        {
+          "cell": "76f2c72_1-rkv_90_fixed-17",
+          "attempt": 1,
+          "status": "timeout",
+          "tool_calls": 6,
+          "elapsed_seconds": 43.9,
+          "generated_tokens": 326,
+          "prefill_tokens": 6229,
+          "decode_tokens_per_second": 11.72,
+          "prefill_tokens_per_second": 703.9,
+          "rebuild_seconds": 4.75,
+          "reset_seconds": 0.99
+        }
+      ],
+      "rented_over_google": {
+        "decode_tokens_per_second": 1.024,
+        "prefill_tokens_per_second": 1.017,
+        "rebuild_seconds": 0.988,
+        "reset_seconds": 0.643
+      },
+      "reading": "Three attempts of one condition. The rented host decodes about 2% faster. In the second attempt of one cell that was enough to complete inside the shared 120 s where the Google machine's attempt timed out, so the two hosts are not interchangeable at the margin."
+    }
+  },
+  "run_order": [
+    "n3-seed17",
+    "n3-seed29",
+    "n3-seed31",
+    "m3-seed17",
+    "m3-seed29",
+    "m3-seed31",
+    "d3-seed17",
+    "d3-seed29",
+    "d3-seed31"
+  ],
+  "total_completed_cells": 1350,
+  "total_cells": 1350,
+  "units": {
+    "n3-seed17": {
+      "order": 1,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-n3-seed17.json",
+      "conditions": [
+        "rkv_50_never",
+        "rkv_25_never",
+        "agentkv_90_never"
+      ],
+      "seed": 17,
+      "cells": 150,
+      "config_digest": "d5a2de7a701ad1956ef1548be2505bdea8169fc3135b5758522e68254400734a",
+      "host": "Google L4 machine (see environment)",
+      "status": "completed",
+      "run_id": "d14ea720-c941-483f-b9fc-564647cbeb41",
+      "started_at": "2026-12-08T01:20:12Z",
+      "execution_ended_at": "2026-12-08T06:15:55Z",
+      "completed_at": "2026-12-08T06:19:17Z",
+      "machine_hours": 4.86,
+      "launches": 2,
+      "interruptions": [
+        {
+          "cause": "spot reclaim",
+          "at": "2026-12-08T03:01:50Z",
+          "resumed_at": "2026-12-08T03:06:13Z",
+          "cell": "9ef798c_2-rkv_25_never-17",
+          "recorded_as": "one attempt with status interrupted and the whole 120 s budget reserved; no replacement attempt, so the cell counts as a failure"
+        }
+      ],
+      "execution_digest": "4836a279b459035b276897c530728abb63de0ca3a593c27c0ee3d9347c445911",
+      "oracle_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 16
+      },
+      "first_attempt_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 15
+      },
+      "attempts": {
+        "rkv_50_never": 67,
+        "rkv_25_never": 60,
+        "agentkv_90_never": 86
+      },
+      "attempt_statuses": {
+        "rkv_50_never": {
+          "completed": 5,
+          "error": 15,
+          "timeout": 47
+        },
+        "rkv_25_never": {
+          "error": 11,
+          "interrupted": 1,
+          "timeout": 48
+        },
+        "agentkv_90_never": {
+          "completed": 48,
+          "context_limit": 5,
+          "error": 1,
+          "timeout": 32
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "n3-seed29": {
+      "order": 2,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-n3-seed29.json",
+      "conditions": [
+        "rkv_50_never",
+        "rkv_25_never",
+        "agentkv_90_never"
+      ],
+      "seed": 29,
+      "cells": 150,
+      "config_digest": "edd50f71bb2f69543de5d892f92b13443bfde4f447df796d67eaac1cabdb1d13",
+      "host": "Google L4 machine (see environment)",
+      "status": "completed",
+      "run_id": "e4f3f800-be93-4ba7-bbde-c7fe77ce3be4",
+      "started_at": "2026-12-08T06:19:17Z",
+      "execution_ended_at": "2026-12-08T11:06:14Z",
+      "completed_at": "2026-12-08T11:09:36Z",
+      "machine_hours": 4.78,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "4f5d7f9ff944eefea04dbe838a67d62162380ef499975c9e48ec9ca650a71cb1",
+      "oracle_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 11
+      },
+      "first_attempt_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 8
+      },
+      "attempts": {
+        "rkv_50_never": 67,
+        "rkv_25_never": 65,
+        "agentkv_90_never": 81
+      },
+      "attempt_statuses": {
+        "rkv_50_never": {
+          "completed": 1,
+          "error": 20,
+          "timeout": 46
+        },
+        "rkv_25_never": {
+          "completed": 3,
+          "error": 15,
+          "timeout": 47
+        },
+        "agentkv_90_never": {
+          "completed": 49,
+          "context_limit": 2,
+          "timeout": 30
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "n3-seed31": {
+      "order": 3,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-n3-seed31.json",
+      "conditions": [
+        "rkv_50_never",
+        "rkv_25_never",
+        "agentkv_90_never"
+      ],
+      "seed": 31,
+      "cells": 150,
+      "config_digest": "50ae2bc033d6f36fa85273f82c9e531f1a04b1559e88dc3987383f6c8d1731a9",
+      "host": "Google L4 machine (see environment)",
+      "status": "completed",
+      "run_id": "f9610dcd-1cc8-43af-8083-fdcef0649fc1",
+      "started_at": "2026-12-08T11:09:36Z",
+      "execution_ended_at": "2026-12-08T15:56:42Z",
+      "completed_at": "2026-12-08T15:59:49Z",
+      "machine_hours": 4.78,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "d97f2e253a4b65ec60544cd4e5e198db463c1d2d31a3d74b32f774f32b742b39",
+      "oracle_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 18
+      },
+      "first_attempt_successes": {
+        "rkv_50_never": 0,
+        "rkv_25_never": 0,
+        "agentkv_90_never": 13
+      },
+      "attempts": {
+        "rkv_50_never": 71,
+        "rkv_25_never": 63,
+        "agentkv_90_never": 84
+      },
+      "attempt_statuses": {
+        "rkv_50_never": {
+          "completed": 5,
+          "error": 19,
+          "timeout": 47
+        },
+        "rkv_25_never": {
+          "error": 19,
+          "timeout": 44
+        },
+        "agentkv_90_never": {
+          "completed": 45,
+          "context_limit": 8,
+          "error": 1,
+          "timeout": 30
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "m3-seed17": {
+      "order": 4,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-m3-seed17.json",
+      "conditions": [
+        "rkv_50_fixed",
+        "rkv_25_fixed",
+        "agentkv_90_fixed"
+      ],
+      "seed": 17,
+      "cells": 150,
+      "config_digest": "c08ffec181f1f8363658b8405a839d6083af36aca8faee0009806dd8be1c13ef",
+      "host": "Google L4 machine (see environment)",
+      "status": "completed",
+      "run_id": "1cbd0e4c-6a60-4e0d-a977-2c5a54f22ff3",
+      "started_at": "2026-12-08T15:59:49Z",
+      "execution_ended_at": "2026-12-09T02:21:13Z",
+      "completed_at": "2026-12-09T02:25:15Z",
+      "machine_hours": 10.33,
+      "launches": 2,
+      "interruptions": [
+        {
+          "cause": "the worker stopped making progress right after a completed rebuild (CPU busy, GPU idle); cause not diagnosed; the worker was interrupted by hand",
+          "at": "2026-12-08T17:58:05Z",
+          "ended_at": "2026-12-08T23:28:09Z",
+          "resumed_at": "2026-12-08T23:29:27Z",
+          "idle_hours": 5.5,
+          "cell": "29a7b7e_1-rkv_25_fixed-17",
+          "recorded_as": "one attempt with status interrupted and the whole 120 s budget reserved; no replacement attempt, so the cell counts as a failure"
+        }
+      ],
+      "execution_digest": "b0dea696911d8533e641aa17a05eb10302d16ca2fbbd5350d25ca95cd8d3e3bf",
+      "oracle_successes": {
+        "rkv_50_fixed": 1,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 13
+      },
+      "first_attempt_successes": {
+        "rkv_50_fixed": 1,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 10
+      },
+      "attempts": {
+        "rkv_50_fixed": 66,
+        "rkv_25_fixed": 70,
+        "agentkv_90_fixed": 86
+      },
+      "attempt_statuses": {
+        "rkv_50_fixed": {
+          "completed": 6,
+          "error": 11,
+          "timeout": 49
+        },
+        "rkv_25_fixed": {
+          "completed": 12,
+          "error": 15,
+          "interrupted": 1,
+          "timeout": 42
+        },
+        "agentkv_90_fixed": {
+          "completed": 48,
+          "context_limit": 3,
+          "timeout": 35
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "m3-seed29": {
+      "order": 5,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-m3-seed29.json",
+      "conditions": [
+        "rkv_50_fixed",
+        "rkv_25_fixed",
+        "agentkv_90_fixed"
+      ],
+      "seed": 29,
+      "cells": 150,
+      "config_digest": "067d054c6060f40b6fe16cb4814967b5adb101a7af06c2ae77fdeeb3ba1f6794",
+      "host": "Google L4 machine (see environment)",
+      "status": "completed",
+      "run_id": "1a7cfd35-0146-453f-b10d-b423a7b004d6",
+      "started_at": "2026-12-09T02:25:15Z",
+      "execution_ended_at": "2026-12-09T07:54:57Z",
+      "completed_at": "2026-12-09T07:58:05Z",
+      "machine_hours": 4.87,
+      "launches": 2,
+      "interruptions": [
+        {
+          "cause": "spot machine reclaimed by the provider; the zone had no capacity for 28 minutes and the first boot after it had no GPU driver (see notes)",
+          "at": "2026-12-09T02:31:43Z",
+          "resumed_at": "2026-12-09T03:08:55Z",
+          "cell": "32616b5_1-rkv_50_fixed-29",
+          "recorded_as": "one attempt with status interrupted and the whole 120 s budget reserved; no replacement attempt, so the cell counts as a failure"
+        }
+      ],
+      "execution_digest": "83af699ee8ac2df5ea3e56b146ba11090c24b1941ef240e939e3fcfd7bff0e1e",
+      "oracle_successes": {
+        "rkv_50_fixed": 0,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 13
+      },
+      "first_attempt_successes": {
+        "rkv_50_fixed": 0,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 11
+      },
+      "attempts": {
+        "rkv_50_fixed": 62,
+        "rkv_25_fixed": 67,
+        "agentkv_90_fixed": 82
+      },
+      "attempt_statuses": {
+        "rkv_50_fixed": {
+          "completed": 1,
+          "error": 12,
+          "interrupted": 1,
+          "timeout": 48
+        },
+        "rkv_25_fixed": {
+          "completed": 7,
+          "error": 16,
+          "timeout": 44
+        },
+        "agentkv_90_fixed": {
+          "completed": 42,
+          "context_limit": 3,
+          "error": 2,
+          "timeout": 35
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "m3-seed31": {
+      "order": 6,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-m3-seed31.json",
+      "conditions": [
+        "rkv_50_fixed",
+        "rkv_25_fixed",
+        "agentkv_90_fixed"
+      ],
+      "seed": 31,
+      "cells": 150,
+      "config_digest": "188d5167d5d819a2de6f7bbecf2d20f55b2ab4ca25c1c4f716aac9e48de6669d",
+      "host": "Google L4 machine (see environment)",
+      "status": "completed",
+      "run_id": "de59575e-57bc-425f-b812-944492eeb38a",
+      "started_at": "2026-12-09T07:58:07Z",
+      "execution_ended_at": "2026-12-09T19:07:48Z",
+      "completed_at": "2026-12-09T19:11:08Z",
+      "machine_hours": 4.88,
+      "launches": 2,
+      "interruptions": [
+        {
+          "cause": "spot machine reclaimed by the provider; the zone then had no spot L4 capacity for 6 hours 17 minutes",
+          "at": "2026-12-09T08:31:31Z",
+          "resumed_at": "2026-12-09T14:48:38Z",
+          "cell": "6f4b9a5_2-rkv_50_fixed-31",
+          "recorded_as": "one attempt with status interrupted and the whole 120 s budget reserved; no replacement attempt, so the cell counts as a failure"
+        }
+      ],
+      "execution_digest": "c795e600f45ffae153464b0c076c97f98e86faa0aea0c8e8e3e7e00c66f996a6",
+      "oracle_successes": {
+        "rkv_50_fixed": 3,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 14
+      },
+      "first_attempt_successes": {
+        "rkv_50_fixed": 3,
+        "rkv_25_fixed": 0,
+        "agentkv_90_fixed": 13
+      },
+      "attempts": {
+        "rkv_50_fixed": 71,
+        "rkv_25_fixed": 70,
+        "agentkv_90_fixed": 82
+      },
+      "attempt_statuses": {
+        "rkv_50_fixed": {
+          "completed": 7,
+          "error": 17,
+          "interrupted": 1,
+          "timeout": 46
+        },
+        "rkv_25_fixed": {
+          "completed": 6,
+          "error": 22,
+          "timeout": 42
+        },
+        "agentkv_90_fixed": {
+          "completed": 41,
+          "context_limit": 3,
+          "error": 2,
+          "timeout": 36
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "d3-seed17": {
+      "order": 7,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-d3-seed17.json",
+      "conditions": [
+        "rkv_50_dynamic",
+        "rkv_25_dynamic",
+        "agentkv_90_dynamic"
+      ],
+      "seed": 17,
+      "cells": 150,
+      "config_digest": "dcc21f73322054639cd98d7b6fee841ceadc8791b491e2c4a00c5bdf58c39882",
+      "host": "rented L4 host (see rented_host)",
+      "status": "completed",
+      "run_id": "07ac794c-27de-46c8-9635-3e4fc2e911a9",
+      "started_at": "2026-12-09T14:57:06Z",
+      "execution_ended_at": "2026-12-09T19:47:08Z",
+      "completed_at": "2026-12-09T19:50:15Z",
+      "machine_hours": 4.83,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "ecf7a5721387b79eb2870cf39d2040fe0eeb34f04f040ebfe8c3576e9c4ad453",
+      "oracle_successes": {
+        "rkv_50_dynamic": 4,
+        "rkv_25_dynamic": 0,
+        "agentkv_90_dynamic": 16
+      },
+      "first_attempt_successes": {
+        "rkv_50_dynamic": 2,
+        "rkv_25_dynamic": 0,
+        "agentkv_90_dynamic": 14
+      },
+      "attempts": {
+        "rkv_50_dynamic": 72,
+        "rkv_25_dynamic": 61,
+        "agentkv_90_dynamic": 88
+      },
+      "attempt_statuses": {
+        "rkv_50_dynamic": {
+          "completed": 10,
+          "error": 17,
+          "timeout": 45
+        },
+        "rkv_25_dynamic": {
+          "error": 12,
+          "timeout": 49
+        },
+        "agentkv_90_dynamic": {
+          "completed": 54,
+          "context_limit": 2,
+          "timeout": 32
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "d3-seed29": {
+      "order": 8,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-d3-seed29.json",
+      "conditions": [
+        "rkv_50_dynamic",
+        "rkv_25_dynamic",
+        "agentkv_90_dynamic"
+      ],
+      "seed": 29,
+      "cells": 150,
+      "config_digest": "3bd3063703a1232795226ee18eb13628c8f5e0a6e92a84ca21362378295cb88f",
+      "host": "rented L4 host (see rented_host)",
+      "status": "completed",
+      "run_id": "399a6d7e-b7dc-4c07-9820-ca2320bc1560",
+      "started_at": "2026-12-09T19:50:15Z",
+      "execution_ended_at": "2026-12-10T00:38:32Z",
+      "completed_at": "2026-12-10T00:40:55Z",
+      "machine_hours": 4.8,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "38858bba5151a116e688cfec370cd352cb878fbd5711bc703f891126c5064149",
+      "oracle_successes": {
+        "rkv_50_dynamic": 0,
+        "rkv_25_dynamic": 0,
+        "agentkv_90_dynamic": 13
+      },
+      "first_attempt_successes": {
+        "rkv_50_dynamic": 0,
+        "rkv_25_dynamic": 0,
+        "agentkv_90_dynamic": 10
+      },
+      "attempts": {
+        "rkv_50_dynamic": 67,
+        "rkv_25_dynamic": 65,
+        "agentkv_90_dynamic": 83
+      },
+      "attempt_statuses": {
+        "rkv_50_dynamic": {
+          "completed": 1,
+          "error": 20,
+          "timeout": 46
+        },
+        "rkv_25_dynamic": {
+          "completed": 3,
+          "error": 16,
+          "timeout": 46
+        },
+        "agentkv_90_dynamic": {
+          "completed": 44,
+          "context_limit": 3,
+          "error": 2,
+          "timeout": 34
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    },
+    "d3-seed31": {
+      "order": 9,
+      "configuration": "configs/qwen9b/l4/test50-recovery-mirror-v1-d3-seed31.json",
+      "conditions": [
+        "rkv_50_dynamic",
+        "rkv_25_dynamic",
+        "agentkv_90_dynamic"
+      ],
+      "seed": 31,
+      "cells": 150,
+      "config_digest": "3d7a9c76cb0448de59bed6e3b9dee3a5d7445acd21b0a6146e746ce937f3fd58",
+      "host": "rented L4 host (see rented_host)",
+      "status": "completed",
+      "run_id": "a589394a-5535-49b3-9e8c-c290f07a6cd1",
+      "started_at": "2026-12-10T00:40:55Z",
+      "execution_ended_at": "2026-12-10T05:27:57Z",
+      "completed_at": "2026-12-10T05:30:43Z",
+      "machine_hours": 4.78,
+      "launches": 1,
+      "interruptions": [],
+      "execution_digest": "022e2ca2faceccf809163cf63a186ee5d32ab2375587908c46535d3bae9c8a70",
+      "oracle_successes": {
+        "rkv_50_dynamic": 1,
+        "rkv_25_dynamic": 0,
+        "agentkv_90_dynamic": 18
+      },
+      "first_attempt_successes": {
+        "rkv_50_dynamic": 1,
+        "rkv_25_dynamic": 0,
+        "agentkv_90_dynamic": 13
+      },
+      "attempts": {
+        "rkv_50_dynamic": 72,
+        "rkv_25_dynamic": 62,
+        "agentkv_90_dynamic": 84
+      },
+      "attempt_statuses": {
+        "rkv_50_dynamic": {
+          "completed": 6,
+          "error": 19,
+          "timeout": 47
+        },
+        "rkv_25_dynamic": {
+          "error": 16,
+          "timeout": 46
+        },
+        "agentkv_90_dynamic": {
+          "completed": 50,
+          "context_limit": 5,
+          "timeout": 29
+        }
+      },
+      "peak_total_vram_bytes": 21527265280
+    }
+  },
+  "notes": "Units run serially in the order never, fixed, dynamic. The frozen configurations were committed after the first unit started; the files are the ones the machine runs, checked by digest. The three no-rebuild units are complete: AgentKV at 90% retention solved 16, 11 and 18 of 50 tasks at seeds 17, 29 and 31 (15, 8 and 13 on the first attempt); R-KV at 50% and at 25% retention solved none at any seed. The three fixed-rebuild units (one rebuild after 4 tool calls) are complete: AgentKV at 90% solved 13, 13 and 14 of 50 at seeds 17, 29 and 31 (10, 11 and 13 on the first attempt), R-KV at 50% solved 1, 0 and 3, and R-KV at 25% none. A rebuild happened in 82 of 86, 46 of 66 and 48 of 70 attempts at seed 17, in 76 of 82, 46 of 62 and 41 of 67 at seed 29 and in 78 of 82, 49 of 71 and 48 of 70 at seed 31 (AgentKV 90, R-KV 50, R-KV 25). The three dynamic-rebuild units (on the rented host) are complete: AgentKV at 90% solved 16, 13 and 18 of 50 at seeds 17, 29 and 31 (14, 10 and 13 on the first attempt), R-KV at 50% solved 4, 0 and 1 (2, 0 and 1 on the first attempt) and R-KV at 25% none; a rebuild happened in 74 of 88, 27 of 72 and 23 of 61 attempts at seed 17, in 75 of 83, 18 of 67 and 21 of 65 at seed 29 and in 77 of 84, 24 of 72 and 25 of 62 at seed 31. Each ran in one launch with no interruption and no watchdog action. No comparison between policies is made here: the counts are per seed, and the dynamic arm ran on a different host. Reported per seed and not pooled here. Failed attempts are budget timeouts (some with the budget expiring during the rebuild), four consecutive protocol failures by the agent, or the context limit; none is an out-of-memory failure. The machine is a spot machine: a reclaim interrupts the cell in flight, which the pipeline records as an interrupted attempt with its budget spent and no replacement, so that cell counts as a failure. In the first fixed-rebuild unit one cell stopped making progress right after a completed rebuild and the worker sat for 5.5 hours until it was interrupted by hand; the cause is not diagnosed, the cell is recorded the same way as a reclaimed one, and a watchdog on the machine now ends a worker that writes nothing for 20 minutes so the queue can resume the unit. Interrupted cells are listed on their unit. machine_hours is execution time including model loading and excludes scoring; for the first fixed-rebuild unit it includes the 5.5 idle hours. After the reclaim during the second fixed-rebuild unit the machine came back on a kernel that an automatic update had installed (6.8.0-1077-gcp) and that has no NVIDIA module: the queue ended every staged unit with status 9 before any attempt started, so nothing ran and no budget was charged. The machine was returned to the kernel and driver it was qualified on (6.8.0-1070-gcp, 580.178.04), those packages were held, the queue was made to wait for the GPU, and the units were queued again; the unit resumed its own run. From 06:57Z on December 8, during the second no-rebuild unit, the nvidia-smi utility package was 580.196.07 while the kernel module and the libraries stayed 580.178.04. On December 9 the machine's zone had no spot L4 capacity from 08:31Z to 14:48Z, after a reclaim during the third fixed-rebuild unit. The dynamic arm (units 7 to 9) was moved, before any of its attempts existed, to a rented L4 host: the same GPU model, source commit, frozen configurations and cap on a different machine, CPU, driver and provider, qualified with the same script before its first unit. Each unit states its host, and a comparison of the dynamic arm with the other arms is across hosts. Three full-cache control units followed unit 6 on the Google machine and have their own record; that machine has finished its work."
+}

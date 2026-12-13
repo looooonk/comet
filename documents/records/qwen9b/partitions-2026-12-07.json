@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "record": "partitions",
+  "snapshot_at": "2026-12-07T18:09:33-05:00",
+  "snapshot_note": "Two different partitions that are easy to confuse, recorded side by side: (A) how the L4 fleet's 36 conditions are partitioned across the four team members, and (B) the provenance of the task-split partition (test50 vs the train cap-search set). Both were verified from primary sources on 2026-12-06/07 as noted per section.",
+  "l4_fleet_partition": {
+    "campaign": "l4-rerun-20261206",
+    "device": "NVIDIA L4",
+    "grid": "Coarse retention grid {90, 75, 50, 25} x methods {StreamingLLM, R-KV, AgentKV} x recovery arms {never, fixed, dynamic} = 36 conditions; 50 tasks (test50) x 3 seeds {17, 29, 31} = 150 cells per condition, 5400 cells total.",
+    "unit": "One unit = 3 conditions (one method-retention group) x 1 recovery arm x 1 seed = 150 cells. Units are never split across VMs. Each member runs their 9 units serially in the order never, then fixed, then dynamic.",
+    "configs": "configs/qwen9b/l4/prepared/test50-recovery-mirror-v1-{n,m,d}{1..4}-seed{17,29,31}.json, commit cf38a57 on branch chad",
+    "groups": {
+      "g1": {
+        "owner": "Shangchen Cai (sc5386)",
+        "conditions_per_arm": [
+          "streamingllm_90",
+          "streamingllm_75",
+          "streamingllm_50"
+        ],
+        "units": 9,
+        "cells": 1350
+      },
+      "g2": {
+        "owner": "Yenna Hwang (th3213)",
+        "conditions_per_arm": [
+          "streamingllm_25",
+          "rkv_90",
+          "rkv_75"
+        ],
+        "units": 9,
+        "cells": 1350
+      },
+      "g3": {
+        "owner": "Henry He (sh4421)",
+        "conditions_per_arm": [
+          "rkv_50",
+          "rkv_25",
+          "agentkv_90"
+        ],
+        "units": 9,
+        "cells": 1350
+      },
+      "g4": {
+        "owner": "Yihan Bai (yb2643)",
+        "conditions_per_arm": [
+          "agentkv_75",
+          "agentkv_50",
+          "agentkv_25"
+        ],
+        "units": 9,
+        "cells": 1350
+      }
+    },
+    "notes": "Each group carries its own matched never controls, so the L4 table is self-consistent. The L4 coarse grid is never pooled with the A6000 fine-grained mirror grid (retentions {90,80,70,60,50,40,30,25} on Insomnia); the two are cross-checked qualitatively only. Fleet form is one VM per member because GPUS_ALL_REGIONS is capped at 1 GPU per project on the education billing accounts."
+  },
+  "task_split_partition": {
+    "source": "Same AppWorld benchmark; the official partition is by task family. Verified 2026-12-07 by direct comparison of the task_ids lists in the two configs below (computed, not assumed).",
+    "test50": {
+      "config": "configs/qwen9b/blackwell/test50-v1.json",
+      "split": "test_normal",
+      "tasks": 50,
+      "families": 50,
+      "note": "One task per family; this is the frozen test grid every campaign above runs."
+    },
+    "train_cap_search": {
+      "config": "configs/qwen9b/a6000/cap-search/base.json (branch henry/autoresearch-memory-cap, tip 08650b2)",
+      "split": "train",
+      "tasks": 87,
+      "families": 29,
+      "variants_per_family": 3,
+      "note": "The train split has 30 families / 90 tasks; the cap-search base excludes the one environment-warmup family, leaving 29 x 3 = 87. Exploratory policy search set only (select on train, confirm on dev); no test-split run is authorized from it and nothing from it feeds the frozen 57-condition mirror design."
+    },
+    "overlap": {
+      "task_overlap": 0,
+      "family_overlap": 0
+    }
+  }
+}

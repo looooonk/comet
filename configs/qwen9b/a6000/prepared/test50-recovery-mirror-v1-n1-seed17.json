@@ -1,0 +1,35 @@
+{
+  "extends": "../../blackwell/test50-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-mirror-a6000-v1-n1-seed17",
+  "engine": {
+    "device_name": "NVIDIA RTX A6000"
+  },
+  "frozen": null,
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "streamingllm_80_never",
+      "method": "streamingllm",
+      "retention": 0.8,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "streamingllm_50_never",
+      "method": "streamingllm",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "streamingllm_25_never",
+      "method": "streamingllm",
+      "retention": 0.25,
+      "recovery": "never",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "test50 A6000 never controls on the RTX A6000 cohort, group n1 (streamingllm_80_never, streamingllm_50_never, streamingllm_25_never), seed 17: condition definitions copied verbatim from the canonical test50-v1 grid (frozen there and in the 2026-12-06 grid-completion commit 4ab7c88), regrouped so the nine control conditions run first, as same-device controls for the recovery mirror and to measure the A6000-vs-Blackwell device gap against the canonical seed-17 records. The same fixed fifty test_normal task IDs of test50-v1, 120 seconds shared by at most two sequential attempts. Do not pool with the Blackwell test50 cohorts or with any dev-split study. Prepared 2026-12-06; to be frozen against the A6000 pilot evidence (job 14273825) before execution."
+}

@@ -1,0 +1,35 @@
+{
+  "extends": "../../blackwell/test50-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-mirror-a6000-v1-m4-seed17",
+  "engine": {
+    "device_name": "NVIDIA RTX A6000"
+  },
+  "frozen": null,
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "rkv_80_fixed",
+      "method": "rkv",
+      "retention": 0.8,
+      "recovery": "fixed",
+      "max_attempts": 2
+    },
+    {
+      "id": "rkv_70_fixed",
+      "method": "rkv",
+      "retention": 0.7,
+      "recovery": "fixed",
+      "max_attempts": 2
+    },
+    {
+      "id": "rkv_60_fixed",
+      "method": "rkv",
+      "retention": 0.6,
+      "recovery": "fixed",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "test50 recovery mirror on the RTX A6000 cohort, group m4 (rkv_80_fixed, rkv_70_fixed, rkv_60_fixed), seed 17: the fixed-recovery (4 tool calls) mirror of the canonical test50-v1 never conditions, pairing against the canonical 26-condition grid (Yenna cohort) and completing the recovery side of the grid. Wave 1 (test50-recovery-v1) already covers agentkv_50_fixed and agentkv_80_fixed plus the agentkv_50 fixed-at-2 ablation; this configuration adds the remaining fixed counterparts listed here. The same fixed fifty test_normal task IDs of test50-v1, 120 seconds shared by at most two sequential attempts. These tasks were previously inspected by the compression studies, so this is a new, separately declared cohort on previously examined tasks; do not pool with the Blackwell test50 cohorts or with any dev-split study. Prepared 2026-12-06; to be frozen against the A6000 pilot evidence (job 14273825) before execution."
+}
