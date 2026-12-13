@@ -1,0 +1,538 @@
+{
+  "schema_version": 1,
+  "record": "insomnia-mirror-partial-results",
+  "campaign": "test50-recovery-mirror-20261206",
+  "device": "NVIDIA A6000 (Insomnia, Columbia CUIT HPC)",
+  "snapshot_at": "2026-12-13T09:53:00-05:00",
+  "status": "PARTIAL",
+  "snapshot_note": "Partial snapshot of the Insomnia A6000 mirror campaign (8,550 cells: never-9 controls 1,350; fixed-24 3,600; dynamic-24 3,600; Qwen/Qwen3.5-9B, AppWorld test50, seeds 17/29/31), taken while the campaign is still running. EXECUTION is nearly complete: counting the top-level completed flag of every cell.json on the cluster (full JSON parse, cross-checked against the heartbeat grep method on sampled units; the two methods agree exactly) gives never 1350/1350, fixed 3600/3600, dynamic 3401/3600, total 8351/8550. The earlier heartbeat total of 6695/8550 (Dec 12 04:33 ET) was correct for its time; execution advanced by 1,656 cells during Dec 12 while the desktop channel was down (verified by cell.json modification times on Dec 12 and by sacct job endings that day). SCORING lags far behind execution: the repo evaluator writes scores.json incrementally during each unit's scoring stage, most units' 2-hour slices end (TIMEOUT) mid-scoring, and only 9 of 63 unit-seeds have a completed scores.json. At snapshot time 1,417 of 8,351 executed cells have an oracle score (never 283, fixed 516, dynamic 618), with 22 oracle passes among them (never 0, fixed 5, dynamic 17). The per-condition tables below therefore report, for every condition x seed, the number of SCORED cells as the denominator alongside oracle passes; entries with scored_cells below 50 are fragments of an unfinished scoring pass and must not be read as out-of-50 results. Only the entries listed under fully_scored_condition_seeds (scored_cells = 50) are complete condition-seed results.",
+  "environment": {
+    "platform": "Insomnia (Columbia CUIT HPC), Slurm account edu, 1x A6000 per unit, 2h wall slices",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)",
+    "oracle_rule": "a cell passes if any attempt's evaluation has failures == []; taken from the repo evaluator's per-cell oracle_success field in each unit's scores.json",
+    "config_branch": "campaign/no-freeze-gate",
+    "workdir": "/insomnia001/depts/edu/users/sc5386/comet-work/test50-recovery-mirror-20261206/"
+  },
+  "execution": {
+    "count_method": "full JSON parse of every results/<unit>/cells/*/cell.json, top-level completed == true; cross-checked against grep 'completed.: true' counts on sampled units (identical)",
+    "sets": {
+      "never": {
+        "executed_cells": 1350,
+        "total_cells": 1350
+      },
+      "fixed": {
+        "executed_cells": 3600,
+        "total_cells": 3600
+      },
+      "dynamic": {
+        "executed_cells": 3401,
+        "total_cells": 3600
+      }
+    },
+    "total_executed_cells": 8351,
+    "total_cells": 8550
+  },
+  "scoring": {
+    "source": "per-unit scores.json written by the repo evaluator (src/comet/evaluation.py) during each unit's scoring stage",
+    "sets": {
+      "never": {
+        "scored_cells": 283,
+        "oracle_passes": 0
+      },
+      "fixed": {
+        "scored_cells": 516,
+        "oracle_passes": 5
+      },
+      "dynamic": {
+        "scored_cells": 618,
+        "oracle_passes": 17
+      }
+    },
+    "total_scored_cells": 1417,
+    "total_oracle_passes": 22,
+    "units_with_completed_scores": [
+      "n1-seed29",
+      "m1-seed31",
+      "m8-seed17",
+      "m8-seed29",
+      "m8-seed31",
+      "d3-seed31",
+      "d8-seed17",
+      "d8-seed29",
+      "d8-seed31"
+    ],
+    "units_without_scores_json": [
+      "n3-seed17",
+      "n3-seed29",
+      "m2-seed31",
+      "m6-seed29",
+      "m9-seed17",
+      "d1-seed17",
+      "d1-seed31",
+      "d4-seed17",
+      "d4-seed29",
+      "d4-seed31",
+      "d5-seed17",
+      "d5-seed29",
+      "d5-seed31",
+      "d6-seed17",
+      "d6-seed29",
+      "d6-seed31",
+      "d7-seed31",
+      "d9-seed29"
+    ]
+  },
+  "fully_scored_condition_seeds": {
+    "never": [
+      {
+        "condition": "streamingllm_25_never",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_50_never",
+        "seed": 17,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_50_never",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_80_never",
+        "seed": 17,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_80_never",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      }
+    ],
+    "fixed": [
+      {
+        "condition": "agentkv_25_fixed",
+        "seed": 17,
+        "oracle_passes": 1,
+        "scored_cells": 50
+      },
+      {
+        "condition": "agentkv_25_fixed",
+        "seed": 29,
+        "oracle_passes": 1,
+        "scored_cells": 50
+      },
+      {
+        "condition": "agentkv_25_fixed",
+        "seed": 31,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_30_fixed",
+        "seed": 17,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_30_fixed",
+        "seed": 31,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_70_fixed",
+        "seed": 31,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_80_fixed",
+        "seed": 31,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_90_fixed",
+        "seed": 31,
+        "oracle_passes": 3,
+        "scored_cells": 50
+      }
+    ],
+    "dynamic": [
+      {
+        "condition": "agentkv_25_dynamic",
+        "seed": 17,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "agentkv_25_dynamic",
+        "seed": 29,
+        "oracle_passes": 1,
+        "scored_cells": 50
+      },
+      {
+        "condition": "agentkv_25_dynamic",
+        "seed": 31,
+        "oracle_passes": 1,
+        "scored_cells": 50
+      },
+      {
+        "condition": "rkv_90_dynamic",
+        "seed": 31,
+        "oracle_passes": 15,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_25_dynamic",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_25_dynamic",
+        "seed": 31,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_30_dynamic",
+        "seed": 17,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_30_dynamic",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_30_dynamic",
+        "seed": 31,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_50_dynamic",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      },
+      {
+        "condition": "streamingllm_60_dynamic",
+        "seed": 29,
+        "oracle_passes": 0,
+        "scored_cells": 50
+      }
+    ]
+  },
+  "oracle_tables_scored_cells_denominator": {
+    "never": {
+      "agentkv_80_never": {
+        "31": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        }
+      },
+      "rkv_80_never": {
+        "17": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_25_never": {
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_50_never": {
+        "17": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_80_never": {
+        "17": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 23,
+          "oracle_passes": 0
+        }
+      }
+    },
+    "fixed": {
+      "agentkv_25_fixed": {
+        "17": {
+          "scored_cells": 50,
+          "oracle_passes": 1
+        },
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 1
+        },
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "agentkv_60_fixed": {
+        "17": {
+          "scored_cells": 4,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 4,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        }
+      },
+      "agentkv_80_fixed": {
+        "29": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        }
+      },
+      "rkv_25_fixed": {
+        "17": {
+          "scored_cells": 2,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 5,
+          "oracle_passes": 0
+        }
+      },
+      "rkv_50_fixed": {
+        "17": {
+          "scored_cells": 8,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        }
+      },
+      "rkv_80_fixed": {
+        "17": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_25_fixed": {
+        "31": {
+          "scored_cells": 13,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_30_fixed": {
+        "17": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 38,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_60_fixed": {
+        "17": {
+          "scored_cells": 9,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 12,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_70_fixed": {
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_80_fixed": {
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_90_fixed": {
+        "17": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 4,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 3
+        }
+      }
+    },
+    "dynamic": {
+      "agentkv_25_dynamic": {
+        "17": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 1
+        },
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 1
+        }
+      },
+      "agentkv_60_dynamic": {
+        "17": {
+          "scored_cells": 4,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        }
+      },
+      "agentkv_80_dynamic": {
+        "17": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 3,
+          "oracle_passes": 0
+        }
+      },
+      "rkv_90_dynamic": {
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 15
+        }
+      },
+      "streamingllm_25_dynamic": {
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_30_dynamic": {
+        "17": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_40_dynamic": {
+        "29": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_50_dynamic": {
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_60_dynamic": {
+        "17": {
+          "scored_cells": 9,
+          "oracle_passes": 0
+        },
+        "29": {
+          "scored_cells": 50,
+          "oracle_passes": 0
+        },
+        "31": {
+          "scored_cells": 44,
+          "oracle_passes": 0
+        }
+      },
+      "streamingllm_90_dynamic": {
+        "29": {
+          "scored_cells": 1,
+          "oracle_passes": 0
+        }
+      }
+    }
+  },
+  "queue_state_at_snapshot": {
+    "running": 0,
+    "pending": 55,
+    "pending_reason": "Priority (all 55)",
+    "monitor": "test50_mirror_monitor.sh alive on login node 2402-login-002, PID 2401452, running since 2026-12-06; resubmits unfinished units (monitor.log last event 2026-12-12T16:05 ET)",
+    "sacct_since_2026-12-12T04:30_ET": {
+      "COMPLETED": 3,
+      "FAILED": 41,
+      "TIMEOUT": 11,
+      "PENDING": 55
+    }
+  },
+  "notes": "Headline readings from the fully scored condition-seeds only: StreamingLLM under never scores 0 at retentions 80/50/25 in every fully scored seed, consistent with the floor seen on L4. AgentKV retention 25 is at the floor under both recoveries (fixed 1/1/0 across seeds 17/29/31; dynamic 0/1/1). The one strong fully scored cell is R-KV retention 90 under dynamic at seed 31: 15/50, which stands out against every other scored fragment so far but is a single seed and must not be generalized until seeds 17 and 29 are scored. StreamingLLM retention 90 under fixed at seed 31 scored 3/50. Everything else in the tables is unscored or fragmentary: 6,934 executed cells still have no oracle score, including all of R-KV and AgentKV at retentions 90/80/70/60/50/40/30 under fixed (except fragments) and most of dynamic. The campaign's remaining work is therefore mostly scoring, not execution: 199 dynamic cells still need to execute, and the monitor's resubmission cycle is what carries units through their scoring stage. This A6000 set is self-consistent and is never pooled with the L4 sets; cross-device comparison stays qualitative."
+}
