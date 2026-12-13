@@ -84,6 +84,11 @@ uncertainty and runtime failures limit claims of a general ranking.
   the declared analysis of mixing full-cache and rebuilt attempts across
   retries, with a hotter full-cache control. Exploratory and not reviewed by
   the team.
+- [RTX A6000 published schedule on 57 tasks](qwen9b/a6000-dev57-published-schedule.md):
+  the declared analysis of AgentKV with the paper's eviction trigger and a
+  4,096-entry budget, and of the same budget held at every turn, with the
+  entries each arm held and the qualification and smoke run of its source.
+  Exploratory and not reviewed by the team.
 - [RTX A6000 rebuild or retry on 57 tasks](qwen9b/a6000-dev38-retry-arms.md):
   the declared analysis of one rebuilt attempt against twice as many
   never-rebuild attempts at equal occupied KV, with the 38 confirmation

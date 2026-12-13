@@ -313,5 +313,9 @@ and a rebuild on arm B, which adds 171.
 
 ## Status
 
-Declared on December 4, 2026, before submission. Not qualified on a GPU and
-not run.
+Run on December 4 and 5, 2026 from source `728a8e3`, after setup,
+qualification and the smoke run passed their gates. The declared analysis is
+reported in
+[a6000-dev57-published-schedule.md](a6000-dev57-published-schedule.md). The
+text above is the declaration as committed before submission and was not
+changed afterward. Team review is still open.
