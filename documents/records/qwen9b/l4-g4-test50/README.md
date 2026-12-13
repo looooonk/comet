@@ -46,3 +46,8 @@ The paired intervals resample 50 task IDs with replacement, keeping all three se
 | [Artifact inventory](artifacts.csv) | Nine run IDs, execution and configuration digests, and SHA-256 hashes of the frozen inputs, score files, analyses and raw run archives |
 
 The execution revision was `078b65ac1780a46b2446e072a56f30d5888ece09`. The [G4 launcher](../../../../infra/gcp/run_agentkv_g4.sh) selects the nine [prepared configurations](../../../../configs/qwen9b/l4/prepared/). Memory and compute columns in the condition summaries are the recorded analyzer estimates or measurements over available observations. The archived analyses include per-metric coverage.
+
+## Follow-up analysis
+
+The [failure breakdown and timing diagnostic](failures/README.md) trace the first
+failed tool call, compare trigger coverage and show how much time recovery used.
