@@ -6,8 +6,10 @@ retains the dated evidence and canonical artifacts that ledger entries cite.
 
 The completed Qwen3.5-9B studies use AppWorld, paired tasks and offline scoring.
 The Blackwell compression grid has 50 held-out task families per condition;
-the separate recovery matrix has 19 dev families and one seed. Earlier L4 and
-Blackwell pilots have smaller samples. Keep hardware cohorts and train/dev/test
+the separate recovery matrix has 19 dev families, one seed in the first study
+and three with its replicate. Later dev studies ran on an RTX A6000 cohort and
+an A100 80GB cohort, and a test-split recovery mirror ran on L4 machines.
+Earlier L4 and Blackwell pilots have smaller samples. Keep hardware cohorts and train/dev/test
 stages separate. Oracle success assumes perfect selection among attempts;
 uncertainty and runtime failures limit claims of a general ranking.
 
@@ -98,6 +100,16 @@ uncertainty and runtime failures limit claims of a general ranking.
   the kept policy against the baseline at 1,024 entries on the 57 dev tasks,
   one seed: 4 against 2 solved, unresolved. The run at 2,048 entries has no
   data. [Declared design](qwen9b/a100-cap-confirmation-design.md).
+- [L4 test50 recovery mirror, fleet group 3](qwen9b/l4-fleet-g3-status-2026-12-08.json):
+  R-KV at 50% and 25% and AgentKV at 90% retention under never, fixed and
+  dynamic rebuild on the 50 test tasks at three seeds, nine units and 1,350
+  cells, all scored. Counts are per seed. The dynamic arm ran on a rented L4
+  host; the record states the host of every unit and the measured difference.
+  The [partition record](qwen9b/partitions-2026-12-07.json) gives the fleet split.
+- [L4 full-cache control](qwen9b/l4-fleet-full-control-status-2026-12-08.json):
+  the two-attempt full-cache control of that mirror at the same three seeds,
+  150 cells, all scored. Authorized by one contributor and not reviewed by
+  the team.
 
 ## Declared designs
 
@@ -158,8 +170,9 @@ documented separately and do not enter the completed-study comparisons.
 ## Validation and artifacts
 
 - [Validation evidence](qwen9b/validation/): live state, memory, AppWorld and
-  interruption checks, including the failed Blackwell 21 GiB qualification and
-  the RTX A6000 qualification at 24 GiB.
+  interruption checks, including the failed Blackwell 21 GiB qualification,
+  the RTX A6000 and A100 80GB qualifications at 24 GiB and that of the rented
+  RTX A6000 host.
 - [Cloud ledger](qwen9b/cloud-ledger.json): the existing spending ceiling and
   unreconciled allowances. These are planning amounts, not billed charges.
 
