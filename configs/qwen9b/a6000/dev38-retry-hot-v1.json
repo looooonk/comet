@@ -1,0 +1,23 @@
+{
+  "extends": "dev38-recovery-v1.json",
+  "experiment_id": "qwen9b-dev38-retry-hot-a6000-v1",
+  "seeds": [
+    59,
+    61,
+    67,
+    71
+  ],
+  "sampling": {
+    "temperature": 1.0
+  },
+  "conditions": [
+    {
+      "id": "full_hot_once",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 1
+    }
+  ],
+  "notes": "Temperature control of the retry-mix study on the RTX A6000 cohort, authorized by one contributor and declared before any execution: single full-cache attempts at sampling temperature 1.0 instead of 0.7, top_p unchanged, on the 38 dev tasks of the confirmation at four seeds no other study of the cohort uses. 152 fresh-start cells, each attempt with its own 120-second budget. A changed sampling setting: never pooled with the cohort's arms as the same condition. Outside the main experiment matrix; compared only within this cohort. See documents/records/qwen9b/a6000-retry-mix-design.md."
+}

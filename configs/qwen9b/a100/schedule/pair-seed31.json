@@ -1,0 +1,8 @@
+{
+  "extends": "pair-seed17.json",
+  "experiment_id": "qwen9b-dev57-schedule-a100-pair-seed31",
+  "seeds": [
+    31
+  ],
+  "notes": "qwen9b-dev57-schedule-a100-pair-seed17 at seed 31; every other setting, task and condition is inherited unchanged. See documents/records/qwen9b/a100-schedule-design.md."
+}

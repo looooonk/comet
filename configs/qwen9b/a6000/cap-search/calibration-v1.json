@@ -1,0 +1,41 @@
+{
+  "extends": "base.json",
+  "experiment_id": "qwen9b-train-cap-calibration-a6000-v1",
+  "conditions": [
+    {
+      "id": "full_best_of_n",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_b4096_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 4096
+    },
+    {
+      "id": "agentkv_b2048_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 2048
+    },
+    {
+      "id": "agentkv_b1024_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 1024
+    }
+  ],
+  "notes": "Calibration of the memory-cap policy search before any optimization: full cache and the baseline policy, AgentKV with an entry budget held every turn and no rebuild, at 4,096, 2,048 and 1,024 entries on the benchmark's 87 train tasks at seed 17. It fixes the budget the search runs at. 348 cells. See documents/records/qwen9b/a6000-cap-search-design.md."
+}

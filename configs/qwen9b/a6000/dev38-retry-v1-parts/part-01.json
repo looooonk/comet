@@ -1,0 +1,13 @@
+{
+  "extends": "../dev38-retry-v1.json",
+  "conditions": [
+    {
+      "id": "agentkv_50_dynamic_once",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "dynamic",
+      "max_attempts": 1
+    }
+  ],
+  "notes": "Condition group 1 of 2 of qwen9b-dev38-retry-curve-a6000-v1 for one-GPU workers; every other setting, task and seed is inherited unchanged. Analyze the groups together."
+}

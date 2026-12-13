@@ -1,0 +1,25 @@
+{
+  "extends": "../schedule/pair-seed17.json",
+  "experiment_id": "qwen9b-dev57-cap-confirmation-a100-b2048-seed17",
+  "conditions": [
+    {
+      "id": "agentkv_b2048_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 2048
+    },
+    {
+      "id": "agentkv_b2048_turn_symptom",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "symptom",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 2048
+    }
+  ],
+  "notes": "Dev confirmation of the policy kept by the memory-cap search on the A100 80GB cohort, at 2,048 entries: the baseline (AgentKV, the budget held every turn, no rebuild) and the kept policy (the same with a rebuild triggered by the protocol-failure markers) on the 57 dev tasks at seed 17, with the settings of the search benchmark. 114 cells. See documents/records/qwen9b/a100-cap-confirmation-design.md."
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "../a6000/resume-check-v1.json",
+  "experiment_id": "qwen9b-resume-check-a100-v1",
+  "engine": {
+    "device_name": "NVIDIA A100-SXM4-80GB"
+  },
+  "notes": "Process-interruption check for qualifying the A100 80GB at the 16K context and 24 GiB cap: the A6000 check with only the device name changed. Integration only."
+}
