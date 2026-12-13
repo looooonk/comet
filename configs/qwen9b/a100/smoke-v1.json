@@ -1,0 +1,8 @@
+{
+  "extends": "../a6000/smoke-v1.json",
+  "experiment_id": "qwen9b-a100-dev-smoke-v1",
+  "engine": {
+    "device_name": "NVIDIA A100-SXM4-80GB"
+  },
+  "notes": "One-task dev integration smoke for qualifying the A100 80GB at the 24 GiB study cap: the A6000 smoke's four cells with only the device name changed. Integration only; no outcome-dependent selection or tuning."
+}

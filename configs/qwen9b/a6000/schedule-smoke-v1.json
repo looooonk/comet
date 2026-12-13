@@ -1,0 +1,53 @@
+{
+  "extends": "dev19-schedule-v1.json",
+  "experiment_id": "qwen9b-schedule-smoke-a6000-v1",
+  "task_ids": [
+    "0d8a4ee_2",
+    "23cf851_2"
+  ],
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "agentkv_50_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_first_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "first_turn"
+    },
+    {
+      "id": "agentkv_50_turn_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn"
+    },
+    {
+      "id": "agentkv_50_first_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2,
+      "eviction_schedule": "first_turn"
+    },
+    {
+      "id": "rkv_50_turn_never",
+      "method": "rkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn"
+    }
+  ],
+  "notes": "Smoke for the eviction-schedule arms on their source pin: two dev tasks at seed 17 under the unchanged AgentKV 50 percent never arm and the four new arms. The unchanged arm is compared token by token with qwen9b-dev19-core-a6000-v1 and the first-turn arm with the rebuild-before-the-first-action arm of qwen9b-dev19-prefill-once-a6000-v1; outcomes are not used as results. 10 cells. See documents/records/qwen9b/a6000-schedule-design.md."
+}

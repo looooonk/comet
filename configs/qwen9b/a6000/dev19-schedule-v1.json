@@ -1,0 +1,39 @@
+{
+  "extends": "dev19-controls-v1.json",
+  "experiment_id": "qwen9b-dev19-schedule-a6000-v1",
+  "conditions": [
+    {
+      "id": "agentkv_50_first_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "first_turn"
+    },
+    {
+      "id": "agentkv_50_turn_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn"
+    },
+    {
+      "id": "agentkv_50_first_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2,
+      "eviction_schedule": "first_turn"
+    },
+    {
+      "id": "rkv_50_turn_never",
+      "method": "rkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn"
+    }
+  ],
+  "notes": "Exploratory eviction-schedule study on the RTX A6000 cohort, authorized by one contributor and declared before any execution: AgentKV at 50 percent with the first turn compacted once after it is read, with no rebuild and with the fixed rebuild, AgentKV with every appended turn compacted once after it is read, and R-KV under that same schedule. Selectors, retention target and decoding are unchanged; only when the selector runs during prefill changes. On the 19 tasks, seeds 17, 29 and 31, markers, measurement, budget, cap and settings of qwen9b-dev19-controls-a6000-v1. 228 fresh-start cells. Outside the main experiment matrix; compared only within this cohort. See documents/records/qwen9b/a6000-schedule-design.md."
+}

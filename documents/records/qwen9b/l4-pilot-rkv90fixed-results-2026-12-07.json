@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "record": "l4-pilot-rkv90fixed-results",
+  "campaign": "l4-rerun-20261206",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-07T18:09:33-05:00",
+  "snapshot_note": "Final pilot results, complete. All three seeds ran serially on the single pilot VM and were scored with the repo evaluator (comet.evaluation.evaluate_run); the run directories and scores.json files are mirrored locally. Scores below were recomputed from the mirrored scores.json cells (repo oracle_success field) on 2026-12-07 and match the evaluator output.",
+  "environment": {
+    "project": "comet-516921",
+    "vm": "comet-l4-pilot-1",
+    "zone": "us-central1-c",
+    "machine_type": "g2-standard-8",
+    "code_commit": "4ab7c88afbdfab1ca7e0989abbb1b8f39926ce80",
+    "note": "src/ at this commit is identical to the Insomnia campaign commit c5595721; only the recorded commit hash differs."
+  },
+  "qualification": {
+    "device": "NVIDIA L4",
+    "greedy_text": "7391",
+    "logit_cosine": 0.99902,
+    "top10_overlap": 0.8,
+    "top10_overlap_repo_gate": 0.7,
+    "note": "Repo-native two-phase qualification (scripts/qualify_hybrid.sh) passed on this VM before the pilot chain ran: in-process exit status 0, 23 pytest tests with 0 errors and 0 failures, process-resume exit status 0."
+  },
+  "condition": {
+    "id": "rkv_90_fixed",
+    "method": "rkv",
+    "retention": 0.9,
+    "recovery": "fixed",
+    "split": "test_normal (test50)",
+    "budget_seconds": 120,
+    "max_attempts": 2,
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "results_by_seed": {
+    "17": {
+      "oracle_successes": 14,
+      "first_attempt_successes": 14,
+      "cells": 50,
+      "status": "completed",
+      "run_id": "6b4d673c-c103-406f-b2ea-44d3b86d1219"
+    },
+    "29": {
+      "oracle_successes": 13,
+      "first_attempt_successes": 12,
+      "cells": 50,
+      "status": "completed",
+      "run_id": "4177b701-b316-4d31-9d7e-1408ace25cf5"
+    },
+    "31": {
+      "oracle_successes": 9,
+      "first_attempt_successes": 9,
+      "cells": 50,
+      "status": "completed",
+      "run_id": "f18fa485-b039-434a-b503-0612eb1c5786"
+    }
+  },
+  "notes": "Three-seed oracle spread 14/13/9 (mean 12/50) is the L4 noise range for this condition; the same condition family reads 12/50 (A6000, R-KV 80 never, seed 17) and 15/50 (Blackwell, seed 17) in the existing records, so the L4 line is in the healthy range. Dominant failure mode is time, not wrong answers or memory: seed 17 had 76 attempts of which 40 hit the shared 120 s wall-clock budget, 0 OOM, peak total VRAM 20.05 GiB against the 21 GiB L4 cap."
+}

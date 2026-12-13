@@ -1,0 +1,35 @@
+{
+  "extends": "../../blackwell/test50-v1.json",
+  "experiment_id": "qwen9b-test50-recovery-mirror-a6000-v1-d4-seed31",
+  "engine": {
+    "device_name": "NVIDIA RTX A6000"
+  },
+  "frozen": null,
+  "seeds": [
+    31
+  ],
+  "conditions": [
+    {
+      "id": "rkv_80_dynamic",
+      "method": "rkv",
+      "retention": 0.8,
+      "recovery": "dynamic",
+      "max_attempts": 2
+    },
+    {
+      "id": "rkv_70_dynamic",
+      "method": "rkv",
+      "retention": 0.7,
+      "recovery": "dynamic",
+      "max_attempts": 2
+    },
+    {
+      "id": "rkv_60_dynamic",
+      "method": "rkv",
+      "retention": 0.6,
+      "recovery": "dynamic",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "test50 recovery mirror (dynamic policy) on the RTX A6000 cohort, group d4 (rkv_80_dynamic, rkv_70_dynamic, rkv_60_dynamic), seed 31: the dynamic-recovery (context >= 6144 tokens and tool_calls >= 3) mirror of the canonical test50-v1 never conditions, pairing against the canonical 26-condition grid (Yenna cohort) and forming, with the fixed-at-4 mirror groups, the full 48-condition recovery grid. The same fixed fifty test_normal task IDs of test50-v1, 120 seconds shared by at most two sequential attempts. These tasks were previously inspected by the compression studies, so this is a new, separately declared cohort on previously examined tasks; do not pool with the Blackwell test50 cohorts or with any dev-split study. Prepared 2026-12-06; to be frozen against qualified A6000 pilot evidence before execution."
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "../../a6000/cap-search/base.json",
+  "experiment_id": "qwen9b-train-cap-search-a100-base",
+  "engine": {
+    "device_name": "NVIDIA A100-SXM4-80GB"
+  },
+  "conditions": [
+    {
+      "id": "agentkv_b1024_turn_never",
+      "method": "agentkv",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "turn",
+      "entry_budget": 1024
+    }
+  ],
+  "notes": "Benchmark and baseline of the memory-cap policy search on the A100 80GB cohort: the A6000 search benchmark (87 train tasks, seed 17, the same prompt, sampling, 120-second shared budget, two attempts and 24 GiB cap) with only the device name changed, and the baseline policy at the 1,024-entry budget the A6000 calibration chose. A search set, never a result. See documents/records/qwen9b/a100-cap-search-design.md."
+}

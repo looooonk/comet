@@ -1,0 +1,287 @@
+{
+ "artifact_id": "comet-check:gcp-a100:20261206T233030Z:a100-study-24g",
+ "status": "passed",
+ "executed": "2026-12-06",
+ "source_commit": "728a8e33751431cac860ed8776a218d0c0443ffd",
+ "engine": {
+  "allocator_headroom_bytes": 1073741824,
+  "attention_backend": "torch_sdpa",
+  "backend": "transformers_hybrid",
+  "cuda_graphs": false,
+  "cuda_runtime": "12.8",
+  "device_name": "NVIDIA A100-SXM4-80GB",
+  "device_total_bytes": 85093777408,
+  "dtype": "bfloat16",
+  "estimated_flops_exclusions": [
+   "recurrent_state_updates",
+   "eviction",
+   "elementwise",
+   "vision"
+  ],
+  "estimated_flops_method": "2P_text_per_token_plus_4LHD_per_full_attention_pair",
+  "memory": {
+   "estimated_peak_total_vram_upper_bytes": 24786173952,
+   "logical_cached_tokens": 16384,
+   "memory_sample_interval_seconds": 0.01,
+   "occupied_kv_bytes": 134217728,
+   "peak_kv_bytes": 536870912,
+   "peak_kv_cache_bytes": 536870912,
+   "peak_recurrent_state_bytes": 51904512,
+   "peak_torch_allocated_bytes": 20513937408,
+   "peak_torch_reserved_bytes": 24232591360,
+   "peak_total_vram_bytes": 24786173952,
+   "peak_total_vram_sampled_bytes": 24786173952,
+   "physical_cached_tokens": 4096,
+   "recurrent_state_bytes": 51904512,
+   "reserved_kv_bytes": 0,
+   "reserved_kv_pool_bytes": 0,
+   "retention_target_tokens": 4096,
+   "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+  },
+  "memory_accounting": "device_peak_10ms_and_forward_boundaries_v1",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_parameter_count": 9653104368,
+  "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "packages": {
+   "comet-agentkv-selectors": "0.1.0",
+   "flash-linear-attention": "0.4.1",
+   "torch": "2.9.1",
+   "transformers": "5.22.2"
+  },
+  "retention_state": "full_attention_kv_only; recurrent_and_conv_state_uncompressed",
+  "rkv_redundancy_backend": "query_row_tiles_256mib_v1",
+  "sampling_rng": "torch_cuda_default_generator_v1",
+  "selector_revision": "254c57bc84e4a7895159ba1062bd46c83626f511",
+  "text_parameter_count": 8953803264,
+  "tokenizer_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "warmup": {
+   "methods": [
+    "full",
+    "streamingllm",
+    "rkv",
+    "agentkv"
+   ],
+   "seconds": 61.18031652999997,
+   "tokens": 128
+  }
+ },
+ "context_tokens": 16384,
+ "peak_vram_cap_bytes": 25769803776,
+ "reference": {
+  "greedy_text": "7391",
+  "logit_cosine": 0.9993304014205933,
+  "prompt_tokens": 263,
+  "top10_overlap": 0.9
+ },
+ "cap_refusal": true,
+ "capacity_at_context_limit": [
+  {
+   "memory": {
+    "estimated_peak_total_vram_upper_bytes": 24798756864,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 536870912,
+    "peak_kv_bytes": 536870912,
+    "peak_kv_cache_bytes": 536870912,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 20511610880,
+    "peak_torch_reserved_bytes": 24247271424,
+    "peak_total_vram_bytes": 24798756864,
+    "peak_total_vram_sampled_bytes": 24798756864,
+    "physical_cached_tokens": 16384,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 16384,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "method": "full"
+  },
+  {
+   "memory": {
+    "estimated_peak_total_vram_upper_bytes": 22806462464,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 134217728,
+    "peak_kv_bytes": 137297920,
+    "peak_kv_cache_bytes": 137297920,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 19307591680,
+    "peak_torch_reserved_bytes": 22254977024,
+    "peak_total_vram_bytes": 22806462464,
+    "peak_total_vram_sampled_bytes": 22806462464,
+    "physical_cached_tokens": 4096,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 4096,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "method": "streamingllm",
+   "post_recovery_memory": {
+    "estimated_peak_total_vram_upper_bytes": 24798756864,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 134217728,
+    "peak_kv_bytes": 536870912,
+    "peak_kv_cache_bytes": 536870912,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 20513937408,
+    "peak_torch_reserved_bytes": 24247271424,
+    "peak_total_vram_bytes": 24798756864,
+    "peak_total_vram_sampled_bytes": 24798756864,
+    "physical_cached_tokens": 4096,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 4096,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "recovery_seconds": 11.343535608999957
+  },
+  {
+   "memory": {
+    "estimated_peak_total_vram_upper_bytes": 23607574528,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 134217728,
+    "peak_kv_bytes": 137297920,
+    "peak_kv_cache_bytes": 137297920,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 19329996288,
+    "peak_torch_reserved_bytes": 23053991936,
+    "peak_total_vram_bytes": 23607574528,
+    "peak_total_vram_sampled_bytes": 23607574528,
+    "physical_cached_tokens": 4096,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 4096,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "method": "rkv",
+   "post_recovery_memory": {
+    "estimated_peak_total_vram_upper_bytes": 24786173952,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 134217728,
+    "peak_kv_bytes": 536870912,
+    "peak_kv_cache_bytes": 536870912,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 20513937408,
+    "peak_torch_reserved_bytes": 24232591360,
+    "peak_total_vram_bytes": 24786173952,
+    "peak_total_vram_sampled_bytes": 24786173952,
+    "physical_cached_tokens": 4096,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 4096,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "recovery_seconds": 11.485572613000045
+  },
+  {
+   "memory": {
+    "estimated_peak_total_vram_upper_bytes": 22808559616,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 134217728,
+    "peak_kv_bytes": 137297920,
+    "peak_kv_cache_bytes": 137297920,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 19308599808,
+    "peak_torch_reserved_bytes": 22254977024,
+    "peak_total_vram_bytes": 22808559616,
+    "peak_total_vram_sampled_bytes": 22808559616,
+    "physical_cached_tokens": 4096,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 4096,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "method": "agentkv",
+   "post_recovery_memory": {
+    "estimated_peak_total_vram_upper_bytes": 24786173952,
+    "logical_cached_tokens": 16384,
+    "memory_sample_interval_seconds": 0.01,
+    "occupied_kv_bytes": 134217728,
+    "peak_kv_bytes": 536870912,
+    "peak_kv_cache_bytes": 536870912,
+    "peak_recurrent_state_bytes": 51904512,
+    "peak_torch_allocated_bytes": 20513937408,
+    "peak_torch_reserved_bytes": 24232591360,
+    "peak_total_vram_bytes": 24786173952,
+    "peak_total_vram_sampled_bytes": 24786173952,
+    "physical_cached_tokens": 4096,
+    "recurrent_state_bytes": 51904512,
+    "reserved_kv_bytes": 0,
+    "reserved_kv_pool_bytes": 0,
+    "retention_target_tokens": 4096,
+    "total_peak_kind": "device-wide samples every 10ms and at forward boundaries"
+   },
+   "recovery_seconds": 11.151223250000044
+  }
+ ],
+ "retention_grid_conditions": 24,
+ "live_checks": {
+  "in_process": {
+   "tests": 127,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 322.3
+  },
+  "process_interruption": {
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 390.3
+  },
+  "passed": 128,
+  "failed": 0
+ },
+ "dev_smoke": {
+  "cells": 4,
+  "conditions": {
+   "agentkv_25_never": {
+    "actual_attempts": 2,
+    "latency_seconds": 19.698491742999977
+   },
+   "full_best_of_n": {
+    "actual_attempts": 2,
+    "latency_seconds": 104.63344707399983
+   },
+   "rkv_25_never": {
+    "actual_attempts": 2,
+    "latency_seconds": 120.04096251600004
+   },
+   "streamingllm_25_never": {
+    "actual_attempts": 1,
+    "latency_seconds": 120.04715006800006
+   }
+  },
+  "scored_and_analyzed": true
+ },
+ "staged_config_digests": {
+  "smoke-v1.json": "fab64b95aa25c422b3ab938649b082c83492d4d647681e6285d623fee81ad7db",
+  "resume-check-v1.json": "fe896819c9692ba53a0f226ee8f8a9d07b1f5b9dc25869ab6f5d4ab05802c245"
+ },
+ "raw_sha256": {
+  "inprocess/gpu.json": "32f6c8c97cd6b356fbd4adebd2ffbe1c79a804bfa5b33ae9564267714e09f728",
+  "inprocess/pytest.xml": "24f2814c6ec5e961b652a1d352abd22addeab086f3a20b3b4296ab2956a9d3c6",
+  "process-resume/pytest.xml": "6b14ef0ccb81ae58d4f272d25a29a7f034667d44c3c361a8ae98713af496cc04",
+  "analysis.json": "2de3b22560349cd40f49ffa3fdc4322c8b294785eaa5511fc5030dd189bc41d6"
+ },
+ "evidence_archive_sha256": "5f1fa17abc2f0f018452451810851b67d6d4cb02e082566f876f75459a032636",
+ "execution": {
+  "platform": "Google Compute Engine a2-ultragpu-1g, spot, us-east4-c",
+  "model_runtime_and_runs_on_local_persistent_disk": true
+ },
+ "limitations": [
+  "One machine and one session; the dev smoke is integration evidence only.",
+  "Top-10 overlap with the numerical reference is 0.9 here and was 1.0 on the A6000; the check's own threshold passed."
+ ]
+}

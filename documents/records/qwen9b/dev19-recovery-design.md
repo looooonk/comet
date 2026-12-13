@@ -89,8 +89,9 @@ first study, with the new configuration files staged verbatim beside that
 checkout so their resolved digests are unchanged. Analyze the two new seeds
 through the shared analysis, bootstrapping tasks with their paired seeds, and
 report seed 17 alongside them descriptively; the shared analysis does not pool
-runs with different seed lists. No valid completed results are recorded; the
-voided launches and subsequent storage decision are documented below.
+runs with different seed lists. Status: completed on November 12, 2026 on
+node-local storage, without changes to the declared configuration. See the
+[findings](dev19-recovery.md#seed-replicate) and [compact evidence](dev19-recovery-summary.json).
 
 A first launch on November 10-11, 2026 was stopped after 28 cells and is void.
 Shared-storage stalls were being charged to the cell budgets: the 24 completed
@@ -117,8 +118,9 @@ single rebuild restores success; the first study showed larger gains at 50%
 than at 80% or 25%. StreamingLLM and the dynamic trigger are omitted to bound
 the grid. The 50% conditions repeat the first study with the same seed as a
 consistency check. All points are reported, including flat ones; no threshold
-is tuned from these outcomes. No valid completed results are recorded; the
-voided launch and subsequent storage decision are documented below.
+is tuned from these outcomes. Status: completed on November 12, 2026 on
+node-local storage, without changes to the declared configuration. See the
+[findings](dev19-frontier.md) and [compact evidence](dev19-frontier.json).
 
 ## Supplemental trigger timing
 
@@ -140,9 +142,10 @@ prompt's lookup protocol, thresholds 1 and 2 should end fewer attempts at the
 context limit than threshold 4, and thresholds 6 and 8 should approach the
 never-rebuild arm. All four points are reported whether or not this holds.
 Each configuration has its own trigger and is analyzed as a separate run;
-comparisons across thresholds are paired by task and descriptive. No valid
-completed results are recorded; the voided launches and subsequent storage
-decision are documented below.
+comparisons across thresholds are paired by task and descriptive. Status:
+completed on November 11, 2026 on node-local storage, without changes to the
+declared configurations. See the [findings](dev19-trigger-timing.md) and
+[compact evidence](dev19-trigger-timing.json).
 
 ## Voided launches on November 11, 2026
 
@@ -234,3 +237,151 @@ conditions repeat the first study, and each trigger-timing attempt shares its
 actions with the first study up to its rebuild; both are checked action for
 action. The order (trigger timing, replicate, frontier), the four-worker limit
 and the guard are as declared above.
+
+The first launch on node-local storage, at 17:38 on November 11, is void. Its
+four trigger-timing workers ran on one node, each completed one cell and all
+four died with a bus error between 17:46:25 and 17:47:02 during their second
+cell. At least 17 jobs of four other users failed on that node between 17:46
+and 17:49, and the replicate and frontier arrays released by the failure could
+not be launched there and wrote no cells. The four completed cells averaged
+0.04 seconds of saving and 1.2 of reset. The eight cells are kept outside
+project comparisons and are not resumed. The workers still loaded their Python
+libraries from shared storage; the cause of the node fault was not established.
+
+Declared after that launch and before the next: workers also unpack the managed
+runtime onto the node's local disk, through the packed-runtime option in the
+[setup guide](../../setup.md), and stage the model and scratch beside it. The
+archive was packed from the same qualified environment and activation verifies
+its identity and lock digests. The library read added after the first smoke run
+is removed as redundant. Compiled-kernel caches and the once-a-minute mirror
+are the remaining uses of shared storage during execution.
+
+A second two-cell smoke run of the same cells repeated every check of the
+first: all 23 turns identical to the two shared-storage launches, first actions
+identical to the first study, three of three saved environments scored. Per
+cell it averaged 0.03 seconds of saving, 0.75 of tools and 1.1 of reset, and
+the first cell no longer carried a library-loading charge.
+
+The relaunch at 18:33 on November 11 completed the trigger-timing study: 152
+cells with means of 0.9 seconds of reset, 0.1 of saving and 0.7 of tools per
+cell, and no worker failure. Its guard was queued to start once every worker
+of the study had started, so it began at 19:11, 34 minutes after the first
+cell; timings over that interval were checked by hand and are inside the
+limits. For the replicate and the frontier, whose workers start in two rounds,
+a second guard with the same limits was started at 20:22, after the
+replicate's first 44 cells (medians of 0.5 seconds of reset, 0.04 of saving and
+0.4 of tools), and another is queued to start with the frontier's first worker.
+
+The replicate then ran from 20:10 on November 11 to 03:14 on November 12 and the
+frontier from 03:59 to 06:49, each with at most four workers on one node and no
+worker failure, preemption or requeue. Neither guard tripped. Read afterward
+from every saved cell:
+
+| Run | Cells | Mean reset (s) | Mean save (s) | Mean tools (s) | Ten-cell windows over a guard limit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seed replicate | 1,102 | 0.9 | 0.15 | 0.8 | 0 of 1,093 |
+| Retention frontier | 399 | 0.9 | 0.09 | 1.3 | 0 of 390 |
+| First study, shared storage | 551 | 0.9 | 2.2 | 1.4 | 7 of 542 (saving) |
+
+Each study was scored in one job after its workers finished and analyzed
+through the shared analysis. The frontier's repeated conditions solved the same
+tasks as the first study and matched it action for action, apart from attempts
+cut at a different turn by the deadline and one attempt whose observation
+printed a set in a different order; the [frontier record](dev19-frontier.md#consistency-with-the-first-study)
+has the counts.
+
+## Seed replicates of the frontier and the trigger timing
+
+Declared on November 14, 2026, after the seed-17 frontier and trigger-timing
+results and the seed replicate of the core matrix, and before any execution of
+these configurations. An [independent reading](dev19-claims-review.md) of the
+records found the retention band and the timing result to rest on seed 17
+alone, the seed with the largest recovery gain. Both replicates keep the 19 dev
+tasks and every numerical setting and change only the seeds, to 29 and 31, and
+the condition lists, to AgentKV. The research contract authorizes train/dev
+grids and neighboring trigger thresholds declared as new versions; no threshold
+or retention is chosen from these outcomes.
+
+The [frontier replicate](../../../configs/qwen9b/blackwell/dev19-frontier-v2.json)
+runs AgentKV at 70%, 60%, 40% and 30% retention under never and fixed recovery:
+eight conditions, 304 fresh-start cells in [four condition groups](../../../configs/qwen9b/blackwell/dev19-frontier-v2-parts/).
+The 50% arms and the full-cache control at these seeds are in the seed
+replicate of the core matrix. R-KV is omitted: its frontier showed no
+consistent range and it solved nothing below 50%. Expectation recorded before
+execution: if the seed-17 band holds, fixed minus never is positive at 60% and
+40% and near zero at 70% and 30% at both seeds.
+
+The [timing replicate](../../../configs/qwen9b/blackwell/dev19-trigger-v2/)
+runs AgentKV at 50% retention with the single rebuild after 1, 2, 6 or 8 tool
+calls: four configurations of 38 cells, 152 in total. Threshold 4 and never at
+these seeds are in the seed replicate of the core matrix. Expectation recorded
+before execution: thresholds 1 and 2 solve at least as many tasks as threshold
+4, and thresholds 6 and 8 fall between never and threshold 4. Attempts that end
+before their rebuild are reported separately from attempts that were rebuilt.
+
+Both are analyzed through the shared analysis on their own seeds, with seed 17
+beside them descriptively, and every point is reported. They run after the
+[thirty-eight-task confirmation](dev38-recovery-design.md) on the same
+node-local storage, worker limit and guard. Status: declared, not yet executed.
+
+## Rebuild before the first action
+
+Declared on November 14, 2026, before any execution of this configuration and
+after the [instruction-error reading](dev19-instruction-errors.md). In every
+study so far retention is applied after each 128-token chunk while the first
+turn is prefilled, so half of the system prompt's entries are gone at 50%
+before the task description has been read. A rebuild instead prefills the
+whole transcript and applies retention once. The
+[configuration](../../../configs/qwen9b/blackwell/dev19-prefill-v1.json) moves
+that single rebuild to the first trigger check: the dynamic trigger fires at
+one context token or one tool call, which the pending first turn already
+meets, so the first turn is prefilled whole and compacted once, before any
+action. No source change is involved; triggers are selected on train/dev under
+the research contract. Later turns are compacted chunk by chunk as usual and
+no second rebuild is allowed.
+
+The conditions are AgentKV, R-KV and StreamingLLM at 50% retention and AgentKV
+at 25%, on the 19 dev tasks at seeds 17, 29 and 31: 228 fresh-start cells in
+[four condition groups](../../../configs/qwen9b/blackwell/dev19-prefill-v1-parts/).
+The first study and its seed replicate supply the never, fixed and standard
+dynamic arms for the same tasks and seeds. Every other setting is unchanged.
+The published neighbours of this comparison do not make it: the closest agent
+study keeps the prompt uncompressed, and the eviction-protection study leaves
+streaming prefill untested.
+
+Expectations recorded before execution:
+
+- If chunk-by-chunk eviction during prefill is what removes the prompt's
+  rules, AgentKV 50% and R-KV 50% open with the prescribed listing in clearly
+  more attempts than their never arms (13 to 18 of 37 or 38, and 7 to 13 of 30
+  to 34, per seed), and AgentKV 50% has a login rejected in fewer attempts
+  than its never arm (12 to 17 per seed).
+- StreamingLLM keeps the same positions either way, the first 16 tokens and
+  the most recent ones, so the system prompt is still evicted. Its kept
+  entries and the recurrent state are however computed with the whole prompt
+  visible. If it still opens off protocol and solves nothing, what matters is
+  which entries are kept; if it improves, what the kept entries have seen
+  matters too.
+- AgentKV at 25% shows whether a single selection is enough at a retention
+  where no attempt has opened on protocol.
+- Tasks solved are compared with the never arm and with the rebuild after one
+  tool call, which solved 8 of 19 at seed 17. If the first action is what a
+  later rebuild cannot repair, this arm should do at least as well.
+
+All four conditions are reported whether or not these hold. First actions,
+prompt-rule violations, tasks solved, rebuild cost and peak memory are read as
+in the earlier studies; the rebuild's transient full-prompt peak is admitted
+under the same 24 GiB cap or refused. The study runs on the node-local storage,
+worker limit and guard declared above, after its own two-cell smoke run,
+because a rebuild on an empty cache has not been exercised before. Status:
+declared, not yet executed.
+
+## Queue on November 14, 2026
+
+The confirmation, the two seed replicates and the prefill study were submitted
+on November 14 and none has started. The two Blackwell nodes are fully
+allocated to their owner group, one by GPU and one by memory, and every other
+GPU node had either no free GPU or under 24 GB of unallocated memory. The
+scheduler's estimate for the first worker was November 21. The jobs stay
+queued on the qualified device; no other device has been qualified for these
+studies.

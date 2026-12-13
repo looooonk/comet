@@ -1,0 +1,18 @@
+{
+  "extends": "../../l4/test50-v1.json",
+  "experiment_id": "qwen9b-test50-full-control-l4-v1-seed17",
+  "frozen": null,
+  "seeds": [
+    17
+  ],
+  "conditions": [
+    {
+      "id": "full_best_of_n",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "Full-cache control of the test50 L4 recovery mirror on the NVIDIA L4 cohort, seed 17: eviction and recovery disabled, the canonical full_best_of_n condition of blackwell/test50-v1.json, same fixed fifty test_normal task IDs and settings inherited via l4/test50-v1.json, 120 seconds shared by at most two sequential attempts, peak VRAM cap 22548578304 (21 GiB). The mirror's 36 conditions have no full-cache condition on this device; this adds the 100 percent reference at the mirror's three seeds, one unit of 50 cells per seed. The first attempt of each cell is the single-attempt control. Do not pool with the Blackwell or A6000 cohorts. Prepared 2026-12-08; to be frozen against the L4 pilot evidence of group g3 before execution."
+}

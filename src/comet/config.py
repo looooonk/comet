@@ -3,10 +3,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
-from comet.engine.contracts import retention_target, validate_model
+from comet.engine.contracts import EVICTION_SCHEDULES, retention_target, validate_model
 
 
 def digest(value: object) -> str:
@@ -34,6 +34,7 @@ class Triggers:
     dynamic_context_tokens: int
     dynamic_tool_calls: int
     dynamic_rule: str
+    symptom_markers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,22 @@ class Condition:
     retention: float
     recovery: str
     max_attempts: int
+    protect_prompt: bool = False
+    reminder: bool = False
+    prompt_outside_budget: bool = False
+    eviction_schedule: str = "chunk"
+    entry_budget: int | None = None
+
+    def to_dict(self) -> dict:
+        data = asdict(self)
+        for name in ("protect_prompt", "reminder", "prompt_outside_budget"):
+            if data[name] is False:
+                del data[name]
+        if data["eviction_schedule"] == "chunk":
+            del data["eviction_schedule"]
+        if data["entry_budget"] is None:
+            del data["entry_budget"]
+        return data
 
 
 @dataclass(frozen=True)
@@ -91,6 +108,7 @@ class Experiment:
     notes: str
     agent: AgentProtocol = field(default_factory=AgentProtocol)
     environment_warmup: EnvironmentWarmup | None = None
+    retention_diagnostic: bool = False
 
     @classmethod
     def load(cls, path: str | Path, *, allow_unfrozen: bool = False) -> Experiment:
@@ -101,6 +119,9 @@ class Experiment:
         data = dict(data)
         for name, kind in (("engine", Engine), ("sampling", Sampling), ("triggers", Triggers)):
             data[name] = kind(**data[name])
+        markers = data["triggers"].symptom_markers
+        if isinstance(markers, list):
+            data["triggers"] = replace(data["triggers"], symptom_markers=tuple(markers))
         data["agent"] = AgentProtocol(**data.get("agent", {}))
         if data.get("environment_warmup") is not None:
             data["environment_warmup"] = EnvironmentWarmup(**data["environment_warmup"])
@@ -175,6 +196,27 @@ class Experiment:
                 raise ValueError("environment_warmup seed must be an integer")
         if self.triggers.dynamic_rule not in {"and", "or"}:
             raise ValueError("dynamic_rule must be and or or")
+        markers = self.triggers.symptom_markers
+        if (
+            not isinstance(markers, tuple)
+            or any(not isinstance(m, str) or not m.strip() for m in markers)
+            or len(set(markers)) != len(markers)
+        ):
+            raise ValueError("symptom_markers must be unique nonempty strings")
+        if not isinstance(self.retention_diagnostic, bool):
+            raise ValueError("retention_diagnostic must be boolean")
+        prefixed = any(c.protect_prompt or c.prompt_outside_budget for c in self.conditions)
+        scheduled = any(c.eviction_schedule != "chunk" for c in self.conditions)
+        budgeted = any(c.entry_budget is not None for c in self.conditions)
+        reminded = any(c.reminder for c in self.conditions)
+        controls = markers or prefixed or scheduled or budgeted or reminded
+        if controls and self.stage == "diagnostic":
+            # A restored branch inherits tool and symptom counts from its full-cache source.
+            raise ValueError("Exploratory controls are undefined for checkpoint diagnostics")
+        if self.engine.backend != "transformers_hybrid" and (self.retention_diagnostic or prefixed):
+            raise ValueError("Prompt controls and their diagnostic require the hybrid backend")
+        if self.engine.backend != "transformers_hybrid" and (scheduled or budgeted):
+            raise ValueError("An eviction schedule or entry budget requires the hybrid backend")
         if self.engine.dtype != "bfloat16":
             raise ValueError("All supported models require BF16")
         if self.engine.device_name is not None and (
@@ -204,11 +246,33 @@ class Experiment:
                 raise ValueError("Condition IDs must be safe lowercase names")
             if c.method not in {"full", "streamingllm", "rkv", "agentkv"}:
                 raise ValueError(f"Unknown eviction method: {c.method}")
-            if c.recovery not in {"never", "fixed", "dynamic"}:
+            if c.recovery not in {"never", "fixed", "dynamic", "symptom"}:
                 raise ValueError(f"Unknown recovery policy: {c.recovery}")
-            retention_target(0, c.retention, c.method)
+            if c.recovery == "symptom" and not markers:
+                raise ValueError("Symptom recovery requires symptom_markers")
+            flags = (c.protect_prompt, c.reminder, c.prompt_outside_budget)
+            if not all(isinstance(flag, bool) for flag in flags):
+                raise ValueError(
+                    "protect_prompt, reminder and prompt_outside_budget must be boolean"
+                )
+            if c.eviction_schedule not in EVICTION_SCHEDULES:
+                raise ValueError(f"Unknown eviction schedule: {c.eviction_schedule!r}")
+            if c.eviction_schedule == "reference" and c.recovery != "never":
+                # The pinned engine has no rebuild, so what one would evict is undefined.
+                raise ValueError("A rebuild is undefined under the reference eviction schedule")
+            budget = c.entry_budget
+            if budget is not None:
+                if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
+                    raise ValueError("entry_budget must be a positive integer")
+                if budget >= self.engine.max_context_tokens:
+                    raise ValueError("An entry budget at the context limit can never bind")
+                if c.protect_prompt or c.prompt_outside_budget:
+                    raise ValueError("An entry budget excludes the prompt prefix options")
+            retention_target(0, c.retention, c.method, entry_budget=budget or 0)
             if c.method == "full":
-                if c.retention != 1 or c.recovery != "never":
+                prefixed = c.protect_prompt or c.prompt_outside_budget
+                changed = prefixed or c.eviction_schedule != "chunk"
+                if c.retention != 1 or c.recovery != "never" or changed:
                     raise ValueError("Full-cache controls disable eviction and recovery")
             if (
                 isinstance(c.max_attempts, bool)
@@ -227,6 +291,11 @@ class Experiment:
 
     def to_dict(self) -> dict:
         data = asdict(self)
+        data["conditions"] = [c.to_dict() for c in self.conditions]
+        if self.triggers.symptom_markers:
+            data["triggers"]["symptom_markers"] = list(self.triggers.symptom_markers)
+        else:
+            del data["triggers"]["symptom_markers"]
         if self.engine.device_name is None:
             del data["engine"]["device_name"]
         if self.engine.backend == "native_minisgl":
@@ -235,6 +304,8 @@ class Experiment:
             del data["agent"]["require_executable"]
         if self.environment_warmup is None:
             del data["environment_warmup"]
+        if not self.retention_diagnostic:
+            del data["retention_diagnostic"]
         return data
 
     @property

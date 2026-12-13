@@ -1,0 +1,14 @@
+{
+  "extends": "../dev19-schedule-v1.json",
+  "conditions": [
+    {
+      "id": "agentkv_50_first_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2,
+      "eviction_schedule": "first_turn"
+    }
+  ],
+  "notes": "Condition group 0 of 4 of qwen9b-dev19-schedule-a6000-v1 for one-GPU workers; every other setting, task and seed is inherited unchanged. Analyze the groups together."
+}

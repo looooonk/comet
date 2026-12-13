@@ -1,0 +1,32 @@
+{
+  "extends": "pair-seed17.json",
+  "experiment_id": "qwen9b-dev57-schedule-a100-refs-seed29",
+  "seeds": [
+    29
+  ],
+  "conditions": [
+    {
+      "id": "full_best_of_n",
+      "method": "full",
+      "retention": 1.0,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_first_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2,
+      "eviction_schedule": "first_turn"
+    }
+  ],
+  "notes": "Reference arms of the A100 80GB schedule replication at seed 29: the two-attempt full-cache control and AgentKV at 50 percent with the fixed rebuild under the default per-chunk schedule and with the first turn compacted once after it is read. Tasks and every other setting are those of qwen9b-dev57-schedule-a100-pair-seed17. 171 fresh-start cells. See documents/records/qwen9b/a100-schedule-design.md."
+}

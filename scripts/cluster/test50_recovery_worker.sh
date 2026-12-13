@@ -116,6 +116,55 @@ prepare_shared_model() {
 }
 prepare_shared_model
 
+# --- Shared per-node runtime cache (staging-collision fix, 2026-12-06) ---
+# stage_runtime.py extracts the ~4.6 GiB pinned runtime archive into the
+# job's private directory, and refuses when free space at the destination
+# is under the archive size plus 1 GiB. A node /tmp is about 50 GiB and
+# already holds the ~19 GiB shared model cache, so a second or third job
+# landing on one node could no longer pass that check (the grid units and
+# wave-1 seed31 died in seconds with "Insufficient job-local storage for
+# runtime staging"). Instead the archive is staged ONCE per node into a
+# shared cache (stage_runtime.py is idempotent: with its marker present
+# and matching, it verifies and copies nothing), and each job mirrors the
+# staged tree into its own COMET_ENV with symlinks (cp -rs creates real
+# directories and symlinked files). The files a job must own privately
+# stay private: the runtime identity marker is replaced by a real copy
+# (the setup step below rewrites it for this job's checkout), pyvenv.cfg
+# and the bin/python links are removed from the mirror (the steps below
+# recreate them for this job), and the per-job .pth file lands in the
+# mirrored site-packages, which is a real directory. The cache's own
+# bin/python links are pointed at the system python once, under the same
+# flock, so the staged tree's entry points work for every job. This
+# changes only where bytes sit on the node: the comet package code, the
+# checked-out commit and the frozen configurations are untouched, so
+# resume provenance is unaffected.
+prepare_shared_runtime() {
+    local cache_root cache_dir lock_file python_real name
+    cache_root="/tmp/comet-runtime-cache"
+    cache_dir="$cache_root/hybrid-runtime-v2"
+    lock_file="$cache_root/staging.lock"
+    mkdir -p "$cache_root"
+    (
+        flock -x 9
+        python3.12 "$COMET_REPO/scripts/stage_runtime.py" stage "$archive_env" "$archive" "$cache_dir" \
+            > "$local_dir/runtime-staging.json"
+        if ! test -f "$cache_dir/.comet-shared-python"; then
+            python_real=$(readlink -f "$(command -v python3.12)")
+            for name in python python3 python3.12; do
+                ln -sfn "$python_real" "$cache_dir/bin/$name"
+            done
+            touch "$cache_dir/.comet-shared-python"
+        fi
+    ) 9>"$lock_file"
+    mkdir -p "$COMET_ENV"
+    cp -rs "$cache_dir/." "$COMET_ENV/"
+    rm -f "$COMET_ENV/pyvenv.cfg" \
+        "$COMET_ENV/bin/python" "$COMET_ENV/bin/python3" "$COMET_ENV/bin/python3.12" \
+        "$COMET_ENV/.comet-runtime.json"
+    cp "$cache_dir/.comet-runtime.json" "$COMET_ENV/.comet-runtime.json"
+    echo "Shared runtime cache ready at $cache_dir"
+}
+
 git clone -q --no-hardlinks --no-checkout "$work/repo" "$COMET_REPO"
 
 config_is_frozen() {
@@ -162,7 +211,7 @@ main_config="$COMET_REPO/$main_rel"
 trig_config="$COMET_REPO/$trig_rel"
 cd "$COMET_REPO"
 echo "Staging the pinned hybrid environment on node-local disk"
-python3.12 scripts/stage_runtime.py stage "$archive_env" "$archive" "$COMET_ENV" > "$local_dir/runtime-staging.json"
+prepare_shared_runtime
 python3.12 -m venv --without-pip --symlinks "$local_dir/python-bootstrap"
 cp "$local_dir/python-bootstrap/pyvenv.cfg" "$COMET_ENV/pyvenv.cfg"
 python_real=$(readlink -f "$(command -v python3.12)")
