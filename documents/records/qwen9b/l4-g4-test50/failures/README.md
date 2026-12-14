@@ -65,12 +65,10 @@ trajectories. Only a fresh run can measure outcomes after a different interventi
 
 ## Paired timing pilot on Insomnia
 
-The planned dev pilot uses the same six policies, AgentKV at 50% retention,
-Qwen3.5-9B, seed 17, the existing 19 dev families, a 24 GiB total VRAM cap,
-and 120 seconds shared by up to two attempts. These are 114 fresh-start cells.
-Each of three disjoint task blocks runs every policy on a single RTX A6000
-allocation. The order rotates across blocks. Different blocks may use different
-hosts. This exploratory pilot stays separate from the L4 test results.
+The [completed A6000 pilot](../../a6000-dev19-timing/README.md) compared all six
+policies on the same 19 dev families at 50% retention. Fixed@1 and Fixed@2
+solved 9 and 8 tasks within budget, respectively, compared with 5 for Fixed@4.
+The pilot used seed 17 and stays separate from these L4 test results.
 
 The [Slurm array](../../../../../infra/slurm/agentkv_timing.sh) uses the
 [configuration generator](../../../../../scripts/agentkv_timing.py). Supply the

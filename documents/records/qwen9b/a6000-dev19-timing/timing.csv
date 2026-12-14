@@ -1,0 +1,7 @@
+policy,tasks,first_successes,oracle_successes,gains_vs_never,losses_vs_never,interrupted_attempts
+fixed-3,19,6,6,4,1,0
+fixed-2,19,6,8,5,0,0
+fixed-4,19,4,5,3,1,0
+never,19,2,3,0,0,0
+fixed-1,19,6,9,7,1,0
+dynamic,19,5,5,3,1,0
