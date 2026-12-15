@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "record": "l4-fixed2-gcp-sl-partial",
+  "campaign": "fixed2-20261208",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-09T10:46:04-05:00",
+  "snapshot_note": "PARTIAL record: 1 of 3 units complete. Unit sl-seed17 (StreamingLLM retentions 90/75/50/25, fixed recovery at trigger 2) finished all 200 cells on comet-l4-pilot-1 and was scored with the repo evaluator; scores were recomputed from the mirrored scores.json (oracle_success field, cross-checked against the failures == [] recount; identical). Units sl-seed29 and sl-seed31 were still running at snapshot time; a final record will supersede this one. Do not treat this as the fixed@2 StreamingLLM result.",
+  "environment": {
+    "platform": "gcp",
+    "project": "comet-516921",
+    "vm": "comet-l4-pilot-1",
+    "zone": "us-central1-c",
+    "machine_type": "g2-standard-8",
+    "code_commit": "4ab7c88afbdfab1ca7e0989abbb1b8f39926ce80",
+    "configs_commit": "acf6ce4 (branch chad)",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "total_completed_cells": 200,
+  "total_cells": 600,
+  "units": {
+    "sl-seed17": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed",
+        "streamingllm_25_fixed"
+      ],
+      "status": "completed",
+      "run_id": "6afe46be-7e00-479a-8a79-72aa298300b4",
+      "oracle_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 1,
+        "streamingllm_90_fixed": 1
+      },
+      "first_attempt_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 1,
+        "streamingllm_90_fixed": 1
+      }
+    },
+    "sl-seed29": {
+      "status": "in_progress"
+    },
+    "sl-seed31": {
+      "status": "not_started"
+    }
+  },
+  "notes": "Seed 17 at trigger 2 reads 1/1/0/0 (retentions 90/75/50/25), the same floor as the same seed's fixed@4 unit in the g1 fleet (2/1/0 at retentions 90/75/50): lowering the recovery trigger to 2 does not lift StreamingLLM either. Remaining units were projected to finish 2026-12-09 afternoon ET."
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "record": "l4-fixed2-gcp-sl-results",
+  "campaign": "fixed2-20261208",
+  "device": "NVIDIA L4",
+  "snapshot_at": "2026-12-09T19:28:15-05:00",
+  "snapshot_note": "Final results, complete: 600/600 cells. The three StreamingLLM units (retentions 90/75/50/25, fixed recovery at trigger 2) ran serially on comet-l4-pilot-1; the last unit (sl-seed31) finished 2026-12-09T16:54:30-05:00 and the chain reported ALL FIXED2 UNITS COMPLETE, after which the on-VM watchdog (sl2_watchdog.sh) powered the VM off. All 3 units were scored with the repo evaluator; scores below were recomputed from the locally mirrored scores.json files (per-cell oracle_success field, cross-checked against the failures == [] recount; identical). This record supersedes the point-in-time partial record l4-fixed2-gcp-sl-partial-2026-12-09.json.",
+  "environment": {
+    "platform": "gcp",
+    "project": "comet-516921",
+    "vm": "comet-l4-pilot-1",
+    "zone": "us-central1-c",
+    "machine_type": "g2-standard-8",
+    "code_commit": "4ab7c88afbdfab1ca7e0989abbb1b8f39926ce80",
+    "configs_commit": "acf6ce4 (branch chad)",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)"
+  },
+  "total_completed_cells": 600,
+  "total_cells": 600,
+  "units": {
+    "sl-seed17": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed",
+        "streamingllm_25_fixed"
+      ],
+      "status": "completed",
+      "run_id": "6afe46be-7e00-479a-8a79-72aa298300b4",
+      "oracle_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 1,
+        "streamingllm_90_fixed": 1
+      },
+      "first_attempt_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 1,
+        "streamingllm_90_fixed": 1
+      }
+    },
+    "sl-seed29": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed",
+        "streamingllm_25_fixed"
+      ],
+      "status": "completed",
+      "run_id": "768a0daa-4104-450c-a488-cff27f1e9aab",
+      "oracle_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 1
+      },
+      "first_attempt_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 1
+      }
+    },
+    "sl-seed31": {
+      "conditions": [
+        "streamingllm_90_fixed",
+        "streamingllm_75_fixed",
+        "streamingllm_50_fixed",
+        "streamingllm_25_fixed"
+      ],
+      "status": "completed",
+      "run_id": "b8679424-e4c5-40fc-9668-b2051ae2672c",
+      "oracle_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 1
+      },
+      "first_attempt_successes": {
+        "streamingllm_25_fixed": 0,
+        "streamingllm_50_fixed": 0,
+        "streamingllm_75_fixed": 0,
+        "streamingllm_90_fixed": 0
+      }
+    }
+  },
+  "notes": "StreamingLLM with fixed recovery at trigger 2 on L4 sits at the floor in all three seeds: retention 90 reads 1/1/1 across seeds 17/29/31, retention 75 reads 1/0/0, and retentions 50 and 25 are 0 in every seed (3 oracle successes in 600 cells). This matches the same method's fixed@4 units in the g1 fleet (retentions 90/75/50 at 0-3 per seed): lowering the recovery trigger from 4 to 2 does not lift StreamingLLM. Operational note: sl-seed29's first launch failed immediately (rc=18, NVML driver/library mismatch after a host restart); the VM was rebooted and the unit rerun to completion (rc=0) with no cells lost. Cross-device comparisons stay qualitative: this set is never pooled with the A6000 or Modal sets."
+}

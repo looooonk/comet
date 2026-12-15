@@ -1,0 +1,880 @@
+{
+  "schema_version": 1,
+  "record": "insomnia-mirror-scoring-repair-results",
+  "campaign": "test50-recovery-mirror-20261206",
+  "device": "NVIDIA A6000 (Insomnia, Columbia CUIT HPC)",
+  "snapshot_at": "2026-12-13T16:13:33-05:00",
+  "status": "PARTIAL",
+  "snapshot_note": "Scoring-repair snapshot of the Insomnia A6000 mirror campaign (8,550 cells: never-9 controls 1,350; fixed-24 3,600; dynamic-24 3,600; Qwen/Qwen3.5-9B, AppWorld test50, seeds 17/29/31), superseding the scoring state of insomnia-mirror-partial-results-2026-12-13.json from the same morning. Execution state is unchanged (never 1350/1350, fixed 3600/3600, dynamic 3401/3600; 199 dynamic cells still to execute). What changed is scoring: a user-approved CPU-only scoring repair (see scoring_repair) finished the scores of 42 of the 43 execution-complete units that the campaign's own resubmission cycle could never score, so 51 of 63 unit-seeds now have a completed scores.json (never 9 of 9 units, fixed 26 of 27, dynamic 16 of 27) covering 6,750 scored cells. The never set is now complete for all 9 conditions and 3 seeds; the fixed set is complete except the three seed-29 StreamingLLM conditions of unit m2-seed29, whose execution artifacts were destroyed by a disk-quota failure during the repair itself (see incident_m2_seed29); the dynamic set is complete for 16 of 27 units, with the 11 group-B units (execution unfinished, still owned by the campaign monitor) outstanding. All values below are per condition x seed oracle passes out of 50 scored cells; there are no fragmentary denominators left in these tables.",
+  "environment": {
+    "platform": "Insomnia (Columbia CUIT HPC), Slurm account edu, 1x A6000 per unit, 2h wall slices",
+    "model": "Qwen/Qwen3.5-9B",
+    "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "metric": "oracle task success within budget (perfect-selection upper bound)",
+    "oracle_rule": "a cell passes if any attempt's evaluation has failures == []; taken from the repo evaluator's per-cell oracle_success field in each unit's scores.json",
+    "config_branch": "campaign/no-freeze-gate",
+    "workdir": "/insomnia001/depts/edu/users/sc5386/comet-work/test50-recovery-mirror-20261206/"
+  },
+  "scoring_repair": {
+    "approved_by_user": "2026-12-13 (pause monitor resubmissions for the affected units, recreate the recorded temporary paths, score CPU-only, do not rerun tasks)",
+    "root_cause": "Every 2-hour slice ran in a node-local mktemp directory and each completed attempt's environment/reference.json records that slice's AppWorld root (e.g. /tmp/comet-t50mirror-14278426-8gCRQW/appworld). The evaluator (src/comet/evaluation.py, score_environment) points AppWorld at the recorded root; in any later slice on another node the path does not exist, Task.load raises 'The task directory (...) doesn't exist', and evaluation dies at the first cross-slice attempt. The monitor's resubmission cycle therefore could never finish scoring these units (45 units were already at submission 4 of a maximum of 8). Verified from job logs and from reference.json samples (recorded roots nonexistent).",
+    "method": "CPU-only Slurm jobs (account edu, partitions edu1 and short, no GPU requested) ran the repo's own `comet evaluate` entry point on a node-local copy of each unit, exactly as the campaign worker does, after recreating every recorded AppWorld root needed by that unit's unscored completed attempts as a symlink to one prepared persistent AppWorld root (a full copy of the staged data at comet-work/appworld/data, 175 MB; 90 distinct recorded roots across the 43 units). evaluate resumed each unit's partial scores.json through the repo's own resume path; a unit was synced back to the persistent results tree only after its scores.json verified as status completed with every manifest cell scored. No task was re-executed; no reference.json, manifest, cell.json or any other execution artifact was modified by the scoring itself; evaluation.py was not patched.",
+    "evaluator_provenance": "evaluate refuses to resume a partial scores.json unless the current evaluator's source_hashes and installed_packages equal the recorded evaluation_provenance. Direct comparison showed the recorded provenance (45 hashed source files, 120 installed packages) matches the qwen-hybrid checkout at /insomnia001/depts/edu/users/th3213/comet-20261016/checkouts/qwen-hybrid (the checkout the staged hybrid runtime was built from, and the path the campaign's own job-log tracebacks show evaluation.py was loaded from), NOT the campaign clone at COMMIT-MIRROR c5595721 (48 files, 8 differing). Each repair job staged the identical hybrid-runtime-v2 archive the campaign used, resolved comet from the qwen-hybrid checkout, and verified source_hashes and installed_packages equality against a recorded scores.json before scoring anything.",
+    "pause_mechanism": "Per-job Slurm holds: `scontrol hold` on the 43 affected units' pending GPU jobs (all were PENDING, none running), so no GPU slice could start and overwrite a scores.json while the pass worked. The monitor process itself was never stopped (it treats PENDING jobs as no-ops). All 43 holds were released when the pass finished; the jobs are back to PENDING (Priority) under monitor ownership. No job was cancelled at any point.",
+    "jobs": "gate job 14397723 (unit m9-seed29, node ins003) followed by 8 parallel jobs 14397746-14397753 (nodes ins006, ins008, ins009, ins026, ins027, ins028, ins034, ins022) covering the remaining 42 units; one follow-up job 14397966 for m2-seed29 failed on the damaged artifacts described in incident_m2_seed29. Nodes were restricted to ones whose system python3.12 loads sqlite3 correctly (ins093, ins042, ins064 have a broken _sqlite3, ins029 and ins040 lack python3.12; verified by per-node probe jobs).",
+    "sanity_gate": "Unit m9-seed29 (AgentKV retentions 80 and 50, fixed) was scored end-to-end first: scores.json reached status completed, 100 of 100 cells scored, 32 oracle passes, consistent with AgentKV's strength in the independent L4 sets (about 30 percent at retention 50 under fixed@2). The full pass was only launched after this gate passed.",
+    "units_targeted": 43,
+    "units_completed_by_repair": 42,
+    "units_already_complete": 9,
+    "units_fully_scored_now": 51
+  },
+  "incident_m2_seed29": {
+    "unit": "m2-seed29 (StreamingLLM retentions 40, 50, 60, fixed recovery, seed 29)",
+    "what_happened": "During the repair pass's sync-back of this unit at 2026-12-13T20:47:22Z, the copy began failing with 'Disk quota exceeded' (the shared filesystem /insomnia001 was at 100 percent, 15T used with 16G free). cp truncated each destination file before failing to write it, zeroing 69 files in results/m2-seed29, including 26 cell.json files, plus attempt.json and trajectory.json files and the completed scores.json the pass had just produced and verified on its node-local copy (that copy was deleted at job end, before the damage was detected). The repair job script did not check the sync copy's exit status, so the unit was initially logged as scored; the damage was found by the post-pass aggregation and a full integrity scan.",
+    "consequences": "The 26 zeroed cell.json files are execution artifacts and are unrecoverable (no filesystem snapshots exist). The unit can no longer be evaluated, because the evaluator validates every cell. Its three condition-seeds (streamingllm_40_fixed, streamingllm_50_fixed, streamingllm_60_fixed at seed 29) remain unscored; seeds 17 and 31 of the same conditions are scored (0/50 each, in line with StreamingLLM's floor in every other scored cell of this campaign). The zero-byte scores.json was preserved at scoring-repair/m2-seed29-scores-zero-byte.json in the campaign workdir.",
+    "scope_check": "m2-seed29 is the only damaged unit: 'Disk quota exceeded' appears in only one job log (slurm-L8-14397753.out), and a JSON integrity scan of all 63 units parsed 8,362 cell.json files plus every manifest.json and scores.json, with the only parse failures being m2-seed29's 26 zeroed cell.json files."
+  },
+  "scoring": {
+    "source": "per-unit scores.json written by the repo evaluator (src/comet/evaluation.py); partial scores from the campaign's slices plus the 2026-12-13 CPU-only repair pass",
+    "sets": {
+      "never": {
+        "scored_cells": 1350,
+        "oracle_passes": 133,
+        "total_cells": 1350,
+        "units_fully_scored": 9,
+        "units_total": 9
+      },
+      "fixed": {
+        "scored_cells": 3450,
+        "oracle_passes": 478,
+        "total_cells": 3600,
+        "units_fully_scored": 26,
+        "units_total": 27
+      },
+      "dynamic": {
+        "scored_cells": 1950,
+        "oracle_passes": 205,
+        "total_cells": 3600,
+        "units_fully_scored": 16,
+        "units_total": 27
+      }
+    },
+    "total_scored_cells": 6750,
+    "total_oracle_passes": 816
+  },
+  "oracle_tables": {
+    "never": {
+      "agentkv_25_never": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_50_never": {
+        "17": {
+          "oracle_passes": 8,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 13,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 8,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_80_never": {
+        "17": {
+          "oracle_passes": 18,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 16,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 19,
+          "scored_cells": 50
+        }
+      },
+      "rkv_25_never": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "rkv_50_never": {
+        "17": {
+          "oracle_passes": 2,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 4,
+          "scored_cells": 50
+        }
+      },
+      "rkv_80_never": {
+        "17": {
+          "oracle_passes": 12,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 17,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_25_never": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_50_never": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_80_never": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      }
+    },
+    "fixed": {
+      "agentkv_25_fixed": {
+        "17": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_30_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_40_fixed": {
+        "17": {
+          "oracle_passes": 9,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 10,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 4,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_50_fixed": {
+        "17": {
+          "oracle_passes": 13,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 16,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 12,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_60_fixed": {
+        "17": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 19,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 19,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_70_fixed": {
+        "17": {
+          "oracle_passes": 19,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 18,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 18,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_80_fixed": {
+        "17": {
+          "oracle_passes": 17,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 16,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_90_fixed": {
+        "17": {
+          "oracle_passes": 17,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 20,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        }
+      },
+      "rkv_25_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "rkv_30_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        }
+      },
+      "rkv_40_fixed": {
+        "17": {
+          "oracle_passes": 3,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 3,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        }
+      },
+      "rkv_50_fixed": {
+        "17": {
+          "oracle_passes": 3,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 5,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        }
+      },
+      "rkv_60_fixed": {
+        "17": {
+          "oracle_passes": 9,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 12,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 11,
+          "scored_cells": 50
+        }
+      },
+      "rkv_70_fixed": {
+        "17": {
+          "oracle_passes": 13,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 14,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 14,
+          "scored_cells": 50
+        }
+      },
+      "rkv_80_fixed": {
+        "17": {
+          "oracle_passes": 14,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 17,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 18,
+          "scored_cells": 50
+        }
+      },
+      "rkv_90_fixed": {
+        "17": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 18,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_25_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_30_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_40_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_50_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_60_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_70_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_80_fixed": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_90_fixed": {
+        "17": {
+          "oracle_passes": 8,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 4,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 3,
+          "scored_cells": 50
+        }
+      }
+    },
+    "dynamic": {
+      "agentkv_25_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 1,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_30_dynamic": {
+        "17": {
+          "oracle_passes": 3,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 4,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_40_dynamic": {
+        "17": {
+          "oracle_passes": 8,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 6,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_50_dynamic": {
+        "17": {
+          "oracle_passes": 11,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 13,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_60_dynamic": {
+        "17": {
+          "oracle_passes": 21,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 16,
+          "scored_cells": 50
+        }
+      },
+      "agentkv_80_dynamic": {
+        "17": {
+          "oracle_passes": 18,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 16,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 19,
+          "scored_cells": 50
+        }
+      },
+      "rkv_90_dynamic": {
+        "17": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 15,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_25_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_30_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_40_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_50_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_60_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "31": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_70_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_80_dynamic": {
+        "17": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 0,
+          "scored_cells": 50
+        }
+      },
+      "streamingllm_90_dynamic": {
+        "17": {
+          "oracle_passes": 6,
+          "scored_cells": 50
+        },
+        "29": {
+          "oracle_passes": 2,
+          "scored_cells": 50
+        }
+      }
+    }
+  },
+  "outstanding": {
+    "group_b_units_execution_unfinished": [
+      "d1-seed31",
+      "d4-seed17",
+      "d4-seed29",
+      "d4-seed31",
+      "d5-seed17",
+      "d5-seed29",
+      "d5-seed31",
+      "d6-seed17",
+      "d6-seed29",
+      "d6-seed31",
+      "d7-seed31"
+    ],
+    "group_b_condition_seeds_not_scored": [
+      {
+        "condition": "streamingllm_90_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "streamingllm_80_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "streamingllm_70_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_80_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_70_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_60_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_80_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_70_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_60_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_80_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_70_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_60_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_50_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_40_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_30_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_50_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_40_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_30_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_50_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_40_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_30_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "rkv_25_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "agentkv_90_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "agentkv_70_dynamic",
+        "seed": 17
+      },
+      {
+        "condition": "rkv_25_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "agentkv_90_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "agentkv_70_dynamic",
+        "seed": 29
+      },
+      {
+        "condition": "rkv_25_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "agentkv_90_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "agentkv_70_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "agentkv_60_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "agentkv_40_dynamic",
+        "seed": 31
+      },
+      {
+        "condition": "agentkv_30_dynamic",
+        "seed": 31
+      }
+    ],
+    "m2_seed29_condition_seeds_lost": [
+      {
+        "condition": "streamingllm_60_fixed",
+        "seed": 29
+      },
+      {
+        "condition": "streamingllm_50_fixed",
+        "seed": 29
+      },
+      {
+        "condition": "streamingllm_40_fixed",
+        "seed": 29
+      }
+    ],
+    "dynamic_cells_not_yet_executed": 199
+  },
+  "queue_state_at_snapshot": {
+    "running": 0,
+    "pending": 55,
+    "pending_reason": "Priority (the 43 repair-held jobs were released back to Priority; group-B jobs were never held)",
+    "monitor": "test50_mirror_monitor.sh alive on login node 2402-login-002, PID 2401452, running since 2026-12-06, verified directly by ps on login-002 after the pass; it owns resubmission of the 11 group-B units"
+  },
+  "notes": "Headline readings, all from completed condition-seeds only. NEVER (now a complete 9-condition control grid): AgentKV is the strongest method without recovery (retention 80: 18/16/19 across seeds 17/29/31; retention 50: 8/13/8), R-KV next (80: 12/15/17; 50: 2/1/4), StreamingLLM scores 0 at every retention and seed, and every method scores 0 at retention 25. FIXED (trigger tool_calls>=4): AgentKV peaks at retentions 60 to 90 (15 to 20 per seed) and collapses at 25 (1/1/0); R-KV rises monotonically with retention (90: 15/15/18; 80: 14/17/18) and is at the floor at 25 and 30; StreamingLLM is 0 everywhere except retention 90 (8/4/3). Against the never controls, fixed recovery lifts AgentKV at matched retentions (e.g. retention 50: 13/16/12 vs never 8/13/8) and R-KV at high retentions, and does not rescue StreamingLLM. DYNAMIC (16 of 27 units scored): the standout is R-KV retention 90 at 15/15/15 across all three seeds, now a complete row rather than the single seed available this morning; AgentKV retention 80 dynamic (18/16/19) matches its never row, AgentKV 50 dynamic (11/13/15) beats its never row (8/13/8); StreamingLLM dynamic is 0 except retention 90 (6/2, seed 31 outstanding). The dynamic rows for R-KV retentions 25 to 80 and AgentKV 70 and 90 are entirely outstanding because they live in the group-B units whose execution is unfinished. This A6000 set is self-consistent and is never pooled with the L4 sets; cross-device comparison stays qualitative."
+}
