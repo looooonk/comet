@@ -1,6 +1,6 @@
 # L4 recovery results on 50 held-out AppWorld tasks
 
-[Team counts by seed](team-grid.csv) · [Group 2 runs](#group-2-results) · [Cell outcomes](cells.csv)
+[Team counts by seed](team-grid.csv) · [Group 2 runs](#group-2-results) · [Cell outcomes](cells.csv) · [Presentation figures](../figures/presentation/)
 
 At 50% KV retention, AgentKV solved **16 of 150** task–seed pairs without
 recovery, **29** with fixed recovery and **31** with dynamic recovery.
