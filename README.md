@@ -27,12 +27,13 @@ agent to use apps and tools.
 
 ### Contribution statements
 
-*To be added by each member.*
+As on the Contributions slide of the final presentation:
 
-- **Yihan Bai:**
-- **Henry He:**
-- **Yenna Hwang:**
-- **Shangchen (Chad) Cai:**
+- **Yihan Bai:** Ran AgentKV trials and analyzed failed tool calls.
+- **Henry He:** Tested eviction schedules and ran the full-cache control.
+- **Yenna Hwang:** Built the inference pipeline and combined the L4 results.
+- **Shangchen (Chad) Cai:** Tested recovery after two calls across all three
+  methods.
 
 ## Links
 
@@ -120,6 +121,12 @@ AgentKV. The [proposal](documents/proposal.pdf) surveys neighboring work
 | AgentKV | Phase-aware selection for agents | The only method designed for agents; tests whether keeping earlier evidence helps later actions | Same pin; keeps at least 24 entries; reference code at `agentkv` `b5280b7` |
 | Recovery (ours): never, fixed or dynamic rebuild | Cache rebuild policy | The project's question: rebuild the cache once, or spend the budget on more attempts | [`src/comet/policies.py`](src/comet/policies.py), [`src/comet/runner.py`](src/comet/runner.py) |
 
+What each method keeps: StreamingLLM keeps both ends of the cache, the first
+entries and the most recent ones, and evicts the middle. R-KV ranks cached
+keys by the attention of recent queries and drops near-duplicates. AgentKV
+keeps up to 8 queries from each of an agent's four phases (prompt, reasoning,
+tool call, tool result) and ranks cached keys against all of them.
+
 The three methods share one engine, so they differ only in their selection
 code. A rebuild re-reads the attempt's full raw transcript and reapplies the
 retention policy. It does not undo tool actions or restart the task, and an
@@ -184,7 +191,7 @@ rows.
 | Method | KV kept | Never rebuild | Fixed rebuild | Dynamic rebuild | Source |
 | --- | ---: | --- | --- | --- | --- |
 | Baseline: full cache | 100% | 13 / 11 / 12 | n/a | n/a | [control record](documents/records/qwen9b/l4-fleet-full-control-status-2026-12-08.json) |
-| StreamingLLM | 90% | 3 / 3 / 1 | 2 / 3 / 0 | 3 / 1 / 0 | [group 1](https://github.com/looooonk/comet/blob/chad/documents/records/qwen9b/l4-fleet-g1-final-results-2026-12-09.json), branch `chad` |
+| StreamingLLM | 90% | 3 / 3 / 1 | 2 / 3 / 0 | 3 / 1 / 0 | [group 1](documents/records/qwen9b/l4-fleet-g1-final-results-2026-12-09.json) |
 | StreamingLLM | 75% | 0 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 0 | group 1 |
 | StreamingLLM | 50% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | group 1 |
 | StreamingLLM | 25% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | [group 2](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/l4-g2-test50/README.md), branch `dev/yenna` |
@@ -200,9 +207,11 @@ rows.
 The table is complete: 36 conditions and 5,400 scored cells. The
 [team grid](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/l4-g2-test50/team-grid.csv) on branch `dev/yenna` lists every
 condition with its first-attempt counts, and a
-[line plot](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/figures/l4-recovery-lines.png) draws it. Before the fleet
-started, a pilot on the group 1 machine ran R-KV at 90% with the fixed rebuild
-and solved 14 / 13 / 9
+[line plot](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/figures/l4-recovery-lines.png) draws it. The four charts of
+the final presentation, with the script that redraws them, are in the
+[presentation figures](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/figures/presentation/README.md)
+on the same branch. Before the fleet started, a pilot on the group 1 machine
+ran R-KV at 90% with the fixed rebuild and solved 14 / 13 / 9
 ([record](documents/records/qwen9b/l4-pilot-rkv90fixed-results-2026-12-07.json));
 group 2 measured 13 / 13 / 9 for the same condition. The dynamic rows of group
 3 ran on a rented L4 host that decoded about 2% faster than the Google machine
@@ -213,11 +222,10 @@ other two columns of that group.
 
 The same tasks, seeds and budget, with the fixed rebuild moved from 4 tool
 calls to 2. Tasks solved out of 50 at seeds 17 / 29 / 31. Each method ran on a
-different host, so differences between columns include the host. The records
-are on branch `chad`:
-[StreamingLLM](https://github.com/looooonk/comet/blob/chad/documents/records/qwen9b/l4-fixed2-gcp-sl-results-2026-12-09.json) on Google Cloud,
-[R-KV](https://github.com/looooonk/comet/blob/chad/documents/records/qwen9b/l4-fixed2-modal-rkv-results-2026-12-09.json) on Modal and
-[AgentKV](https://github.com/looooonk/comet/blob/chad/documents/records/qwen9b/l4-fixed2-vast-akv-results-2026-12-10.json) on Vast.ai.
+different host, so differences between columns include the host. The records:
+[StreamingLLM](documents/records/qwen9b/l4-fixed2-gcp-sl-results-2026-12-09.json) on Google Cloud,
+[R-KV](documents/records/qwen9b/l4-fixed2-modal-rkv-results-2026-12-09.json) on Modal and
+[AgentKV](documents/records/qwen9b/l4-fixed2-vast-akv-results-2026-12-10.json) on Vast.ai.
 
 | KV kept | StreamingLLM | R-KV | AgentKV |
 | ---: | --- | --- | --- |
@@ -225,6 +233,12 @@ are on branch `chad`:
 | 75% | 1 / 0 / 0 | 9 / 11 / 11 | 14 / 15 / 12 |
 | 50% | 0 / 0 / 0 | 3 / 1 / 2 | 15 / 14 / 16 |
 | 25% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 1 |
+
+Summed over the three seeds and set against the rebuild after 4 calls in the
+table above, the earlier rebuild lifts AgentKV at 50% from 29 to 45 of 150
+cells. No other condition moves by more than 3 cells. For R-KV and AgentKV the
+two triggers ran on different hosts, so the comparison is a lead, not a
+controlled result.
 
 ### The A6000 mirror (cluster RTX A6000, 50 test tasks, three seeds)
 
@@ -246,8 +260,8 @@ it is not a zero. The never-rebuild controls ran at 80%, 50% and 25% only.
 | StreamingLLM | dynamic | 6 / 2 / 3 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
 
 The never and fixed rows are from the
-[scoring-repair record](https://github.com/looooonk/comet/blob/chad/documents/records/qwen9b/insomnia-mirror-scoring-repair-results-2026-12-13.json)
-on branch `chad`. The dynamic rows are from Table IX of the final paper. That
+[scoring-repair record](documents/records/qwen9b/insomnia-mirror-scoring-repair-results-2026-12-13.json).
+The dynamic rows are from Table IX of the final paper. That
 record holds 1,950 of the 3,600 dynamic cells and agrees with the paper
 wherever both have a number; the rest has no record in the repository yet.
 
@@ -260,10 +274,10 @@ run record is not in the repository yet. Both 1,800-second runs were on Google
 Cloud. The 120-second AgentKV run was on Vast.ai, so that row changes host as
 well as budget.
 
-| Condition | 120 seconds | 1,800 seconds |
-| --- | --- | --- |
-| AgentKV, 50% kept | 15 / 14 / 16 | 24 / 23 / 22 |
-| StreamingLLM, 90% kept | 1 / 1 / 1 | 11 / 11 / 9 |
+| Condition | 120 seconds | 1,800 seconds | Total of 150 |
+| --- | --- | --- | --- |
+| AgentKV, 50% kept | 15 / 14 / 16 | 24 / 23 / 22 | 45 to 69 (+24) |
+| StreamingLLM, 90% kept | 1 / 1 / 1 | 11 / 11 / 9 | 3 to 31 (+28) |
 
 ### Compression alone (Blackwell, 50 test tasks, one seed)
 
@@ -325,15 +339,16 @@ CUDA errors.
 
 **Main finding:** one rebuild is a conditional gain. On 50 held-out tasks it
 helps AgentKV at 50% retention on both devices (L4: 16 of 150 cells without a
-rebuild, 29 with the fixed policy and 31 with the dynamic one, +8.7 and +10.0
-points with both intervals above zero; A6000: 29, 41 and 39). It makes no
-clear difference at 75% to 90%, where little was lost, and it does not rescue
-StreamingLLM, or R-KV at 50% and below. The 120-second budget
-shapes every one of these scores: with 1,800 seconds AgentKV at 50% rises from
-15 / 14 / 16 to 24 / 23 / 22 and StreamingLLM at 90% from 1 / 1 / 1 to
-11 / 11 / 9. Whether one rebuilt attempt beats two compressed attempts at
-equal memory is unresolved on 57 dev tasks: +0.9 to +4.9 points, with every
-interval including zero.
+rebuild, 29 with the fixed policy and 31 with the dynamic one, against 36 for
+the full cache; +8.7 and +10.0 points with both intervals above zero; A6000:
+29, 41 and 39). Rebuilding after 2 tool calls instead of 4 raises the L4
+figure to 45, on a different host. A rebuild makes no clear difference at 75%
+to 90%, where little was lost, and it does not rescue StreamingLLM, or R-KV at
+50% and below. The 120-second budget shapes every one of these scores: with
+1,800 seconds and the rebuild after 2 calls, AgentKV at 50% rises from 45 to
+69 of 150 and StreamingLLM at 90% from 3 to 31. Whether one rebuilt attempt
+beats two compressed attempts at equal memory is unresolved on 57 dev tasks:
++0.9 to +4.9 points, with every interval including zero.
 
 ## 5. Discussion
 
@@ -357,12 +372,14 @@ interval including zero.
   are scored, the fixed and dynamic policies land within a few tasks of each
   other (AgentKV at 50% on the A6000: 13 / 16 / 12 and 11 / 13 / 15), as they
   did on dev (31 against 32 of 114).
-- **When to rebuild is second-order.** Rebuilding after 2 tool calls instead
-  of 4 changes neither the order of the methods nor the fate of the weak
-  ones. Its visible effect is that AgentKV holds its 90% level down to 50%
-  retention (17 / 12 / 14 at 90%, 15 / 14 / 16 at 50%). The two triggers ran
-  on different hosts, so this is a lead and not a controlled comparison; a
-  dev pilot on branch `gordon` found the first or second call best.
+- **An earlier rebuild helps in one place.** Rebuilding after 2 tool calls
+  instead of 4 lifts AgentKV at 50% retention from 29 to 45 of 150 cells, so
+  it holds its 90% level (43) down to 50%; the full-cache control, on another
+  host, solved 36. No other condition moves by more than 3 cells, and the
+  change alters neither the order of the methods nor the fate of the weak
+  ones. The two triggers ran on different hosts, so this is a lead and not a
+  controlled comparison; a dev pilot on branch `gordon` found the first or
+  second call best.
 - **Much of the loss is the eviction schedule.** Compacting the first turn
   once after it is read, with no rebuild, solved 46 of 114 dev cells against
   18 for the default schedule
