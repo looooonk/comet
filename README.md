@@ -41,7 +41,7 @@ As on the Contributions slide of the final presentation:
 | --- | --- |
 | Repository | https://github.com/looooonk/comet |
 | Final paper | `deliverables/T05_SLLM_Final_Paper.pdf` (not in the repository yet) |
-| Final presentation | `deliverables/T05_SLLM_Final_Presentation.pptx` (not in the repository yet) |
+| Final presentation | [Google Slides](https://docs.google.com/presentation/d/14JWwgxJZwaVS-ETwVL1zq35MbbZdZJuAoa0GDf3SMpI/edit); `deliverables/T05_SLLM_Final_Presentation.pptx` is not in the repository yet |
 | Experiment tracking | [Experiment ledger](experiments/README.md) and [dated evidence records](documents/records/README.md), in place of a dashboard |
 | Proposal | [`documents/proposal.pdf`](documents/proposal.pdf) |
 
