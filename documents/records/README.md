@@ -2,13 +2,17 @@
 
 The completed Qwen3.5-9B studies use AppWorld, paired tasks and offline scoring.
 The Blackwell compression grid has 50 held-out task families per condition;
-the separate recovery matrix has 19 dev families and one seed. Earlier L4 and
+the L4 recovery grid has 50 held-out tasks and three seeds. The separate
+dev recovery matrix has 19 families and one seed. Earlier L4 and
 Blackwell pilots have smaller samples. Keep hardware cohorts and train/dev/test
 stages separate. Oracle success assumes perfect selection among attempts;
 uncertainty and runtime failures limit claims of a general ranking.
 
 ## Completed studies
 
+- [L4 recovery grid and group 2 results](qwen9b/l4-g2-test50/README.md)
+  covers all 36 team conditions and both success metrics. Group 2 includes
+  nine scored runs, 1,350 cells and 1,830 attempts.
 - [Fifty-task final results](qwen9b/test50-final.md): all 26 conditions and 1,300
   evaluations, with full-range and 0-50% success plots, resource plots, CSV and
   paired uncertainty. Execution and scoring completed on November 10, 2026.

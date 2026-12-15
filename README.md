@@ -13,6 +13,10 @@ history without undoing the agent's actions.
 
 ## Results
 
+The [L4 recovery results](documents/records/qwen9b/l4-g2-test50/README.md)
+cover **36 conditions on 50 held-out tasks across three seeds**. The report
+includes both team plots and all nine group 2 runs.
+
 The completed [compression study](documents/records/qwen9b/test50-final.md)
 covers **50 held-out tasks per condition and 26 conditions**, without recovery.
 Its results retain every execution failure, including the
@@ -26,7 +30,7 @@ A separate [recovery study](documents/records/qwen9b/dev19-recovery.md) covers
 raised AgentKV oracle success from 3/19 to 7/19 in this one-seed study.
 This is preliminary dev evidence; the cohorts are reported separately.
 
-The [results index](documents/records/README.md) collects both studies, their
+The [results index](documents/records/README.md) collects the studies, their
 plots and evidence, earlier pilots, and the recorded status of followups.
 
 ## Getting started

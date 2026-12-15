@@ -1,0 +1,10 @@
+method,retention_pct,policy,reference,oracle_difference_pp,ci95_low_pp,ci95_high_pp
+streamingllm,25,fixed,never,0.0,0.0,0.0
+streamingllm,25,dynamic,never,0.0,0.0,0.0
+streamingllm,25,dynamic,fixed,0.0,0.0,0.0
+rkv,90,fixed,never,4.0,-1.333,9.333
+rkv,90,dynamic,never,0.667,-4.0,6.0
+rkv,90,dynamic,fixed,-3.333,-10.0,2.667
+rkv,75,fixed,never,-2.667,-8.667,3.333
+rkv,75,dynamic,never,0.667,-6.0,7.333
+rkv,75,dynamic,fixed,3.333,-0.667,8.0
