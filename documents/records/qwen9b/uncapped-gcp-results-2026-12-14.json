@@ -102,6 +102,12 @@
    }
   }
  },
+ "per_cell_timing_export": {
+  "description": "Complete per-cell timing record for this run: one row per cell (300 cells) with the per-attempt budget_elapsed_seconds for every attempt, the per-cell elapsed_seconds as recorded in scores.json, attempt statuses, and first-attempt and oracle pass flags. The median cell times and the derived GPU-hours in this record were computed from these per-cell values. Column conventions follow the team cells.csv files (for example documents/records/qwen9b/l4-g2-test50/cells.csv on dev/yenna), extended with the per-attempt budget elapsed columns.",
+  "path": "documents/records/qwen9b/uncapped-gcp-cells-2026-12-14.csv",
+  "rows": 300,
+  "source": "derived from the cell.json and scores.json files of the local mirror at comet-fleet-rescue/uncapped-gcp/runs/"
+ },
  "record": "uncapped-gcp-results",
  "schema_version": 1,
  "scoring": {
