@@ -106,10 +106,18 @@ uncertainty and runtime failures limit claims of a general ranking.
   cells, all scored. Counts are per seed. The dynamic arm ran on a rented L4
   host; the record states the host of every unit and the measured difference.
   The [partition record](qwen9b/partitions-2026-12-07.json) gives the fleet split.
+  Timing per cell is in the [cells export](qwen9b/l4-fleet-g3-cells-2026-12-10.csv):
+  one row per cell with each attempt's status and the shared budget used when
+  it ended, so the second attempt's value is cumulative. The
+  [attempts export](qwen9b/l4-fleet-g3-attempts-2026-12-10.csv) has one row
+  per attempt with its component timings. Both come from the scored runs the
+  record names by execution digest.
 - [L4 full-cache control](qwen9b/l4-fleet-full-control-status-2026-12-08.json):
   the two-attempt full-cache control of that mirror at the same three seeds,
   150 cells, all scored. Authorized by one contributor and not reviewed by
-  the team.
+  the team. Its [cells export](qwen9b/l4-fleet-full-control-cells-2026-12-09.csv)
+  and [attempts export](qwen9b/l4-fleet-full-control-attempts-2026-12-09.csv)
+  have the same columns as the group 3 exports.
 
 ## Declared designs
 
