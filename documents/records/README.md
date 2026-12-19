@@ -132,7 +132,10 @@ when recorded. Completion refers to execution and scoring.
   it ended, so the second attempt's value is cumulative. The
   [attempts export](qwen9b/l4-fleet-g3-attempts-2026-12-10.csv) has one row
   per attempt with its component timings. Both come from the scored runs the
-  record names by execution digest.
+  record names by execution digest. The
+  [condition summaries](qwen9b/l4-g3-test50/conditions.csv) give latency,
+  decoding throughput, estimated FLOPs, memory and recovery cost per condition
+  and seed in the group 2 columns, from `comet analyze` on the same runs.
 - [L4 full-cache control](qwen9b/l4-fleet-full-control-status-2026-12-08.json):
   the two-attempt full-cache control of that mirror at the same three seeds,
   150 cells, all scored. Authorized by one contributor and not reviewed by
