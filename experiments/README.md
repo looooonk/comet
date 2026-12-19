@@ -10,14 +10,8 @@ repository occasionally, especially after a study finishes, a result is correcte
 or a research decision changes the interpretation. A stale entry is a dated
 snapshot, not a claim about the current scheduler or external storage.
 
-**Last synchronized:** December 18, 2026, against `main` at `c273dad`.
-This sync adds index rows for the studies that finished after November 14 and
-links each to its results and dated records. The seven entry pages are
-unchanged from the November 14 snapshot (`05774fa`), whose latest primary
-results are dated November 10. This sync adds documentation only and does not
-execute, rescore or change experiments.
-
-**December 12, 2026 update.** The [AgentKV recovery sweep on NVIDIA L4](../documents/records/qwen9b/l4-g4-test50/README.md) completed all nine batches on the held-out 50-task set. Both recovery policies improved success at 50% KV retention across three matched seeds.
+For the final study summary, see [Results](results.md). The dated evidence
+pages below preserve the original protocols, failures, and artifacts.
 
 ## Browse the studies
 
@@ -28,10 +22,10 @@ Server Edition per worker.
 
 | Entry | Evidence and status | Coverage | Main observation |
 | --- | --- | --- | --- |
-| [L4 recovery grid](../README.md#recovery-on-held-out-tasks-l4-50-test-tasks-three-seeds) | Completed and scored; test; L4, 21 GiB, four machines | 50 tasks, 36 conditions, 3 seeds; 5,400 cells, and a 150-cell full-cache control | AgentKV 50%: 16/150 without recovery, 29 with the fixed rebuild, 31 with the dynamic one; full cache 36/150 on another machine. |
-| [L4 rebuild after 2 calls](../README.md#rebuilding-earlier-l4-rebuild-after-2-tool-calls) | Completed and scored; test; L4, one host per method | 50 tasks, 12 conditions, 3 seeds; 1,800 cells | AgentKV 50%: 45/150 against 29 with the rebuild after 4 calls, on a different host. |
-| [L4 at 1,800 seconds](../README.md#raising-the-budget-l4-1800-seconds) | Completed and scored; test; L4 | 50 tasks, 2 conditions, 3 seeds; 300 cells | AgentKV 50%: 45 to 69 of 150; StreamingLLM 90%: 3 to 31. |
-| [A6000 test mirror](../README.md#the-a6000-mirror-cluster-rtx-a6000-50-test-tasks-three-seeds) | Executed; 8,250 of 8,550 cells scored after two scoring repairs; test; RTX A6000, 24 GiB | 50 tasks, 57 conditions, 3 seeds; oracle counts only | AgentKV 50%: 29/150 without recovery, 41 fixed, 39 dynamic. Six condition-seeds are missing, not zero. |
+| [L4 recovery grid](results.md#recovery-on-held-out-tasks-l4-50-test-tasks-three-seeds) | Completed and scored; test; L4, 21 GiB, four machines | 50 tasks, 36 conditions, 3 seeds; 5,400 cells, and a 150-cell full-cache control | AgentKV 50%: 16/150 without recovery, 29 with the fixed rebuild, 31 with the dynamic one; full cache 36/150 on another machine. |
+| [L4 rebuild after 2 calls](results.md#rebuilding-earlier-l4-rebuild-after-2-tool-calls) | Completed and scored; test; L4, one host per method | 50 tasks, 12 conditions, 3 seeds; 1,800 cells | AgentKV 50%: 45/150 against 29 with the rebuild after 4 calls, on a different host. |
+| [L4 at 1,800 seconds](results.md#raising-the-budget-l4-1800-seconds) | Completed and scored; test; L4 | 50 tasks, 2 conditions, 3 seeds; 300 cells | AgentKV 50%: 45 to 69 of 150; StreamingLLM 90%: 3 to 31. |
+| [A6000 test mirror](results.md#the-a6000-mirror-cluster-rtx-a6000-50-test-tasks-three-seeds) | Executed; 8,250 of 8,550 cells scored after two scoring repairs; test; RTX A6000, 24 GiB | 50 tasks, 57 conditions, 3 seeds; oracle counts only | AgentKV 50%: 29/150 without recovery, 41 fixed, 39 dynamic. Six condition-seeds are missing, not zero. |
 | [A6000 confirmation of recovery](../documents/records/qwen9b/a6000-dev38-recovery.md) | Completed and scored; dev; RTX A6000, 24 GiB; declared before it ran | 38 new tasks, 4 conditions, 3 seeds; 456 cells | AgentKV 50%: 18/114 without recovery, 31 fixed, 32 dynamic; full cache 42. All five declared hypotheses confirmed. |
 | [A6000 eviction schedule](../documents/records/qwen9b/a6000-dev57-schedule.md) | Completed and scored; dev; exploratory, not reviewed by the team | 57 tasks, 3 seeds; 570 cells | Compacting the first turn once after it is read, no rebuild: 46/114 on the new tasks against 18 for the default schedule. |
 | [Other A6000 and A100 dev studies](../documents/records/README.md#completed-studies) | Completed and scored unless the record says otherwise; dev; exploratory | Controls, protected prompt, published schedule, retry arms and portfolios, 80% retention, A100 cap confirmation | One rebuilt attempt against two never-rebuild attempts at equal KV is unresolved. |
@@ -49,6 +43,25 @@ seven older entries below them has its own page with the complete
 condition-level success table, figures, settings, failures and evidence links.
 Use the [reproducibility guide](reproducibility.md) to interpret metrics, recover
 the exact execution conditions, or regenerate an analysis or figure.
+
+## L4 run map
+
+Every group covers 1,350 cells: three selector/retention settings × three
+policies × three seeds × 50 held-out tasks. The same 50 tasks and seeds
+(17, 29, 31) are used throughout.
+
+| Group | Coverage | Cell export |
+| --- | --- | --- |
+| 1 | StreamingLLM 50%, 75%, 90% | [CSV](../documents/records/qwen9b/l4-fleet-g1-cells-2026-12-09.csv) |
+| 2 | StreamingLLM 25%; R-KV 75%, 90% | [CSV](../documents/records/qwen9b/l4-g2-test50/cells.csv) |
+| 3 | R-KV 25%, 50%; AgentKV 90% | [CSV](../documents/records/qwen9b/l4-fleet-g3-cells-2026-12-10.csv) |
+| 4 | AgentKV 25%, 50%, 75% | [CSV](../documents/records/qwen9b/l4-g4-test50/cells.csv) |
+| Control | Full KV, no rebuild (150 cells) | [CSV](../documents/records/qwen9b/l4-fleet-full-control-cells-2026-12-09.csv) |
+
+The group configurations are under [configs/qwen9b/l4](../configs/qwen9b/l4/).
+For pooled counts across the paired seeds within a condition, use the
+[team grid](../documents/records/qwen9b/l4-g2-test50/team-grid.csv).
+For reproduction commands, use [Reproduce COMET](reproduce.md).
 
 ## How this relates to the repository
 
