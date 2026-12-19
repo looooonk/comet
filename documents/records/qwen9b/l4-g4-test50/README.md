@@ -1,33 +1,33 @@
 # AgentKV recovery on NVIDIA L4
 
-**Rebuilding the KV cache helped most at 50% retention.** Across three matched seeds, success rose from 16/150 with recovery disabled to 29/150 with fixed recovery and 31/150 with dynamic recovery. The two extra successes for dynamic recovery amount to 1.3 percentage points over fixed recovery, with a paired 95% interval of −3.3 to +6.0 points. These runs support enabling recovery at 50% retention, but leave the choice of trigger open.
+**Rebuilding the KV cache helped most at 50% retention.** Across three matched seeds, oracle success rose from 10.7% without recovery to 19.3% with Fixed@4 and 20.7% with Dynamic. Dynamic led Fixed@4 by 1.3 percentage points, with a paired 95% interval of −3.3 to +6.0 points. These runs support enabling recovery at 50% retention, but leave the choice of trigger open.
 
 ## Results by retention
 
-Each entry counts successful task–seed pairs out of 150. The same 50 held-out AppWorld tasks appear under each seed. Oracle success counts a task if either of up to two sequential attempts succeeded within their shared 120-second budget. It assumes perfect selection. First-attempt success shows what was already solved on the initial try.
+Each rate covers 150 task–seed pairs. The same 50 held-out AppWorld tasks appear under each seed. Oracle success counts a pair if either of up to two sequential attempts succeeded within their shared 120-second budget. It assumes perfect selection. First-attempt success shows what was already solved on the initial try.
 
-| KV retained | Oracle, never | Oracle, fixed | Oracle, dynamic | First attempt, never | First attempt, fixed | First attempt, dynamic |
+| KV retained | First, Never | Oracle, Never | First, Fixed@4 | Oracle, Fixed@4 | First, Dynamic | Oracle, Dynamic |
 |---|---:|---:|---:|---:|---:|---:|
-| 75% | 38 | 42 | 32 | 33 | 36 | 27 |
-| 50% | 16 | 29 | 31 | 16 | 27 | 31 |
-| 25% | 0 | 2 | 2 | 0 | 2 | 2 |
+| 75% | 22.0% | 25.3% | 24.0% | 28.0% | 18.0% | 21.3% |
+| 50% | 10.7% | 10.7% | 18.0% | 19.3% | 20.7% | 20.7% |
+| 25% | 0.0% | 0.0% | 1.3% | 1.3% | 1.3% | 1.3% |
 
-- **75% retention.** Fixed recovery led dynamic recovery by 10 successes. Its four-success advantage over disabled recovery was less certain (+2.7 percentage points, paired 95% interval −4.7 to +10.0).
-- **50% retention.** Fixed and dynamic recovery both improved on disabled recovery in each seed. All 31 dynamic successes occurred on the first attempt. The observed gain therefore does not require a second attempt to explain it.
-- **25% retention.** Each recovery policy solved only 2/150 task–seed pairs, both in seed 17. Under this budget, recovery offered little practical benefit at the most aggressive compression level tested.
+- **75% retention.** Fixed@4 led Dynamic by 6.7 percentage points in oracle success. Its advantage over Never was less certain (+2.7 points, paired 95% interval −4.7 to +10.0).
+- **50% retention.** Fixed@4 and Dynamic both improved on Never in each seed. Every Dynamic success occurred on the first attempt. The observed gain therefore does not require a second attempt to explain it.
+- **25% retention.** Both recovery policies reached only 1.3% oracle success, all at seed 17. Under this budget, recovery offered little practical benefit at the most aggressive compression level tested.
 
 ## All nine scored batches
 
-Each success column is out of 50. Interruptions count attempts across all three retention levels within a batch. They remained in scoring. The unequal interruption counts limit how precisely these differences can be attributed to the recovery policy.
+Each retention column counts oracle successes out of 50 tasks per seed. Interruptions count attempts across all three retention levels within a batch. They remained in scoring. The unequal interruption counts limit how precisely these differences can be attributed to the recovery policy.
 
 | Recovery | Seed | 75% | 50% | 25% | Interrupted attempts |
 |---|---:|---:|---:|---:|---:|
 | Never | 17 | 11 | 6 | 0 | 14 |
 | Never | 29 | 13 | 4 | 0 | 10 |
 | Never | 31 | 14 | 6 | 0 | 13 |
-| Fixed | 17 | 11 | 10 | 2 | 8 |
-| Fixed | 29 | 15 | 11 | 0 | 6 |
-| Fixed | 31 | 16 | 8 | 0 | 11 |
+| Fixed@4 | 17 | 11 | 10 | 2 | 8 |
+| Fixed@4 | 29 | 15 | 11 | 0 | 6 |
+| Fixed@4 | 31 | 16 | 8 | 0 | 11 |
 | Dynamic | 17 | 10 | 10 | 2 | 0 |
 | Dynamic | 29 | 11 | 9 | 0 | 0 |
 | Dynamic | 31 | 11 | 12 | 0 | 1 |

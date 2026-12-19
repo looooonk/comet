@@ -14,7 +14,7 @@ export COMET_REPO="$PWD"
 
 ## Check the headline without a GPU
 
-Count first-attempt and either-attempt successes from the task-level exports.
+Compute first-attempt and oracle success rates from the task-level exports.
 The same 50 tasks occur under each of seeds 17, 29 and 31 in all four rows.
 
 ```bash
@@ -33,18 +33,19 @@ for policy in ["never", "fixed", "dynamic", "full"]:
     rows = full if policy == "full" else [r for r in agent if r["policy"] == policy]
     assert len(rows) == len(pairs) == 150
     assert {(r["task_id"], r["seed"]) for r in rows} == pairs
-    print(policy, sum(int(r["first_success"]) for r in rows),
-          sum(int(r["oracle_success"]) for r in rows))
+    first = sum(int(r["first_success"]) for r in rows) / len(rows)
+    oracle = sum(int(r["oracle_success"]) for r in rows) / len(rows)
+    print(policy, f"{first:.1%}", f"{oracle:.1%}")
 PY
 ```
 
-Expected output, with first-attempt counts followed by oracle counts:
+Expected output, with first-attempt rates followed by oracle rates:
 
 ```text
-never 16 16
-fixed 27 29
-dynamic 31 31
-full 31 36
+never 10.7% 10.7%
+fixed 18.0% 19.3%
+dynamic 20.7% 20.7%
+full 20.7% 24.0%
 ```
 
 The [group 4 analysis](records/qwen9b/l4-g4-test50/README.md) gives the
@@ -102,7 +103,7 @@ runs the two-task train pilot, freezes nine prepared configurations, then
 executes, scores and analyzes them. This covers AgentKV at 25%, 50% and 75%.
 The reference loop runs the three already frozen full-cache units. Together
 these used about **46 hours** of task time on one L4, plus setup and scoring.
-Timing and interruptions can change success counts even with fixed seeds.
+Timing and interruptions can change success rates even with fixed seeds.
 
 ```bash
 unset COMET_RESUME COMET_MAX_CELLS COMET_INTEGRATION_SMOKE
@@ -123,7 +124,7 @@ done
 
 Read the fresh scores in the same order as the offline check. The original
 control ran on a different host. Running it here keeps the new comparison on
-one machine. Keep the new measurements separate from the published counts.
+one machine. Keep the new measurements separate from the published rates.
 
 ```bash
 python - <<'PY'
@@ -142,8 +143,9 @@ for prefix, policy in [("g4/n4", "never"), ("g4/m4", "fixed"),
         selected = [r for r in scores["cells"] if r["condition"]["id"] == condition]
         assert len(selected) == 50
         rows.extend(selected)
-    print(policy, sum(r["single_attempt_success"] for r in rows),
-          sum(r["oracle_success"] for r in rows))
+    first = sum(r["single_attempt_success"] for r in rows) / len(rows)
+    oracle = sum(r["oracle_success"] for r in rows) / len(rows)
+    print(policy, f"{first:.1%}", f"{oracle:.1%}")
 PY
 ```
 

@@ -2,11 +2,11 @@
 
 [Team counts by seed](team-grid.csv) · [Group 2 runs](#group-2-results) · [Cell outcomes](cells.csv) · [Presentation figures](../figures/presentation/)
 
-At 50% KV retention, AgentKV solved **16 of 150** task–seed pairs without
-recovery, **29** with fixed recovery and **31** with dynamic recovery.
-All 31 dynamic successes came on the first attempt. At 75% retention, fixed
-recovery led with 42 successes, compared with 38 without recovery and 32
-with dynamic recovery.
+At 50% KV retention, AgentKV reached **10.7%** oracle success without
+recovery, **19.3%** with Fixed@4 and **20.7%** with Dynamic.
+Every Dynamic success came on the first attempt. At 75% retention, Fixed@4
+led with 28.0% oracle success, compared with 25.3% without recovery and
+21.3% with Dynamic.
 
 ![Line plots of oracle and first-attempt successes by KV retention for all three methods](../figures/l4-recovery-lines.png)
 
@@ -44,16 +44,16 @@ Each entry shows **first-attempt / oracle successes** out of 50 tasks.
 | Never | 17 | 0 / 0 | 10 / 11 | 9 / 9 |
 | Never | 29 | 0 / 0 | 9 / 9 | 10 / 10 |
 | Never | 31 | 0 / 0 | 9 / 9 | 13 / 13 |
-| Fixed | 17 | 0 / 0 | 12 / 13 | 9 / 9 |
-| Fixed | 29 | 0 / 0 | 12 / 13 | 9 / 10 |
-| Fixed | 31 | 0 / 0 | 9 / 9 | 9 / 9 |
+| Fixed@4 | 17 | 0 / 0 | 12 / 13 | 9 / 9 |
+| Fixed@4 | 29 | 0 / 0 | 12 / 13 | 9 / 10 |
+| Fixed@4 | 31 | 0 / 0 | 9 / 9 | 9 / 9 |
 | Dynamic | 17 | 0 / 0 | 8 / 10 | 10 / 11 |
 | Dynamic | 29 | 0 / 0 | 8 / 11 | 11 / 12 |
 | Dynamic | 31 | 0 / 0 | 9 / 9 | 10 / 10 |
 
-At 90% retention, fixed recovery raised R-KV oracle success from 29/150 to
-35/150, a difference of 4.0 percentage points (paired 95% interval −1.3 to
-+9.3). At 75%, it fell from 32/150 to 28/150. All R-KV policy intervals
+At 90% retention, Fixed@4 raised R-KV oracle success from 19.3% to
+23.3%, a difference of 4.0 percentage points (paired 95% interval −1.3 to
++9.3). At 75%, it fell from 21.3% to 18.7%. All R-KV policy intervals
 include zero. StreamingLLM at 25% had no successes under any policy, so its
 bootstrap differences are identically zero on this sample.
 

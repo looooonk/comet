@@ -81,8 +81,11 @@ for input in "$FOLLOW"/inputs/*-seed*.json; do
 done
 ```
 
-For each condition, sum `single_attempt_success` and `oracle_success` in the
-three `scores.json` files over 150 cells. Compare to the [published counts](records/qwen9b/figures/presentation/additional-counts.csv).
-Use each cell's `elapsed_seconds` once for [timing](compute.md#correction-to-the-1800-second-record).
+For each condition, average `single_attempt_success` and `oracle_success` over
+all 150 cells in the three `scores.json` files. For retry-only success, subtract
+the first rate from the second before rounding to one decimal place as a
+percentage. Compare with the [published rates](results.md#rebuilding-earlier-l4-rebuild-after-2-tool-calls).
+For [median time](results.md#raising-the-budget-l4-1800-seconds), use each
+cell's [`elapsed_seconds` once](compute.md#correction-to-the-1800-second-record).
 The AgentKV deadline comparison also changed hosts. No full-cache or R-KV
 measurement was recorded at 1,800 seconds.
