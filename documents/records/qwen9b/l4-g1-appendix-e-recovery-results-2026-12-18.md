@@ -136,7 +136,46 @@ Filled 2026-12-18 into appendix/resources.tex and verified in the compiled PDF (
 | streamingllm_50_fixed | 13.42 | 118 | 19.43 |
 | streamingllm_50_dynamic | 13.42 | 110 | 19.11 |
 
-Still open in the same table: the PFLOP column and the Recovery columns for the StreamingLLM rows remain dashes. The PFLOP column is a modeled estimate from the team's analysis pipeline, not a logged counter, and the Recovery columns have no verified aggregate computed yet; neither was filled on 2026-12-18.
+## Filled later on 2026-12-18: PFLOP and the Recovery columns
+
+An earlier version of this record stated that the PFLOP column and the Recovery columns for the StreamingLLM rows remained open. Both were filled later the same evening, after the three metrics above, and verified in the compiled paper (Appendix E, page 15; the compile finished with 0 errors and the paper stays at 17 pages).
+
+### PFLOP for the nine StreamingLLM rows
+
+| Condition | PFLOP |
+|---|---|
+| streamingllm_90_never | 20.53 |
+| streamingllm_90_fixed | 26.31 |
+| streamingllm_90_dynamic | 25.70 |
+| streamingllm_75_never | 19.20 |
+| streamingllm_75_fixed | 21.62 |
+| streamingllm_75_dynamic | 20.19 |
+| streamingllm_50_never | 19.73 |
+| streamingllm_50_fixed | 27.14 |
+| streamingllm_50_dynamic | 24.02 |
+
+Each value is the sum of the recorded per-attempt estimated_flops over all attempts in the same fleet-g1 mirror unit files used above, divided by 1e15. Six attempts across the nine units carry no estimated_flops and contribute nothing to the sums.
+
+### Recovery Admitted and s/cell for the six fixed@4 and dynamic rows
+
+| Condition | Admitted | Recovery (s/cell) |
+|---|---|---|
+| streamingllm_90_fixed | 56 | 2.12 |
+| streamingllm_90_dynamic | 49 | 2.19 |
+| streamingllm_75_fixed | 33 | 0.92 |
+| streamingllm_75_dynamic | 10 | 0.41 |
+| streamingllm_50_fixed | 99 | 2.63 |
+| streamingllm_50_dynamic | 44 | 1.63 |
+
+These were computed under the repo's own recovery_summary definition (src/comet/analysis/observations.py on main): Admitted is the count of triggered recovery events whose result.admitted is true over the row's 150 cells, and s/cell is the sum of result.seconds over triggered events divided by 150. That arithmetic reproduces Yenna's printed Appendix E values exactly on every checkable row (StreamingLLM 25 dynamic: 107 and 4.26; R-KV 90 fixed: 219 and 9.25; R-KV 90 dynamic: 190 and 8.71; R-KV 75 fixed: 200 and 8.46; R-KV 75 dynamic: 189 and 8.89). Group 1 coverage is complete: every triggered event carries an admitted flag and a seconds value, and there are no denials, so no star applies. The admitted counts also match the per-attempt rebuilds sums computed independently from the same unit files.
+
+### Group 3 PFLOP recheck
+
+No estimated_flops exists for group 3 in any reachable file: the attempts export on main (l4-fleet-g3-attempts-2026-12-10.csv) carries rebuilds and a timings breakdown but no flops column, and the group 3 status record contains the string flop zero times. The group 3 rows therefore keep their dashes in all four metrics (decode throughput, peak KV, GPU memory, and PFLOP).
+
+### Correction note on Attempts Total
+
+The Attempts Total values printed in Appendix E match the mirror records exactly. An apparent mismatch that surfaced during the 2026-12-18 work came from a transcription error in an expedited first read of the table, not from the paper and not from the records.
 
 ## Group 3 (R-KV 50 and 25, AgentKV 90): not recoverable, rows keep their dashes
 
