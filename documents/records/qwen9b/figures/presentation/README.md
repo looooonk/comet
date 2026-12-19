@@ -21,9 +21,10 @@ time budget. Failures and interruptions stay in the denominator.
 
 ![AgentKV at 50% retention went from 45 to 69 successes, and StreamingLLM at 90% went from 3 to 31.](budget.png)
 
-The 1,800-second counts match [the paper results reported on main](https://github.com/looooonk/comet/blob/a5d19d3d8f665dccf6886e32a4ea9c66caa917c5/README.md#raising-the-budget-l4-1800-seconds).
-The original slide supplied those counts before the team published the summary.
-The raw follow-up records were unavailable. AgentKV also changed hosts from
+The 1,800-second counts can be checked against the
+[run summary](../../uncapped-gcp-results-2026-12-14.json) and
+[cell-level export](../../uncapped-gcp-cells-2026-12-14.csv).
+AgentKV also changed hosts from
 Vast.ai to Google Cloud, so its gain cannot be attributed to time alone.
 
 ## Rebuild the figures
