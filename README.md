@@ -1,4 +1,4 @@
-# COMET: Eviction Timing and KV Cache Recovery for Tool-Using Agents
+# COMET: Co-Optimizing Memory Efficiency and Test-Time Compute
 
 > **Course:** COMS E6998 008 Scaling LLMs: Systems, Optimization, and Emerging Paradigms, Columbia University
 > **Semester:** Fall 2026
@@ -94,7 +94,7 @@ their own licenses.
 
 ```bibtex
 @misc{t052026sllm,
-  title  = {COMET: Eviction Timing and KV Cache Recovery for Tool-Using Agents},
+  title  = {COMET: Co-Optimizing Memory Efficiency and Test-Time Compute},
   author = {Cai, Shangchen and Bai, Yihan and He, Henry and Hwang, Yenna},
   year   = {2026},
   note   = {SLLM Fall 2026 Final Project, Columbia University},
