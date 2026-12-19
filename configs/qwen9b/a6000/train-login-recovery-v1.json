@@ -1,0 +1,55 @@
+{
+  "extends": "pilot-test50-recovery-v1.json",
+  "experiment_id": "qwen9b-train-login-recovery-a6000-v1",
+  "split": "train",
+  "task_ids": [
+    "aa8502b_2",
+    "302c169_2",
+    "cf6abd2_1",
+    "ce359b5_2",
+    "82e2fac_2",
+    "c901732_3",
+    "7d7fbf6_1",
+    "3c13f5a_3",
+    "e7a10f8_1",
+    "76f2c72_3",
+    "2a163ab_3",
+    "34d9492_2",
+    "afc0fce_1",
+    "771d8fc_2",
+    "27e1026_3",
+    "287e338_2",
+    "e85d92a_1",
+    "b0a8eae_1",
+    "e3d6c94_3",
+    "29caf6f_2",
+    "6ea6792_2",
+    "d0b1f43_3",
+    "229360a_1",
+    "6104387_3"
+  ],
+  "conditions": [
+    {
+      "id": "agentkv_50_never",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "never",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_fixed",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "fixed",
+      "max_attempts": 2
+    },
+    {
+      "id": "agentkv_50_login_error",
+      "method": "agentkv",
+      "retention": 0.5,
+      "recovery": "login_error",
+      "max_attempts": 2
+    }
+  ],
+  "notes": "Exploratory train pilot. One task per family by outcome-blind SHA-256 order. Paired first-attempt success is primary. Offline oracle success and recovery cost are secondary."
+}

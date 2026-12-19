@@ -17,6 +17,8 @@ unchanged from the November 14 snapshot (`05774fa`), whose latest primary
 results are dated November 10. This sync adds documentation only and does not
 execute, rescore or change experiments.
 
+**December 12, 2026 update.** The [AgentKV recovery sweep on NVIDIA L4](../documents/records/qwen9b/l4-g4-test50/README.md) completed all nine batches on the held-out 50-task set. Both recovery policies improved success at 50% KV retention across three matched seeds.
+
 ## Browse the studies
 
 Counts below are task/condition/seed **cells**, not independent samples. A cell

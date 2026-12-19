@@ -15,6 +15,10 @@ uncertainty and runtime failures limit claims of a general ranking.
 
 ## Completed studies
 
+- [AgentKV recovery timing on RTX A6000](qwen9b/a6000-dev19-timing/README.md) compares six rebuild policies on 19 paired dev tasks at 50% retention.
+
+- [AgentKV recovery on NVIDIA L4](qwen9b/l4-g4-test50/README.md) covers nine scored batches, 50 test tasks, three seeds and three KV retention levels.
+
 - [Fifty-task final results](qwen9b/test50-final.md): all 26 conditions and 1,300
   evaluations, with full-range and 0-50% success plots, resource plots, CSV and
   paired uncertainty. Execution and scoring completed on November 10, 2026.

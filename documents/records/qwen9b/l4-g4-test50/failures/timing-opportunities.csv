@@ -1,0 +1,7 @@
+policy,observed,threshold_reached,with_tool_error,reached_before_first_failed_call,reached_after_error_observed
+never,137,0,102,0,0
+fixed-1,137,137,102,75,27
+fixed-2,137,134,102,64,38
+fixed-3,137,129,102,56,46
+fixed-4,137,127,102,41,60
+dynamic,137,129,102,39,63
