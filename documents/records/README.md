@@ -1,4 +1,6 @@
-# Results
+# Experiment records
+
+[Results and figures](../results.md) · [Reproduction](../reproduce.md) · [Timing and corrections](../compute.md)
 
 For a guided view of the studies, settings, figures and reproducibility conditions,
 start with the [experiment ledger](../../experiments/README.md). This directory
@@ -13,7 +15,16 @@ Earlier L4 and Blackwell pilots have smaller samples. Keep hardware cohorts and 
 stages separate. Oracle success assumes perfect selection among attempts;
 uncertainty and runtime failures limit claims of a general ranking.
 
+The exploratory RTX A6000 studies flagged below were awaiting team review
+when recorded. Completion refers to execution and scoring.
+
 ## Completed studies
+
+- [Main L4 comparison](../results.md#recovery-on-held-out-tasks-l4-50-test-tasks-three-seeds)
+  with [group exports and full-cache control](../../experiments/README.md#l4-run-map).
+- [Fixed@2 and longer deadline](../followups.md) with sources for all three
+  selectors. For the 1,800-second study use [corrected cell times](../compute.md#correction-to-the-1800-second-record)
+  in place of the summed attempt times in the original summary.
 
 - [L4 recovery grid and group 2 results](qwen9b/l4-g2-test50/README.md)
   covers all 36 team conditions and both success metrics. Group 2 includes
@@ -76,37 +87,36 @@ uncertainty and runtime failures limit claims of a general ranking.
 - [RTX A6000 controls on the first 19 tasks](qwen9b/a6000-dev19-controls.md):
   pinned prompt, text reminder and symptom-triggered rebuild, the 19-task
   part of the declared analysis, with a confound found in the pinned arm.
-  Exploratory and not reviewed by the team.
+  Exploratory.
 - [RTX A6000 controls on 57 tasks](qwen9b/a6000-dev57-controls.md): the
   declared analysis of the pinned prompt, text reminder and symptom-triggered
   rebuild over both controls studies, with the second study's execution.
-  Exploratory and not reviewed by the team.
+  Exploratory.
 - [RTX A6000 at 80% retention](qwen9b/a6000-dev19-retention80.md): AgentKV
   with no rebuild, the fixed rebuild and the symptom-triggered rebuild on the
   first 19 tasks, first-attempt twins and rebuild-or-not choice rules.
-  Exploratory and not reviewed by the team.
+  Exploratory.
 - [RTX A6000 corrected protected-prompt control](qwen9b/a6000-dev57-prompt-budget.md):
   the declared analysis of a prompt pinned outside the 50% budget, with and
   without a rebuild, against the same entry count with nothing pinned, over
-  57 tasks. Exploratory and not reviewed by the team.
+  57 tasks. Exploratory.
 - [RTX A6000 eviction schedule on 57 tasks](qwen9b/a6000-dev57-schedule.md):
   the declared analysis of compacting the first turn or every turn once
   after it is read, with and without a rebuild, with the qualification and
-  smoke run of its source. Exploratory and not reviewed by the team.
+  smoke run of its source. Exploratory.
 - [RTX A6000 retry portfolios on 38 tasks](qwen9b/a6000-dev38-retry-mix.md):
   the declared analysis of mixing full-cache and rebuilt attempts across
-  retries, with a hotter full-cache control. Exploratory and not reviewed by
-  the team.
+  retries, with a hotter full-cache control. Exploratory.
 - [RTX A6000 published schedule on 57 tasks](qwen9b/a6000-dev57-published-schedule.md):
   the declared analysis of AgentKV with the paper's eviction trigger and a
   4,096-entry budget, and of the same budget held at every turn, with the
   entries each arm held and the qualification and smoke run of its source.
-  Exploratory and not reviewed by the team.
+  Exploratory.
 - [RTX A6000 rebuild or retry on 57 tasks](qwen9b/a6000-dev38-retry-arms.md):
   the declared analysis of one rebuilt attempt against twice as many
   never-rebuild attempts at equal occupied KV, with the 38 confirmation
   tasks on one rented host, its qualification and its measured difference
-  from the cluster nodes. Exploratory and not reviewed by the team.
+  from the cluster nodes. Exploratory.
 - [Dev confirmation of the policy kept by the A100 search](qwen9b/a100-cap-confirmation.md):
   the kept policy against the baseline at 1,024 entries on the 57 dev tasks,
   one seed: 4 against 2 solved, unresolved. The run at 2,048 entries has no

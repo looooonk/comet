@@ -1,96 +1,100 @@
 # COMET: Co-Optimizing Memory Efficiency and Test-Time Compute
 
-> **Course:** COMS E6998 008 Scaling LLMs: Systems, Optimization, and Emerging Paradigms, Columbia University
-> **Semester:** Fall 2026
-> **Instructor:** Dr. Kaoutar El Maghraoui
+**Team T05** · COMS E6998 008 Scaling LLMs · Columbia University · Fall 2026 · Dr. Kaoutar El Maghraoui
 
-How should an AI agent spend limited time and memory: remembering more, trying
-again, or recovering information it has discarded? COMET measures that
-trade-off for Qwen3.5-9B on AppWorld, a benchmark of tasks that require an
-agent to use apps and tools.
+**Own theme** · KV cache compression, test-time compute and the cost of tool-using agents
 
-## Start here
+[Presentation (PDF)](deliverables/T05_SLLM_Final_Presentation.pdf) · [Results and figures](documents/results.md) · [Reproduce](documents/reproduce.md) · [GPU accounting](documents/compute.md) · [Experiment ledger](experiments/README.md)
 
-- [Full results](experiments/results.md) and [study index](experiments/README.md)
-- [Reproduce the experiments](experiments/reproduce.md)
-- [Final presentation](https://docs.google.com/presentation/d/14JWwgxJZwaVS-ETwVL1zq35MbbZdZJuAoa0GDf3SMpI/edit)
-- [Original proposal](documents/proposal.pdf)
+A tool-using agent may discard a calendar event ID before it knows which
+meeting to edit. Should it spend part of its deadline rereading the transcript,
+or save that time for a fresh attempt? COMET studies how that choice affects
+task success as the agent’s history grows and GPU memory stays fixed.
 
-## Methods and setup
+## Main result
 
-| Selector | What it keeps |
-| --- | --- |
-| Full KV (baseline) | Every attention KV entry; no eviction or rebuild. |
-| StreamingLLM | The first 16 entries and the newest entries within the budget. |
-| R-KV | Entries scored by recent queries, with a penalty for redundancy. |
-| AgentKV | Entries scored using queries from the prompt, reasoning, tool-call, and tool-response phases. |
+With **AgentKV at 50% retention**, allowing one rebuild nearly doubled success on
+50 held-out AppWorld tasks. All three policies ran on the same L4 host with
+seeds 17, 29 and 31. Success counts are out of 150 task–seed pairs.
 
-All three selectors use the same Transformers backend and Qwen3.5-9B in BF16. The main L4 experiments use 50 held-out AppWorld tasks, seeds 17/29/31, four retention levels (25/50/75/90%), and three recovery policies: Never, Fixed@4, and Dynamic (at least 3 tool calls **and** 6,144 context tokens). That is **36 conditions and 5,400 cells**, plus a separate 150-cell full-cache control.
+| Rebuild policy | First attempt | Either attempt | Either-attempt change vs. Never, points (95% CI) |
+| --- | ---: | ---: | ---: |
+| Never | 16 | 16 | Reference |
+| Fixed after 4 tool calls | 27 | 29 | +8.7 [2.7, 15.3] |
+| Dynamic after ≥3 calls and ≥6,144 tokens | 31 | 31 | +10.0 [4.7, 16.0] |
 
-A rebuild rereads the transcript within the same attempt and reapplies the same retention rule, without replaying tools. A retry starts from the original task state. Up to two attempts, including tools and rebuilding, share 120 seconds per cell. The context limit is 16,384 tokens and the L4 device-memory cap is 21 GiB. AppWorld judges the final app state offline. First-attempt success counts the initial try; either-attempt (oracle) success credits either try and assumes perfect selection.
+Either-attempt success assumes perfect selection. The [paired task bootstrap](documents/records/qwen9b/l4-g4-test50/README.md)
+leaves the difference between triggers unresolved. Full KV solved 31 pairs
+on the first attempt and 36 overall on another host.
 
-See the [technical background](documents/taxonomy.md), [runtime and configuration pins](dependencies.lock.json), and [full methods, results, and compute accounting](experiments/results.md) for details.
+On an RTX A6000, delaying the first eviction until the entire prompt had been
+read raised success on 38 development variants **from 18/114 to 46/114** without a rebuild.
+[That separate study](documents/records/qwen9b/a6000-dev57-schedule.md) suggests
+that preserving instructions early can matter more than recovering them later.
 
-## Results
+## What we compared
 
-| Finding | Result | Evidence |
+| Method | What it keeps | Why include it |
 | --- | --- | --- |
-| Recovery at half retention | AgentKV solved **16/150** without rebuilding, **29/150** with Fixed@4, and **31/150** with Dynamic. On first attempts the counts were 16, 27, and 31. The data do not establish a winner between triggers. | [Held-out L4 grid](experiments/results.md#recovery-on-held-out-tasks-l4-50-test-tasks-three-seeds) |
-| Earlier recovery | Fixed@2 reached **45/150** for AgentKV at 50% retention. The full-cache control solved **36/150**. The settings ran on different hosts, so the comparison does not isolate the trigger or compression. | [Fixed@2 follow-up](experiments/results.md#rebuilding-earlier-l4-rebuild-after-2-tool-calls) |
-| When eviction begins | On 38 development variants, deferring eviction until after the full prompt raised success without rebuilding from **18/114 to 46/114**. Under the deferred schedule, a later rebuild gave no clear additional gain. | [Eviction-schedule study](documents/records/qwen9b/a6000-dev57-schedule.md) |
-| Longer deadline | With Fixed@2 and 1,800 seconds, AgentKV 50% rose **45→69** and StreamingLLM 90% rose **3→31** out of 150. Compare each method only with its own shorter-budget run. | [Longer-deadline follow-up](experiments/results.md#raising-the-budget-l4-1800-seconds) |
+| Full KV | Every attention key and value | Reference without eviction or rebuilding |
+| StreamingLLM | First 16 entries and the most recent entries that fit | Tests how far position alone goes |
+| R-KV | Keys that recent queries attend to, with a redundancy penalty | Tests whether removing similar entries preserves more useful history |
+| AgentKV | Entries scored by prompt, reasoning, tool-call and tool-response queries | Tests whether the phase of an interaction helps identify useful history |
 
-The most useful result is that **when the first eviction happens can matter more than rebuilding later**. The rebuild still needs GPU headroom for the full cache and temporary workspace. Ordinary decoding uses the smaller retained KV cache, but the current implementation has not shown that recovery fits on a GPU sized only for the compressed cache. The dev finding is not a held-out replication.
+The [literature map](documents/taxonomy.md) places these selectors alongside
+attention-based eviction (H₂O and SnapKV), quantization (KIVI) and retrieval
+(RepairKV). [Published comparisons](documents/results.md#comparison-with-published-results)
+explain why reasoning accuracy and long-stream stability can differ from
+task success under a deadline.
 
-## Repository layout
+The main grid crosses all three selectors with 25%, 50%, 75% and 90% retention
+and the three policies above. Each task–condition–seed combination is one cell.
+The 5,400 compressed cells and 150 full-cache controls all use Qwen3.5-9B in BF16, Transformers 5.22.2, one NVIDIA L4, batch size one,
+a 16,384-token context and a 21 GiB cap. Up to two sequential attempts share 120 seconds.
+A rebuild rereads the transcript and reapplies eviction without replaying tools.
+It must fit under the same cap. AppWorld scores saved outcomes offline.
 
-| Path | Start here for |
-| --- | --- |
-| [src/comet/](src/comet/) | The shared runner, [inference engines](src/comet/engine/), [recovery policies](src/comet/policies.py), and [analysis](src/comet/analysis/). |
-| [configs/](configs/) | Versioned configurations; the [run map](experiments/README.md#l4-run-map) identifies the ones used for the main result. |
-| [scripts/](scripts/) and [infra/](infra/) | Setup, experiment launchers, and GPU environments. |
-| [tests/](tests/) | Budget, cache, recovery, evaluation, and other regression checks. |
-| [experiments/](experiments/) | Study index, detailed comparisons, and reproduction steps. |
-| [documents/records/](documents/records/) | Recorded outcomes, timing exports, and figures. |
+**Changes since the [proposal](documents/proposal.pdf).** Qwen3-8B solved
+[none of the pilot tasks](experiments/legacy.md#corrected-appworld-scoring-and-prompt-comparison).
+We switched to Qwen3.5-9B and a [Transformers backend](documents/hybrid-backend.md)
+to preserve its recurrent state, keeping Mini-SGLang's selectors. Limited A100 availability
+led us to qualify other GPUs and report each hardware cohort separately.
 
 ## Reproduce
 
-Start with [Reproduce COMET](experiments/reproduce.md). It separates a GPU rerun from offline figure regeneration. To inspect the main result without a GPU, start with the [36-condition CSV](documents/records/qwen9b/l4-g2-test50/team-grid.csv) or the [published plots and plotting instructions](documents/records/qwen9b/figures/presentation/README.md).
+[Check the counts in seconds or rerun on an L4](documents/reproduce.md).
+The [task-level exports](experiments/README.md#l4-run-map) support an offline
+recount with Python 3. For a fresh run, follow the [L4 setup](documents/reproduce.md#set-up-one-nvidia-l4)
+and use the [group 4 launcher](infra/gcp/run_agentkv_g4.sh) for the three
+AgentKV policies. The main comparison including full cache used
+[176.49 GPU-hours of charged task time](documents/compute.md).
 
-## Team
+[Configuration files](configs/qwen9b/l4/) feed the [shared runner](src/comet/runner.py)
+through [launch scripts](scripts/). [Tests](tests/) cover state, budgets and
+evaluation. [Run records](documents/records/) contain the source tables and figures.
 
-- **Team ID:** T05
-- **Theme:** own theme: KV cache compression against test-time compute for
-  agents, combining week 6 (KV cache compression), week 10 (test-time compute)
-  and week 11 (agent systems and their cost)
-- **Members:**
-  - Yihan Bai (yb2643, GitHub: @GordonBai)
-  - Henry He (sh4421, GitHub: @HenryWashuHe)
-  - Yenna Hwang (th3213, GitHub: @looooonk)
-  - Shangchen (Chad) Cai (sc5386, GitHub: @sc5386)
+## Team and contributions
 
-### Contribution statements
+All four authors designed the study and wrote the paper.
 
-- **Yihan Bai:** Ran AgentKV trials and analyzed failed tool calls.
-- **Henry He:** Tested eviction schedules and ran the full-cache control.
-- **Yenna Hwang:** Built the inference pipeline and combined the L4 results.
-- **Shangchen (Chad) Cai:** Tested recovery after two calls across all three
-  methods.
+- **Shangchen (Chad) Cai** (sc5386, [@sc5386](https://github.com/sc5386)) built the infrastructure for StreamingLLM at 50–90% retention, ran those experiments, and conducted the Fixed@2 and longer-deadline studies.
+- **Yihan Bai** (yb2643, [@GordonBai](https://github.com/GordonBai)) ran AgentKV at 25–75% retention and analyzed tool failures.
+- **Henry He** (sh4421, [@HenryWashuHe](https://github.com/HenryWashuHe)) ran AgentKV at 90%, R-KV at 25–50%, the full-cache control, and the development studies of trigger timing and eviction schedules.
+- **Yenna Hwang** (th3213, [@looooonk](https://github.com/looooonk)) built the inference, evaluation, and analysis pipelines, ran StreamingLLM at 25% and R-KV at 75–90%, and combined the L4 results.
 
 ## AI tool use
 
-We used coding agents for implementation and experiment monitoring. [AGENTS.md](AGENTS.md)
-holds the rules those agents work under.
-
-| Tool | What we used it for | Where | How we checked it |
-| --- | --- | --- | --- |
-| Claude and Codex | Helping with coding and with monitoring experiments | `src/comet/`, `scripts/`, `infra/` and the run records under `documents/records/` | Members reviewed the code and its behavior; unit tests and CI; a qualification run on each host before its tasks; scoring offline by the pinned evaluator |
+We used Claude and Codex to help write code, monitor experiments, analyze results,
+prepare figures, and edit the manuscript. Claude independently reviewed successive
+drafts. We checked the implementation with automated tests and qualification runs
+on each host. The authors reviewed the analysis and take responsibility for the paper.
 
 ## License and citation
 
-Released under the MIT License. See [`LICENSE`](LICENSE). Qwen3.5-9B,
-AppWorld and the AgentKV selectors are not part of this repository and keep
-their own licenses.
+COMET uses the [MIT License](LICENSE). The [Qwen3.5-9B checkpoint](https://huggingface.co/Qwen/Qwen3.5-9B)
+uses Apache-2.0. [AppWorld](https://github.com/StonyBrookNLP/appworld#-license)
+uses Apache-2.0 with an additional encrypted redistribution requirement for
+protected content and derivatives. Setup downloads these assets separately.
 
 ```bibtex
 @misc{t052026sllm,

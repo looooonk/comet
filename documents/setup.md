@@ -1,5 +1,9 @@
 # Setup
 
+For the main L4 study, follow the [end-to-end reproduction guide](reproduce.md).
+[requirements.txt](../requirements.txt) points to the hybrid lock. Use the setup
+script below to install the selectors and AppWorld bundles as well.
+
 Use Python 3.12 and uv 0.13.0. COMET has a small CPU environment for development
 and analysis, and a Linux CUDA environment for Qwen3.5-9B and AppWorld.
 [Dependency pins](../dependencies.lock.json), `uv.lock` and

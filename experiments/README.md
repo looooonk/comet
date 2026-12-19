@@ -1,17 +1,11 @@
 # Experiment ledger
 
-This directory is COMET's human-readable experiment ledger: a place to browse
-what was tried, the settings it used, its results and figures, and what those
-results mean. It serves the role of an experiment tracker such as W&B or MLflow
-using ordinary repository files, without a website or tracking service.
+[Main results and plots](../documents/results.md) · [Reproduce](../documents/reproduce.md) · [GPU accounting](../documents/compute.md)
 
-**It does not need to be maintained in real time.** Bring it up to sync with the
-repository occasionally, especially after a study finishes, a result is corrected,
-or a research decision changes the interpretation. A stale entry is a dated
-snapshot, not a claim about the current scheduler or external storage.
-
-For the final study summary, see [Results](results.md). The dated evidence
-pages below preserve the original protocols, failures, and artifacts.
+This ledger links each study to its settings, measurements and limitations.
+The dated records preserve the original protocols and failures. Only the
+executions listed in the [compute table](../documents/compute.md) contribute
+to the documented GPU-hour total.
 
 ## Browse the studies
 
@@ -22,19 +16,19 @@ Server Edition per worker.
 
 | Entry | Evidence and status | Coverage | Main observation |
 | --- | --- | --- | --- |
-| [L4 recovery grid](results.md#recovery-on-held-out-tasks-l4-50-test-tasks-three-seeds) | Completed and scored; test; L4, 21 GiB, four machines | 50 tasks, 36 conditions, 3 seeds; 5,400 cells, and a 150-cell full-cache control | AgentKV 50%: 16/150 without recovery, 29 with the fixed rebuild, 31 with the dynamic one; full cache 36/150 on another machine. |
-| [L4 rebuild after 2 calls](results.md#rebuilding-earlier-l4-rebuild-after-2-tool-calls) | Completed and scored; test; L4, one host per method | 50 tasks, 12 conditions, 3 seeds; 1,800 cells | AgentKV 50%: 45/150 against 29 with the rebuild after 4 calls, on a different host. |
-| [L4 at 1,800 seconds](results.md#raising-the-budget-l4-1800-seconds) | Completed and scored; test; L4 | 50 tasks, 2 conditions, 3 seeds; 300 cells | AgentKV 50%: 45 to 69 of 150; StreamingLLM 90%: 3 to 31. |
-| [A6000 test mirror](results.md#the-a6000-mirror-cluster-rtx-a6000-50-test-tasks-three-seeds) | Executed; 8,250 of 8,550 cells scored after two scoring repairs; test; RTX A6000, 24 GiB | 50 tasks, 57 conditions, 3 seeds; oracle counts only | AgentKV 50%: 29/150 without recovery, 41 fixed, 39 dynamic. Six condition-seeds are missing, not zero. |
-| [A6000 confirmation of recovery](../documents/records/qwen9b/a6000-dev38-recovery.md) | Completed and scored; dev; RTX A6000, 24 GiB; declared before it ran | 38 new tasks, 4 conditions, 3 seeds; 456 cells | AgentKV 50%: 18/114 without recovery, 31 fixed, 32 dynamic; full cache 42. All five declared hypotheses confirmed. |
-| [A6000 eviction schedule](../documents/records/qwen9b/a6000-dev57-schedule.md) | Completed and scored; dev; exploratory, not reviewed by the team | 57 tasks, 3 seeds; 570 cells | Compacting the first turn once after it is read, no rebuild: 46/114 on the new tasks against 18 for the default schedule. |
+| [L4 recovery grid](../documents/results.md#recovery-on-held-out-tasks-l4-50-test-tasks-three-seeds) | Completed and scored; test; L4, 21 GiB, four groups | 50 tasks, 36 conditions, 3 seeds; 5,400 cells, and a 150-cell full-cache control | AgentKV 50%: 16/150 without recovery, 29 with the fixed rebuild, 31 with the dynamic one; full cache 36/150 on another machine. |
+| [L4 rebuild after 2 calls](../documents/results.md#rebuilding-earlier-l4-rebuild-after-2-tool-calls) | Completed and scored; test; L4, one host per method | 50 tasks, 12 conditions, 3 seeds; 1,800 cells | AgentKV 50%: 45/150 against 29 with the rebuild after 4 calls, on a different host. |
+| [L4 at 1,800 seconds](../documents/results.md#raising-the-budget-l4-1800-seconds) | Completed and scored; test; L4 | 50 tasks, 2 conditions, 3 seeds; 300 cells | AgentKV 50%: 45 to 69 of 150; StreamingLLM 90%: 3 to 31. |
+| [A6000 test mirror](../documents/results.md#the-a6000-mirror-cluster-rtx-a6000-50-test-tasks-three-seeds) | Executed; 8,250 of 8,550 cells scored after two scoring repairs; test; RTX A6000, 24 GiB | 50 tasks, 57 conditions, 3 seeds; oracle counts only | AgentKV 50%: 29/150 without recovery, 41 fixed, 39 dynamic. Six condition-seeds are missing, not zero. |
+| [A6000 confirmation of recovery](../documents/records/qwen9b/a6000-dev38-recovery.md) | Completed and scored; dev; RTX A6000, 24 GiB; declared before it ran | 38 new tasks, 4 conditions, 3 seeds; 456 cells | AgentKV 50%: 18/114 without recovery, 31 fixed, 32 dynamic; full cache 42. Variants come from the same 19 dev families. |
+| [A6000 eviction schedule](../documents/records/qwen9b/a6000-dev57-schedule.md) | Completed and scored; dev; exploratory | 57 tasks, 3 seeds; 570 cells | Compacting the first turn once after it is read, no rebuild: 46/114 on the new tasks against 18 for the default schedule. |
 | [Other A6000 and A100 dev studies](../documents/records/README.md#completed-studies) | Completed and scored unless the record says otherwise; dev; exploratory | Controls, protected prompt, published schedule, retry arms and portfolios, 80% retention, A100 cap confirmation | One rebuilt attempt against two never-rebuild attempts at equal KV is unresolved. |
 | [Fifty-task compression study](test50-compression.md) | Completed and scored; test; Blackwell, 24 GiB | 50 families, 26 conditions, 1 seed; 1,300 cells | R-KV 70/80% retention: 15/50 oracle successes versus full-cache N=2: 14/50; uncertainty includes no difference. AgentKV 90% is CUDA-contaminated. |
 | [Nineteen-family recovery study](dev19-recovery.md) | Completed and scored; dev; Blackwell, 24 GiB | 19 families, 29 conditions, 1 seed; 551 cells | AgentKV 50%: 3/19 without recovery, 7/19 with fixed recovery; preliminary dev evidence. |
 | [Blackwell train and dev pilots](blackwell-pilots.md) | Completed and scored; pilot and checkpoint diagnostic | 78 fine-grid cells, 84 diagnostic branches, 14 dev cells | Recovery can help or harm; pilot samples are too small for a general ranking. |
 | [L4 studies](l4-studies.md) | Completed and scored; capability, train/dev, diagnostic and small test; 21 GiB | 68 frozen-test cells on 2 families; 109 cells across 6 preceding runs | Selective recovery gains and losses; all test successes concern one family. |
 | [Qualifications](qualification.md) | Integration and capacity evidence; includes failed checks | A6000, L4 and Blackwell, each with its own scope | KV reduction does not imply equivalent total-VRAM reduction. |
-| [Investigations and followups](followups.md) | CUDA audit completed; corrective results absent from this snapshot; dev followup launches voided | Five-condition corrective test replication and three declared dev studies | Configurations and submission records do not establish completed results. |
+| [Investigations and followups](followups.md) | Corrective replication and three dev follow-ups completed after earlier voided launches | 250 corrective test cells, 1,102 seed, 399 frontier and 152 trigger cells | AgentKV 90% solved 10/50 with no CUDA errors in the corrective study. |
 | [Legacy midpoint studies](legacy.md) | Historical Qwen3-8B/A6000 and separate exploratory evidence | Fixed-history benchmark and corrected AppWorld pilots | Preserved for provenance; superseded as the current research direction. |
 
 Start with the L4 recovery grid and the eviction-schedule study for the main
@@ -58,10 +52,14 @@ policies × three seeds × 50 held-out tasks. The same 50 tasks and seeds
 | 4 | AgentKV 25%, 50%, 75% | [CSV](../documents/records/qwen9b/l4-g4-test50/cells.csv) |
 | Control | Full KV, no rebuild (150 cells) | [CSV](../documents/records/qwen9b/l4-fleet-full-control-cells-2026-12-09.csv) |
 
-The group configurations are under [configs/qwen9b/l4](../configs/qwen9b/l4/).
+Under [configs/qwen9b/l4](../configs/qwen9b/l4/), groups 2, 3 and the control
+have frozen inputs. Groups 1 and 4 use [prepared inputs](../configs/qwen9b/l4/prepared/)
+and a matching train pilot. The [rerun guide](../documents/reproduce.md#complete-the-36-condition-grid)
+shows the freeze and launch steps. The group 3 Dynamic runs moved to another
+host. Full cache shared the group 3 Never and Fixed@4 host.
 For pooled counts across the paired seeds within a condition, use the
 [team grid](../documents/records/qwen9b/l4-g2-test50/team-grid.csv).
-For reproduction commands, use [Reproduce COMET](reproduce.md).
+For Fixed@2 and 1,800 seconds, see the [follow-up guide](../documents/followups.md).
 
 ## How this relates to the repository
 
@@ -75,10 +73,9 @@ For reproduction commands, use [Reproduce COMET](reproduce.md).
 
 Figures are embedded from their canonical locations in `documents/records/`,
 so this ledger does not create duplicate image or analysis exports. It is
-readable in a local Markdown viewer or on GitHub. Full reruns and rescoring
-also require the external artifacts and pinned runtime; a clone contains the
-compact evidence, not every raw run. Portable artifact IDs identify those
-bundles, but are not download URLs.
+readable in a local Markdown viewer or on GitHub. Fresh runs need the pinned runtime, model and benchmark.
+Rescoring historical attempts also requires the original saved environments.
+The portable artifact IDs identify those bundles without exposing raw data.
 
 ## Occasional synchronization
 

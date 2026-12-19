@@ -114,4 +114,4 @@ See the [report](../documents/records/qwen9b/dev19-recovery.md) and
 
 This is a fresh-start dev cohort, separate from the checkpoint diagnostics and
 50-task test. The [seed, retention and trigger followups](followups.md#dev-recovery-followups)
-have no valid completed results in this repository snapshot.
+have separate completed records. Earlier voided launches remain excluded.
