@@ -1,0 +1,197 @@
+{
+ "campaign": "test50-uncapped-trig2-v1",
+ "design": {
+  "budget_seconds_per_cell": 1800,
+  "capped_baseline_budget_seconds_per_cell": 120,
+  "cells": 300,
+  "completed_at": "2026-12-14T22:51:25Z (chain ALL COMPLETE marker)",
+  "conditions": [
+   "agentkv_50_fixed",
+   "streamingllm_90_fixed"
+  ],
+  "execution": "serial on the single L4, unit order akv50-seed17, sl90-seed17, akv50-seed29, sl90-seed29, akv50-seed31, sl90-seed31",
+  "launched_at": "2026-12-13 about 13:22 ET",
+  "max_attempts_per_cell": 2,
+  "question": "How much of the capped fixed-at-2 failure mass is the 120-second budget censoring the measurement, rather than the eviction methods failing?",
+  "recovery": "fixed, trigger fixed_tool_calls = 2 (identical to the capped fixed-at-2 legs)",
+  "seeds": [
+   17,
+   29,
+   31
+  ],
+  "shutdown": "on-VM watchdog powered the VM off 30 minutes after the ALL COMPLETE marker; no cloud-side termination timer was set by the agent (the instance carried a pre-existing maxRunDuration with termination action STOP from its creation, not a DELETE fuse); the 200 GB disk is kept",
+  "split": "test50 (test_normal, 50 tasks)"
+ },
+ "device": "NVIDIA L4 (GCP, VM comet-l4-pilot-1)",
+ "environment": {
+  "metric": "oracle task success within budget (perfect-selection upper bound)",
+  "model": "Qwen/Qwen3.5-9B",
+  "model_snapshot": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "oracle_rule": "a cell passes if any attempt's evaluation has failures == []; taken from the repo evaluator's per-cell oracle_success field in each unit's scores.json. Cells whose every attempt ended in an execution failure have no scorable evaluation and count as non-passes, the same convention as the capped legs.",
+  "platform": "Google Cloud Platform, project comet-516921, zone us-central1-c, VM comet-l4-pilot-1 (g2-standard-8, 1x NVIDIA L4, 200 GB disk kept after shutdown)",
+  "workdir": "/home/chadcai/comet-storage/runs/l4/uncapped-gcp/ on the VM"
+ },
+ "gpu_hours": {
+  "basis": "derived: summed per-attempt budget_elapsed_seconds across all 300 cells in the six scores.json files, divided by 3600; this is consumed budget time on the single L4, not billed wall-clock rental time",
+  "total_derived": 44.47
+ },
+ "notes": [
+  "Verdict: raising the budget lifts both methods at every seed (AgentKV 50: 24/23/22 uncapped vs 15/14/16 capped; StreamingLLM 90: 11/11/9 vs 1/1/1), so a large share of the capped failures was budget censoring. The method gap remains: AgentKV at half retention leads StreamingLLM at retention 90 by 12 to 13 tasks per seed and is far faster per cell.",
+  "Dominant uncapped failure reasons are the raw context limit (Full raw token context reached configured limit; no truncation) and AgentProtocolError, not budget timeouts.",
+  "A few cells exceed the nominal 1800-second ceiling in summed attempt time (5 cells over 1700 seconds, maximum 1958.5 seconds in sl90-seed29); the budget appears to be checked at segment boundaries. Reported as observed.",
+  "Capped baselines in the oracle tables are the fixed-at-2 leg records already in this repository (AgentKV retention 50 on Vast, StreamingLLM retention 90 on GCP).",
+  "Nothing from this run was pushed to GitHub before 2026-12-16; the user ordered the push on 2026-12-16."
+ ],
+ "oracle_tables": {
+  "agentkv_50_fixed": {
+   "17": {
+    "capped_fixed_at_2_oracle_passes": 15,
+    "cells_with_no_scorable_evaluation": 12,
+    "first_attempt_passes": 14,
+    "mean_cell_budget_seconds": 361.6,
+    "median_cell_elapsed_seconds": 188.3,
+    "oracle_passes": 24,
+    "scored_cells": 50
+   },
+   "29": {
+    "capped_fixed_at_2_oracle_passes": 14,
+    "cells_with_no_scorable_evaluation": 17,
+    "first_attempt_passes": 19,
+    "mean_cell_budget_seconds": 371.8,
+    "median_cell_elapsed_seconds": 182.8,
+    "oracle_passes": 23,
+    "scored_cells": 50
+   },
+   "31": {
+    "capped_fixed_at_2_oracle_passes": 16,
+    "cells_with_no_scorable_evaluation": 19,
+    "first_attempt_passes": 17,
+    "mean_cell_budget_seconds": 352.5,
+    "median_cell_elapsed_seconds": 169.8,
+    "oracle_passes": 22,
+    "scored_cells": 50
+   }
+  },
+  "streamingllm_90_fixed": {
+   "17": {
+    "capped_fixed_at_2_oracle_passes": 1,
+    "cells_with_no_scorable_evaluation": 14,
+    "first_attempt_passes": 4,
+    "mean_cell_budget_seconds": 760.1,
+    "median_cell_elapsed_seconds": 477.7,
+    "oracle_passes": 11,
+    "scored_cells": 50
+   },
+   "29": {
+    "capped_fixed_at_2_oracle_passes": 1,
+    "cells_with_no_scorable_evaluation": 13,
+    "first_attempt_passes": 7,
+    "mean_cell_budget_seconds": 734.1,
+    "median_cell_elapsed_seconds": 424.6,
+    "oracle_passes": 11,
+    "scored_cells": 50
+   },
+   "31": {
+    "capped_fixed_at_2_oracle_passes": 1,
+    "cells_with_no_scorable_evaluation": 19,
+    "first_attempt_passes": 8,
+    "mean_cell_budget_seconds": 622.0,
+    "median_cell_elapsed_seconds": 345.3,
+    "oracle_passes": 9,
+    "scored_cells": 50
+   }
+  }
+ },
+ "per_cell_timing_export": {
+  "description": "Complete per-cell timing record for this run: one row per cell (300 cells) with the per-attempt budget_elapsed_seconds for every attempt, the per-cell elapsed_seconds as recorded in scores.json, attempt statuses, and first-attempt and oracle pass flags. The median cell times and the derived GPU-hours in this record were computed from these per-cell values. Column conventions follow the team cells.csv files (for example documents/records/qwen9b/l4-g2-test50/cells.csv on dev/yenna), extended with the per-attempt budget elapsed columns.",
+  "path": "documents/records/qwen9b/uncapped-gcp-cells-2026-12-14.csv",
+  "rows": 300,
+  "source": "derived from the cell.json and scores.json files of the local mirror at comet-fleet-rescue/uncapped-gcp/runs/"
+ },
+ "record": "uncapped-gcp-results",
+ "schema_version": 1,
+ "scoring": {
+  "evaluator_code_commit": "4ab7c88afbdfab1ca7e0989abbb1b8f39926ce80",
+  "sets": {
+   "uncapped": {
+    "oracle_passes": 100,
+    "scored_cells": 300,
+    "total_cells": 300,
+    "units_fully_scored": 6,
+    "units_total": 6
+   }
+  },
+  "source": "per-unit scores.json written by the repo evaluator (src/comet/evaluation.py) run on the VM; the run chain itself produced no scores.json, so each finished unit was scored in place after execution"
+ },
+ "snapshot_at": "2026-12-16T11:41:18-05:00",
+ "snapshot_note": "Final record of the uncapped-budget follow-up run: the fixed-at-2 recovery legs for AgentKV at retention 50 and StreamingLLM at retention 90 rerun with the per-cell budget raised from 120 seconds to 1800 seconds, everything else identical to the capped fixed-at-2 legs. All six units (two conditions x seeds 17, 29, 31; 300 cells) completed on one L4 and were scored on the VM with the repo evaluator. Full per-cell records are mirrored locally under comet-fleet-rescue/uncapped-gcp/runs/; the VM disk is kept.",
+ "status": "COMPLETE",
+ "units": [
+  {
+   "attempts": 100,
+   "cells": 50,
+   "condition": "agentkv_50_fixed",
+   "config_digest": "4cba3f329a324e8b580ea164429e569528bb53aa7e162d49dc7827e5dfdf6a81",
+   "oracle_passes": 24,
+   "run_id": "1787a288-786d-44f0-a18f-7774d5033657",
+   "seed": 17,
+   "summed_attempt_budget_hours": 5.02,
+   "unit": "test50-uncapped-trig2-v1-akv50-seed17"
+  },
+  {
+   "attempts": 100,
+   "cells": 50,
+   "condition": "agentkv_50_fixed",
+   "config_digest": "33af7c95d83d6dccdd0603edadbecd3241eb61dc8453797c25a83caaee40d55f",
+   "oracle_passes": 23,
+   "run_id": "0cbdd7b4-8c3b-4bfa-b8f7-b506ae81df4d",
+   "seed": 29,
+   "summed_attempt_budget_hours": 5.16,
+   "unit": "test50-uncapped-trig2-v1-akv50-seed29"
+  },
+  {
+   "attempts": 100,
+   "cells": 50,
+   "condition": "agentkv_50_fixed",
+   "config_digest": "c47507548d5c3abf31bedd1177309b3c3ad5941086e1621c9ffebcdd1f8302cb",
+   "oracle_passes": 22,
+   "run_id": "e252493f-d667-4377-941b-60fe3d212271",
+   "seed": 31,
+   "summed_attempt_budget_hours": 4.9,
+   "unit": "test50-uncapped-trig2-v1-akv50-seed31"
+  },
+  {
+   "attempts": 100,
+   "cells": 50,
+   "condition": "streamingllm_90_fixed",
+   "config_digest": "6e845eb87f20042a34c5362ad182a359dfaa08770de585f26327de04bc496e82",
+   "oracle_passes": 11,
+   "run_id": "1b5fa8f3-eb0d-4829-b5cc-28721da15cdf",
+   "seed": 17,
+   "summed_attempt_budget_hours": 10.56,
+   "unit": "test50-uncapped-trig2-v1-sl90-seed17"
+  },
+  {
+   "attempts": 100,
+   "cells": 50,
+   "condition": "streamingllm_90_fixed",
+   "config_digest": "0135088e4a47a74f9df72076b381d87faa09352ffd5f760a7f612dcbb142dc57",
+   "oracle_passes": 11,
+   "run_id": "6ad2e14b-71fc-4a43-9c3e-384c4365f333",
+   "seed": 29,
+   "summed_attempt_budget_hours": 10.2,
+   "unit": "test50-uncapped-trig2-v1-sl90-seed29"
+  },
+  {
+   "attempts": 100,
+   "cells": 50,
+   "condition": "streamingllm_90_fixed",
+   "config_digest": "f592cc25d91c231232195a874441ac8c350c1ab9375c478eea43726559916e89",
+   "oracle_passes": 9,
+   "run_id": "be9abf60-9e24-4250-af0d-24c1059d6542",
+   "seed": 31,
+   "summed_attempt_budget_hours": 8.64,
+   "unit": "test50-uncapped-trig2-v1-sl90-seed31"
+  }
+ ]
+}
