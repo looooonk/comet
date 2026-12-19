@@ -246,7 +246,7 @@ class Experiment:
                 raise ValueError("Condition IDs must be safe lowercase names")
             if c.method not in {"full", "streamingllm", "rkv", "agentkv"}:
                 raise ValueError(f"Unknown eviction method: {c.method}")
-            if c.recovery not in {"never", "fixed", "dynamic", "symptom"}:
+            if c.recovery not in {"never", "fixed", "dynamic", "symptom", "login_error"}:
                 raise ValueError(f"Unknown recovery policy: {c.recovery}")
             if c.recovery == "symptom" and not markers:
                 raise ValueError("Symptom recovery requires symptom_markers")

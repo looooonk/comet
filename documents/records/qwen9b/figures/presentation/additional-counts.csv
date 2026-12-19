@@ -1,0 +1,16 @@
+method,retention_pct,policy,seconds,task_seed_pairs,first_successes,oracle_successes
+full,100,never,120,150,31,36
+streamingllm,25,fixed2,120,150,0,0
+streamingllm,50,fixed2,120,150,0,0
+streamingllm,75,fixed2,120,150,1,1
+streamingllm,90,fixed2,120,150,2,3
+rkv,25,fixed2,120,150,0,0
+rkv,50,fixed2,120,150,5,6
+rkv,75,fixed2,120,150,29,31
+rkv,90,fixed2,120,150,37,38
+agentkv,25,fixed2,120,150,1,1
+agentkv,50,fixed2,120,150,42,45
+agentkv,75,fixed2,120,150,38,41
+agentkv,90,fixed2,120,150,35,43
+agentkv,50,fixed2,1800,150,,69
+streamingllm,90,fixed2,1800,150,,31

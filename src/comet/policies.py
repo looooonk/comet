@@ -27,14 +27,19 @@ def decide(
     tool_calls: int,
     rebuilds: int,
     symptoms: int = 0,
+    *,
+    first_login_rejection: bool = False,
 ) -> Decision:
     """Symptoms count this attempt's observations that contain a configured marker."""
-    if policy not in {"never", "fixed", "dynamic", "symptom"}:
+    if policy not in {"never", "fixed", "dynamic", "symptom", "login_error"}:
         raise ValueError(f"Unknown recovery policy: {policy}")
     if min(context_tokens, tool_calls, rebuilds, symptoms) < 0:
         raise ValueError("Recovery counters cannot be negative")
     if policy == "never" or rebuilds:
         triggered, reason = False, "disabled" if policy == "never" else "already_rebuilt"
+    elif policy == "login_error":
+        triggered = first_login_rejection
+        reason = "first_login_rejection" if triggered else "no_first_login_rejection"
     elif policy == "fixed":
         triggered = tool_calls >= thresholds.fixed_tool_calls
         reason = "threshold_met" if triggered else "below_threshold"

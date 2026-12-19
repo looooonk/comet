@@ -15,12 +15,23 @@ uncertainty and runtime failures limit claims of a general ranking.
 
 ## Completed studies
 
+- [L4 recovery grid and group 2 results](qwen9b/l4-g2-test50/README.md)
+  covers all 36 team conditions and both success metrics. Group 2 includes
+  nine scored runs, 1,350 cells and 1,830 attempts.
+- [AgentKV recovery timing on RTX A6000](qwen9b/a6000-dev19-timing/README.md) compares six rebuild policies on 19 paired dev tasks at 50% retention.
+
+- [AgentKV recovery on NVIDIA L4](qwen9b/l4-g4-test50/README.md) covers nine scored batches, 50 test tasks, three seeds and three KV retention levels.
+
 - [Fifty-task final results](qwen9b/test50-final.md): all 26 conditions and 1,300
   evaluations, with full-range and 0-50% success plots, resource plots, CSV and
   paired uncertainty. Execution and scoring completed on November 10, 2026.
   This never-rebuild study retains the CUDA-contaminated AgentKV 90% result.
 - [Fifty-family study design](qwen9b/test50-design.md): frozen task selection,
   matched settings, qualification and execution history.
+- [Fifty-task corrective replication](qwen9b/test50-cuda-repair.md): five
+  conditions, 250 scored cells and no CUDA errors or OOMs, completed November 11.
+  AgentKV 90% reaches 20%, versus 18% at 80%; shared-storage delays limit
+  accuracy comparisons. Separate from the original compression grid.
 - [Nineteen-family dev recovery findings](qwen9b/dev19-recovery.md): the core
   29-condition matrix with both recovery policies, 551 cells and 963 attempts,
   completed November 10, 2026, and its seed replicate on seeds 29 and 31.
@@ -162,10 +173,14 @@ rules they fix. A declaration is not completed-result evidence.
 
 ## Investigations and followups
 
+- [L4 fleet group 2 launch](qwen9b/l4-fleet-g2-launch-2026-12-10.md) records the
+  GCP qualification, train pilot and nine frozen configurations for the 50-task study.
+- [Group 2 continuation](qwen9b/l4-fleet-g2-continuation-2026-12-11.md) records
+  the stalled tool call, recovered cells and external deadline checks.
 - [AgentKV 90% investigation](qwen9b/agentkv90-investigation.md): confirmed CUDA
-  cascade, retained exception frames, bounded GPU checks and a separate
-  five-condition corrective replication. The last saved launch update is from
-  November 10; no corrected fifty-task results are committed here.
+  cascade, retained exception frames, bounded GPU checks and the completed
+  five-condition corrective replication. The original 90% collapse did not
+  recur; the first illegal-access kernel remains unidentified.
 - [Dev recovery followups](qwen9b/dev19-recovery-design.md#status): the seed
   replicate, retention frontier and trigger-timing studies. All three completed
   on November 11 and 12 on node-local storage and are listed above with their

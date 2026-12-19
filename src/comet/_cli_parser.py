@@ -132,7 +132,7 @@ def build_parser():
     )
     resources.add_argument("analysis", type=Path)
     resources.add_argument("--output", type=Path, required=True)
-    resources.add_argument("--policy", choices=("never", "fixed", "dynamic"), default="never")
+    resources.add_argument("--policy", choices=("never", "fixed", "dynamic", "login_error"), default="never")
     resources.add_argument("--title", default="Compaction resource costs")
     for command, help_text, title in (
         (

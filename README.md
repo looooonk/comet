@@ -197,23 +197,23 @@ rows.
 | StreamingLLM | 90% | 3 / 3 / 1 | 2 / 3 / 0 | 3 / 1 / 0 | [group 1](documents/records/qwen9b/l4-fleet-g1-final-results-2026-12-09.json) |
 | StreamingLLM | 75% | 0 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 0 | group 1 |
 | StreamingLLM | 50% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | group 1 |
-| StreamingLLM | 25% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | [group 2](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/l4-g2-test50/README.md), branch `dev/yenna` |
+| StreamingLLM | 25% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | [group 2](documents/records/qwen9b/l4-g2-test50/README.md) |
 | R-KV | 90% | 11 / 9 / 9 | 13 / 13 / 9 | 10 / 11 / 9 | group 2 |
 | R-KV | 75% | 9 / 10 / 13 | 9 / 10 / 9 | 11 / 12 / 10 | group 2 |
 | R-KV | 50% | 0 / 0 / 0 | 1 / 0 / 3 | 4 / 0 / 1 | [group 3](documents/records/qwen9b/l4-fleet-g3-status-2026-12-08.json) |
 | R-KV | 25% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | group 3 |
 | AgentKV | 90% | 16 / 11 / 18 | 13 / 13 / 14 | 16 / 13 / 18 | group 3 |
-| AgentKV | 75% | 11 / 13 / 14 | 11 / 15 / 16 | 10 / 11 / 11 | [group 4](https://github.com/looooonk/comet/tree/gordon/documents/records/qwen9b/l4-g4-test50), branch `gordon` |
+| AgentKV | 75% | 11 / 13 / 14 | 11 / 15 / 16 | 10 / 11 / 11 | [group 4](documents/records/qwen9b/l4-g4-test50/README.md) |
 | AgentKV | 50% | 6 / 4 / 6 | 10 / 11 / 8 | 10 / 9 / 12 | group 4 |
 | AgentKV | 25% | 0 / 0 / 0 | 2 / 0 / 0 | 2 / 0 / 0 | group 4 |
 
 The table is complete: 36 conditions and 5,400 scored cells. The
-[team grid](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/l4-g2-test50/team-grid.csv) on branch `dev/yenna` lists every
+[team grid](documents/records/qwen9b/l4-g2-test50/team-grid.csv) lists every
 condition with its first-attempt counts, and a
-[line plot](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/figures/l4-recovery-lines.png) draws it. The four charts of
+[line plot](documents/records/qwen9b/figures/l4-recovery-lines.png) draws it. The four charts of
 the final presentation, with the script that redraws them, are in the
-[presentation figures](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/figures/presentation/README.md)
-on the same branch. Before the fleet started, a pilot on the group 1 machine
+[presentation figures](documents/records/qwen9b/figures/presentation/README.md).
+Before the fleet started, a pilot on the group 1 machine
 ran R-KV at 90% with the fixed rebuild and solved 14 / 13 / 9
 ([record](documents/records/qwen9b/l4-pilot-rkv90fixed-results-2026-12-07.json));
 group 2 measured 13 / 13 / 9 for the same condition. The dynamic rows of group
@@ -331,8 +331,8 @@ reference check of the backend against plain Transformers (logit cosine
 any rebuild that would exceed the memory cap. Frozen configurations are
 checked by digest before each run. The AgentKV 90% cell of the compression
 study failed with CUDA errors and is kept and flagged; a
-[corrective replication](https://github.com/looooonk/comet/blob/dev/yenna/documents/records/qwen9b/test50-cuda-repair.md)
-of five conditions on branch `dev/yenna` gives AgentKV 90% 10 of 50 with no
+[corrective replication](documents/records/qwen9b/test50-cuda-repair.md)
+of five conditions gives AgentKV 90% 10 of 50 with no
 CUDA errors.
 
 **Compared with the papers:**
@@ -384,8 +384,9 @@ beats two compressed attempts at equal memory is unresolved on 57 dev tasks:
   host, solved 36. No other condition moves by more than 3 cells, and the
   change alters neither the order of the methods nor the fate of the weak
   ones. The two triggers ran on different hosts, so this is a lead and not a
-  controlled comparison; a dev pilot on branch `gordon` found the first or
-  second call best.
+  controlled comparison; a
+  [dev pilot](documents/records/qwen9b/a6000-dev19-timing/README.md) found
+  the first or second call best.
 - **Much of the loss is the eviction schedule.** Compacting the first turn
   once after it is read, with no rebuild, solved 46 of 114 dev cells against
   18 for the default schedule
