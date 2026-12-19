@@ -169,14 +169,17 @@ Every method and the baseline use the same setup:
   upper bound that assumes the passing attempt can be picked), first-attempt
   success, attempts used, latency, decode throughput, peak KV memory, peak
   total VRAM and estimated FLOPs.
-- **Compute used:** about 500 GPU-hours for the test campaigns, by the final
-  paper's accounting. Most of it is derived from cell counts and measured
-  pace, not billed: about 5 for the L4 pilot and 45 for each of L4 groups 1, 3
-  and 4; about 83 for the rebuild-after-2 campaign on L4, of which the AgentKV
-  leg's 42.7 is recorded; about 244 for the A6000 mirror; and about 44 for the
-  1,800-second follow-up. Group 2 and all dev and tuning runs are outside that
-  total. Recorded in this repository: group 3 took 48.9 machine-hours on an
-  L4, including 5.5 hours of one stuck cell, and its full-cache control 4.5;
+- **Compute used:** about 269 GPU-hours of charged cell time on the L4 test
+  campaigns, summed from each cell's budget clock: 4.8 for the pilot, 172.1
+  for the 36-condition grid, 4.4 for the full-cache control, about 58.5 for
+  the rebuild-after-2 campaign (R-KV counted at its full 20-hour allowance)
+  and 29.3 for the 1,800-second follow-up. The clock after a second attempt
+  already includes the first, so per-attempt readings are not added together.
+  The A6000 mirror adds about 244 by an estimate from cell counts and pace,
+  and dev and tuning runs are outside these totals. Charged time is less than
+  machine time: group 3 took 48.9 machine-hours on its L4, including 5.5
+  hours of one stuck cell, and its full-cache control 4.5; the AgentKV leg of
+  the rebuild-after-2 campaign was billed 42.7 hours, about 22 of them idle;
   the rebuild-or-retry dev study took 13.2 hours on a rented RTX A6000.
 
 ## 4. Results
@@ -261,17 +264,20 @@ it is not a zero. The never-rebuild controls ran at 80%, 50% and 25% only.
 
 The never and fixed rows are from the
 [scoring-repair record](documents/records/qwen9b/insomnia-mirror-scoring-repair-results-2026-12-13.json).
-The dynamic rows are from Table IX of the final paper. That
-record holds 1,950 of the 3,600 dynamic cells and agrees with the paper
-wherever both have a number; the rest has no record in the repository yet.
+The dynamic rows combine that record, which holds 1,950 of the 3,600 dynamic
+cells, with the
+[second scoring repair](documents/records/qwen9b/insomnia-mirror-scoring-repair2-results-2026-12-14.json),
+which adds 1,500. Both records hold oracle counts per condition and seed and
+no per-cell export, so the mirror has no first-attempt counts or paired
+intervals.
 
 ### Raising the budget (L4, 1,800 seconds)
 
 To separate the method from the time limit, two rebuild-after-2 conditions
 were rerun with 1,800 seconds per cell and everything else unchanged. Tasks
-solved out of 50 at seeds 17 / 29 / 31, from Table X of the final paper; the
-run record is not in the repository yet. Both 1,800-second runs were on Google
-Cloud. The 120-second AgentKV run was on Vast.ai, so that row changes host as
+solved out of 50 at seeds 17 / 29 / 31, from the
+[run record](documents/records/qwen9b/uncapped-gcp-results-2026-12-14.json).
+Both 1,800-second runs were on Google Cloud. The 120-second AgentKV run was on Vast.ai, so that row changes host as
 well as budget.
 
 | Condition | 120 seconds | 1,800 seconds | Total of 150 |
@@ -388,9 +394,10 @@ beats two compressed attempts at equal memory is unresolved on 57 dev tasks:
 - **Memory saved is small in total.** At the full context, halving the KV
   cache saves about 256 MiB of roughly 20 GiB. The saving matters for how many agents fit beside the
   weights, not for one agent on one GPU.
-- **Time is the binding limit.** The most common failure is a timeout at the
-  120-second budget, not a wrong answer or a memory failure; the final paper
-  reports that 69% of 356 measured A6000 cells ran to the cap. With 1,800
+- **Time is the binding limit.** Timeouts at the 120-second budget end a
+  large share of attempts: of 150 first attempts on the L4, 113 timed out for
+  StreamingLLM at 90% with the rebuild after 2 calls, 95 for R-KV at 50% with
+  no rebuild and 44 for the full cache. With 1,800
   seconds the two rerun conditions gain 6 to 10 tasks per seed, and the limit
   moves to the 16,384-token context. A slower host or a slower selector
   therefore lowers success by itself, and every score here is a score at a
