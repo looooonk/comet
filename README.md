@@ -30,7 +30,7 @@ All four authors designed the study and wrote the paper.
 | Item | Link |
 | --- | --- |
 | Repository | [github.com/looooonk/comet](https://github.com/looooonk/comet) |
-| Final paper | In preparation |
+| Final paper | [`T05_SLLM_Final_Paper.pdf`](deliverables/T05_SLLM_Final_Paper.pdf) |
 | Final presentation | [`T05_SLLM_Final_Presentation.pdf`](deliverables/T05_SLLM_Final_Presentation.pdf) |
 | Experiment tracking | [Study ledger](experiments/README.md) · [Run records](documents/records/) · [Results and figures](documents/results.md) |
 
